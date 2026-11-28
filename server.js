@@ -16,17 +16,38 @@ const io = new Server(server, { maxHttpBufferSize: 4e6 }); // 配方裡可能有
 // 存在 data/wall.json；有人放上新作品、按讚、刪除，就用 Socket.IO 廣播給所有開著展示牆的人
 const fs = require('fs');
 const crypto = require('crypto');
+// 儲存：有 DATABASE_URL（Render 上的 PostgreSQL）就存資料庫，伺服器睡著、重啟、重新部署都不會掉；
+//       沒有的話（自己電腦 npm start）就存 data/wall.json
 const WALL_FILE = path.join(__dirname, 'data', 'wall.json');
-let wall = [];
-try { wall = JSON.parse(fs.readFileSync(WALL_FILE, 'utf8')); } catch (e) { wall = []; }
-let saveTimer = null;
-function saveWall() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    fs.mkdirSync(path.dirname(WALL_FILE), { recursive: true });
-    fs.writeFile(WALL_FILE, JSON.stringify(wall), () => {});
-  }, 500);
+let wall = [], db = null;
+if (process.env.DATABASE_URL) {
+  const { Pool } = require('pg');
+  const url = process.env.DATABASE_URL;
+  db = new Pool({ connectionString: url, ssl: /render\.com|sslmode=require/.test(url) ? { rejectUnauthorized: false } : false });
 }
+async function loadWall() {
+  if (db) {
+    await db.query(`CREATE TABLE IF NOT EXISTS wall (
+      id TEXT PRIMARY KEY, key TEXT NOT NULL, name TEXT, by_name TEXT,
+      t BIGINT, likes INT DEFAULT 0, thumb TEXT, recipe JSONB)`);
+    const r = await db.query('SELECT * FROM wall ORDER BY t DESC LIMIT 300');
+    wall = r.rows.map(x => ({ id: x.id, key: x.key, name: x.name, by: x.by_name, t: Number(x.t), likes: x.likes, thumb: x.thumb, recipe: x.recipe }));
+    console.log(`展示牆：從資料庫載入 ${wall.length} 個作品`);
+  } else {
+    try { wall = JSON.parse(fs.readFileSync(WALL_FILE, 'utf8')); } catch (e) { wall = []; }
+  }
+}
+let saveTimer = null;
+function saveFile() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { fs.mkdirSync(path.dirname(WALL_FILE), { recursive: true }); fs.writeFile(WALL_FILE, JSON.stringify(wall), () => {}); }, 500);
+}
+const dbErr = e => console.error('資料庫錯誤', e.message);
+const store = {
+  add: it => db ? db.query('INSERT INTO wall (id,key,name,by_name,t,likes,thumb,recipe) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [it.id, it.key, it.name, it.by, it.t, it.likes, it.thumb, JSON.stringify(it.recipe)]).catch(dbErr) : saveFile(),
+  like: it => db ? db.query('UPDATE wall SET likes=$2 WHERE id=$1', [it.id, it.likes]).catch(dbErr) : saveFile(),
+  del: id => db ? db.query('DELETE FROM wall WHERE id=$1', [id]).catch(dbErr) : saveFile()
+};
 const meta = ({ id, name, by, t, likes, thumb }) => ({ id, name, by, t, likes, thumb });
 const lastPost = new Map(); // 同一個 IP 10 秒內只能放一次，避免洗版
 app.use('/api', express.json({ limit: '6mb' }));
@@ -47,19 +68,19 @@ app.post('/api/wall', (req, res) => {
     name: String(name || '沒有名字的捏捏').slice(0, 20), by: String(by || '').slice(0, 12),
     t: now, likes: 0, thumb, recipe
   };
-  wall.unshift(it); if (wall.length > 300) wall.length = 300; saveWall();
+  wall.unshift(it); if (wall.length > 300) wall.length = 300; store.add(it);
   io.emit('wall:new', meta(it));
   res.json({ id: it.id, key: it.key });
 });
 app.post('/api/wall/:id/like', (req, res) => {
   const it = wall.find(x => x.id === req.params.id); if (!it) return res.status(404).end();
-  it.likes++; saveWall(); io.emit('wall:like', { id: it.id, likes: it.likes }); res.json({ likes: it.likes });
+  it.likes++; store.like(it); io.emit('wall:like', { id: it.id, likes: it.likes }); res.json({ likes: it.likes });
 });
 app.delete('/api/wall/:id', (req, res) => {
   const i = wall.findIndex(x => x.id === req.params.id);
   if (i < 0) return res.status(404).end();
   if (!req.body || req.body.key !== wall[i].key) return res.status(403).json({ error: '只能刪掉自己的作品' });
-  wall.splice(i, 1); saveWall(); io.emit('wall:del', { id: req.params.id }); res.json({ ok: true });
+  wall.splice(i, 1); store.del(req.params.id); io.emit('wall:del', { id: req.params.id }); res.json({ ok: true });
 });
 
 // 房號 → { recipe, events: [[事件, 資料], ...], timer }
@@ -132,4 +153,4 @@ io.on('connection', socket => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`脆皮捏捏工坊 http://localhost:${PORT}`));
+loadWall().catch(e => console.error('展示牆載入失敗', e.message)).finally(() => server.listen(PORT, () => console.log(`脆皮捏捏工坊 http://localhost:${PORT}${db ? '（展示牆存在 PostgreSQL）' : ''}`)));
