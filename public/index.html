@@ -69,6 +69,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-o
 .pal input[type=color]{position:absolute;inset:-8px;width:52px;height:52px;opacity:0;cursor:pointer}
 input[type=range]{accent-color:var(--acc);width:140px;height:28px}
 @media(max-width:400px){button{padding:0 11px}}
+/* 手機：按鈕、文字縮小一點，舞台留大一點 */
+@media(max-width:560px){
+  header{padding:6px 14px 0;gap:8px}h1{font-size:20px}.sub{display:none}
+  .hud{font-size:12px;top:4px;left:14px;right:14px;gap:2px 12px}.meter{width:60px}
+  #snd{top:24px;right:12px;min-height:30px;padding:0 10px;font-size:12px}
+  .hint{bottom:6px;left:10px;right:10px}.hint span{font-size:12px;padding:4px 10px;line-height:1.4}
+  .panel{padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-height:46vh}
+  button{min-height:36px;padding:0 10px;font-size:14px;border-radius:11px;border-width:1.5px}
+  .presets{gap:6px;padding-bottom:6px;margin-bottom:4px}.presets button{gap:6px}.dot{width:14px;height:14px}
+  .steps{font-size:12px;gap:4px;margin-bottom:6px}.steps span{padding:1px 8px}
+  .row{gap:5px 6px;margin-bottom:6px}.lbl{font-size:12px;min-width:30px}
+  .row>.lbl[style],#desc{font-size:11.5px;line-height:1.45}
+  .pal{gap:5px}.pal button,.pal label{width:30px;height:30px;min-height:30px;border-width:2.5px}
+  input[type=range]{width:110px}
+  #roomIn{min-height:36px;width:84px}
+}
 button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){button.pulse{animation:none}}
 #roomIn{font:inherit;font-size:16px;width:96px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:#26202a;color:var(--ink);padding:0 12px;text-align:center;letter-spacing:.2em}
