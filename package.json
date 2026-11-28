@@ -1,0 +1,9 @@
+{
+  "name": "squishy-online",
+  "version": "1.0.0",
+  "description": "脆皮捏捏工坊：兩個人一起捏同一顆（網際網路應用期末專題）",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.0", "socket.io": "^4.8.0" }
+}

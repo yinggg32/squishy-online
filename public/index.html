@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>脆皮捏捏工坊</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 夜裡的 ASMR 玩具櫃，安靜、療癒、有一點點亮晶晶
+   IDEA: 黑色展示台上的一顆蠟殼捏捏，旁邊有一碗融化的蠟
+   PICTURE: 3D 捏捏佔滿舞台；可以塑形、彩繪、沾蠟、捏到一塊塊剝落
+   COLOUR and TYPE: 近黑底 #131016、萊姆綠 #9be15d 主按鈕、奶白字；Noto Sans TC 900 / 400
+   LAYOUT: 上方小標題與數值，中間舞台，下方主題列 + 步驟工具 */
+:root{color-scheme:dark;--bg:#131016;--ink:#f3eee9;--card:#1d1820;--line:#332b36;--acc:#9be15d;--acc2:#ffb347}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:baseline;gap:12px;padding:10px max(4vw,16px) 0;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,30px);font-weight:900;margin:0;line-height:1.05}
+.sub{font-size:14px;opacity:.6}
+#stage{position:relative;flex:1;min-height:200px;background:radial-gradient(ellipse at 50% 45%,#221c26 0%,#131016 70%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:absolute;left:max(4vw,16px);right:max(4vw,16px);top:8px;font-size:13px;display:flex;gap:6px 16px;flex-wrap:wrap;pointer-events:none;opacity:.85}
+.meter{width:90px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
+.meter i{display:block;height:100%;width:0;background:var(--acc)}
+#cf{background:#fff}
+#snd{position:absolute;right:max(4vw,16px);top:30px;z-index:5;min-height:36px;padding:0 12px;font-size:13px;border-radius:99px}
+#snd.on{opacity:.6}
+#drawCv{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:crosshair;background:rgba(19,16,22,.55)}
+#phCv{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:none;cursor:crosshair;background:#131016}
+#drawTip{position:absolute;top:76px;left:0;right:0;text-align:center;z-index:4;pointer-events:none;font-weight:700}
+.hint{position:absolute;bottom:10px;left:16px;right:16px;text-align:center;pointer-events:none}
+.hint span{display:inline-block;font-size:14px;padding:6px 14px;border-radius:99px;background:rgba(155,225,93,.16);color:var(--acc)}
+.wall{position:fixed;inset:0;z-index:50;background:rgba(19,16,22,.97);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(4vw,14px) 14px}
+.wall[hidden]{display:none}
+.wall header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.wall header h2{margin:0;font-size:20px}.wall header small{opacity:.6;font-size:12px;flex:1}
+.wall .grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;align-content:start}
+.wall .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;position:relative;text-align:left;padding:0;color:var(--ink)}
+.wall .card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#1a151d}
+.wall .card b{display:block;font-size:14px;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall .card span{display:flex;justify-content:space-between;font-size:12px;opacity:.7;padding:2px 8px 8px}
+.wall .card .like{all:unset;cursor:pointer;opacity:1}.wall .card .like.on{color:#ff7a9a}
+.wall .card .del{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);border:0;color:#fff;border-radius:99px;width:26px;height:26px;cursor:pointer}
+.wall .empty{grid-column:1/-1;opacity:.6;text-align:center;padding:40px 0;line-height:1.7}
+.wall .post{display:flex;flex-direction:column;gap:10px;align-items:center;margin:auto;max-width:320px;width:100%}
+.wall .post img{width:200px;height:200px;border-radius:16px;border:1px solid var(--line)}
+.wall .post input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#1a151d;color:var(--ink);font-size:16px}
+.panel{background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));max-height:52vh;overflow-y:auto}
+.presets{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.presets::-webkit-scrollbar,.pal::-webkit-scrollbar{display:none}
+.presets button{flex:none;display:flex;align-items:center;gap:8px}
+.presets small{font-size:11px;opacity:.65;font-weight:400}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:inset -3px -3px 6px rgba(0,0,0,.35),inset 2px 2px 4px rgba(255,255,255,.5)}
+.steps{display:flex;gap:6px;margin-bottom:8px;font-size:13px;flex-wrap:wrap}
+.steps span{padding:2px 10px;border-radius:99px;background:var(--line);opacity:.6}
+.steps span.on{background:var(--acc);color:#111;opacity:1}
+.row{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.lbl{font-size:13px;opacity:.65;min-width:36px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:#26202a;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.sel{border-color:var(--acc);background:#2c3524}
+button.go{background:var(--acc);border-color:var(--acc);color:#111}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.pal{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px}
+.pal button{flex:none;width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;border-width:3px}
+.pal button.sel{border-color:#fff;background:inherit}
+.pal label{flex:none;width:36px;height:36px;border-radius:50%;border:3px dashed #776b7c;display:grid;place-items:center;font-size:18px;position:relative;overflow:hidden}
+.pal input[type=color]{position:absolute;inset:-8px;width:52px;height:52px;opacity:0;cursor:pointer}
+input[type=range]{accent-color:var(--acc);width:140px;height:28px}
+@media(max-width:400px){button{padding:0 11px}}
+button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){button.pulse{animation:none}}
+#roomIn{font:inherit;font-size:16px;width:96px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:#26202a;color:var(--ink);padding:0 12px;text-align:center;letter-spacing:.2em}
+#netst{color:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>脆皮捏捏工坊</h1><span class="sub">戴上耳機，捏到它裂開</span></header>
+<div id="stage">
+  <div class="hud">
+    <span>力道<span class="meter"><i id="pf"></i></span></span>
+    <span>裂紋<span class="meter"><i id="cf"></i></span></span>
+    <span id="st"></span><span id="sd"></span><span id="netst"></span>
+  </div>
+  <button id="snd" aria-label="聲音">🔇 點我開聲音</button>
+  <canvas id="drawCv" hidden></canvas><canvas id="phCv" hidden></canvas><div id="drawTip" hidden>畫出形狀的外框，可以分好幾筆，畫好按「完成」</div>
+  <div class="hint"><span id="hint"></span></div>
+</div>
+<div class="panel">
+  <div class="presets">
+    <button data-preset="butter"><i class="dot" style="background:#f6a9cb"></i>黃油條</button>
+    <button data-preset="melon"><i class="dot" style="background:#f2cf63"></i>菠蘿包</button>
+    <button data-preset="apple"><i class="dot" style="background:#62c23a"></i>青蘋果</button>
+    <button data-preset="lemon"><i class="dot" style="background:#ffd21f"></i>檸檬</button>
+    <button data-preset="mango"><i class="dot" style="background:linear-gradient(135deg,#ff7f1a,#ffe95c)"></i>變溫芒果</button>
+    <button data-preset="choco"><i class="dot" style="background:#5a3420"></i>巧克力</button>
+    <button data-preset="eggs"><i class="dot" style="background:radial-gradient(circle at 35% 40%,#fffdf2 18%,#b5d43c 22%,#b5d43c 60%)"></i>三顆奶油蛋</button>
+    <button data-preset="ice"><i class="dot" style="background:radial-gradient(circle,#fff 35%,#3fc1c6 62%)"></i>果凍脆球</button>
+    <button data-preset="diy"><i class="dot" style="background:conic-gradient(#f7a8b8,#fff1c9,#b8ecd4,#ffc58a,#f7a8b8)"></i>自己做</button>
+    <button id="photoPreset"><i class="dot" style="background:#fff;display:grid;place-items:center;font-size:11px;box-shadow:none">📷</i>照片變捏捏</button>
+    <button id="wallBtn"><i class="dot" style="background:#fff;display:grid;place-items:center;font-size:11px;box-shadow:none">🖼</i>展示牆</button>
+    <input type="file" id="photoIn" accept="image/*" hidden>
+  </div>
+  <div class="steps" id="stepbar" hidden><span>1 畫形狀</span><span>2 拉一拉</span><span>3 彩繪</span><span>4 沾蠟</span><span>5 捏</span></div>
+
+  <div id="sP" hidden>
+    <div class="row"><span class="lbl">背景</span><button data-pm="cut" class="sel">去背</button><button data-pm="rect">不去背・方形</button><button data-pm="round">不去背・圓形</button></div>
+    <div class="row" id="pmCut1"><span class="lbl">去背強度</span><input type="range" id="pTol" min="30" max="250" value="100" aria-label="去背強度"><button id="pAuto">重新自動</button></div>
+    <div class="row" id="pmCut2"><span class="lbl">修邊</span><button data-pt="wandOut" class="sel">點背景挖掉</button><button data-pt="wandIn">點主體補回</button><button data-pt="brushOut">筆刷擦掉</button><button data-pt="brushIn">筆刷補回</button><button id="pUndo">↶</button></div>
+    <div class="row"><button id="pAgain">換一張照片</button><button id="pBack">改用手畫</button><button class="go" id="pDone">做成捏捏 ✓</button></div>
+  </div>
+  <div id="s1" hidden>
+    <div class="row"><span class="lbl">或選現成的</span>
+      <button data-shape="circle">圓形</button><button data-shape="heart">愛心</button><button data-shape="star">星星</button><button data-shape="cat">貓咪</button><button data-shape="bear">熊熊</button><button data-shape="cloud">雲朵</button><button data-shape="flower">花朵</button><button data-shape="egg">蛋形</button></div>
+    <div class="row"><button id="photoPick">📷 用照片</button><button id="undoStroke">↶ 復原一筆</button><button id="redraw">清除</button><button class="go" id="doneDraw" disabled>完成 ✓</button></div>
+  </div>
+
+  <div id="s2" hidden>
+    <div class="row"><span class="lbl">膨度</span><input type="range" id="thick" min="30" max="110" value="45" aria-label="膨度"></div>
+    <div class="row"><span class="lbl">工具</span>
+      <button data-tool="grab" class="sel">拉扯</button><button data-tool="smooth">抹平</button><button id="sym" class="sel">左右對稱</button></div>
+    <div class="row"><span class="lbl">筆刷</span><input type="range" id="bsize" min="8" max="50" value="22" aria-label="筆刷大小"></div>
+    <div class="row"><button id="resetShape">還原拉扯</button><button id="back1">重畫形狀</button><button class="go" id="to3">下一步</button></div>
+  </div>
+
+  <div id="s3" hidden>
+    <div class="row"><span class="lbl">內餡</span>
+      <button data-fill="shake" class="sel">慢回彈</button><button data-fill="mochi">麻糬</button><button data-fill="clay">黏土</button><button data-fill="jcore">果凍包脆球</button><button data-fill="gel">果凍奶油球</button></div>
+    <div class="row" id="jellyRow" hidden><span class="lbl">果凍色</span><div class="pal" id="jellyPal"></div></div>
+    <div class="row" id="jshapeRow" hidden><span class="lbl">立體形狀</span><button data-js="outline" class="sel">我畫的（鼓起來）</button><button data-js="flat">我畫的（原本厚度）</button><button data-js="ball">球形</button><button data-js="cube">方形</button><button data-js="egg">蛋形</button></div>
+    <div class="row"><span class="lbl" style="min-width:0">慢回彈、麻糬＝可回收；黏土＝捏爆；果凍包脆球＝壓到破、漏氣、揉成大理石紋；果凍奶油球＝裡面幾顆奶油球一顆顆壓破</span></div>
+    <div class="row" id="fillPalRow"><span class="lbl">內餡色</span><div class="pal" id="fillPal"></div></div>
+    <div class="row"><span class="lbl">加料</span>
+      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow">雪花亮片</button></div>
+    <div class="row"><span class="lbl">畫筆</span><div class="pal" id="paintPal"></div><button id="eraser">🧽 橡皮擦</button><button id="paintUndo" disabled>↶</button></div>
+    <div class="row"><span class="lbl">粗細</span><input type="range" id="psize" min="4" max="40" value="12" aria-label="畫筆粗細"><button id="clearPaint">清除</button><button id="back2">上一步</button><button class="go" id="to4">下一步</button></div>
+  </div>
+
+  <div id="s4" hidden>
+    <div class="row"><span class="lbl">這層蠟色</span><div class="pal" id="waxPal"></div></div>
+    <div class="row"><span class="lbl">脆皮聲音</span><button data-snd="crisp" class="sel">酥脆</button><button data-snd="glass">清脆</button><button data-snd="thick">厚實</button><button data-snd="sandy">沙沙</button></div>
+    <div class="row"><span class="lbl">透明度</span><input type="range" id="wtr" min="0" max="100" value="45" aria-label="蠟的透明度"><button id="thermo">變溫蠟</button><button id="darkc">細裂紋</button></div>
+    <div class="row"><button id="dip">沾一次蠟（0/3）</button><button class="go" id="to5" disabled>開始捏！</button><button id="back3">上一步</button></div>
+  </div>
+
+  <div id="s5">
+    <div class="row"><span class="lbl">類型</span><b id="typeTag" style="font-size:14px" hidden>捏爆型</b><button data-ptype="reuse">可回收</button><button data-ptype="burst" class="sel">捏爆型</button><button id="recycle" hidden>♻ 回收重沾</button></div>
+    <div class="row"><button class="go" id="again">再來一顆</button><button id="netBtn">👯 一起捏</button><button id="wallPost">🖼 放上展示牆</button><button id="tuneBtn">手感調整</button><span class="lbl" id="desc"></span></div>
+    <div id="tune" hidden>
+      <div class="row"><span class="lbl">硬 ↔ 軟</span><input type="range" data-t="soft" min="40" max="200" value="100"><span class="lbl">Q 彈（晃動）</span><input type="range" data-t="bounce" min="30" max="300" value="100"></div>
+      <div class="row"><span class="lbl">回彈速度</span><input type="range" data-t="speed" min="15" max="250" value="100"><span class="lbl">凹痕大小</span><input type="range" data-t="size" min="50" max="180" value="100"></div>
+      <div class="row"><button id="tuneCopy">複製設定</button><button id="tuneReset">還原</button></div>
+      <div class="row"><span class="lbl" id="tuneOut"></span></div>
+    </div>
+    <div id="net" hidden>
+      <div class="row"><button class="go" id="mkRoom">開一個房間</button><input id="roomIn" inputmode="numeric" maxlength="4" placeholder="房號" aria-label="房號"><button id="joinRoom">加入</button></div>
+      <div class="row"><span class="lbl" id="netMsg">開房間後，把連結傳給朋友，兩個人就能同時捏同一顆。</span><button id="copyLink" hidden>複製連結</button></div>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const R = Math.random;
+
+/* ================= 資料 ================= */
+// phys：k 回復力、c 表面張力（波往旁邊傳）、damp 阻尼（越小越會晃）、sqk/sqd 整顆壓扁再彈回的彈簧
+const FILLS = {
+  mochi: { color: '#fbefe3', pb: 'mochi', soft: 1.0, stiff: 150, damp: .80, rough: .92, op: 1, wet: .03, phys: { foam: 1.9, k: 32, c: 520, damp: 15, sqk: 110, sqd: 17 } },
+  squish: { color: '#3cdc32', pb: 'slow', soft: 1.35, stiff: 120, damp: .85, rough: .97, op: 1, wet: .03, phys: { foam: 1.5, k: 24, c: 480, damp: 14, sqk: 85, sqd: 15 } },
+  lava:  { color: '#fff0d2', pb: 'mochi', soft: 1.15, stiff: 140, damp: .83, rough: .5, op: 1, wet: 1, sauce: 0xff8a12, phys: { k: 90, c: 900, damp: 6, sqk: 230, sqd: 6 } },
+  jelly: { color: '#ff8fb2', pb: 'jelly', soft: 1.3, stiff: 80, damp: .93, rough: .25, op: .55, wet: .3, phys: { k: 45, c: 800, damp: 7, sqk: 130, sqd: 8 } },
+  jcore: { color: '#f7f7f3', pb: 'jball', soft: 1.2, stiff: 30, damp: .82, rough: .9, op: 1, wet: .05, phys: { foam: .2, k: 20, c: 500, damp: 10, sqk: 60, sqd: 12 } },
+  shake: { color: '#fff1d6', pb: 'slow', soft: 1.45, stiff: 14, damp: .82, rough: .9, op: 1, wet: .05, phys: { foam: .45, k: 7, c: 300, damp: 12, sqk: 25, sqd: 14 } },
+  egg:   { color: '#fffaf2', pb: 'mochi', soft: 1.2, stiff: 95, damp: .9, rough: .12, op: .92, wet: .8, sauce: 0xffb400, phys: { k: 70, c: 1200, damp: 3, sqk: 180, sqd: 3.5 } },
+  clay:  { color: '#f6deb0', pb: 'clay', soft: 1.2, stiff: 60, damp: .8, rough: .85, op: 1, wet: .02, phys: { k: 30, c: 500, damp: 12, sqk: 80, sqd: 14 } },
+  gel:   { color: '#46c4c8', pb: 'gel', soft: 1.2, stiff: 70, damp: .85, rough: .06, op: 1, wet: .1, phys: { k: 40, c: 700, damp: 8, sqk: 120, sqd: 9 } },
+  clear: { color: '#ffffff', pb: 'jelly', soft: 1.1, stiff: 100, damp: .9, rough: .05, op: .1, wet: .1, phys: { k: 45, c: 700, damp: 8, sqk: 130, sqd: 9 } }
+};
+const SHAPES = {
+  ball: { scale: [1, 1, 1], taper: 0, lean: 0 },
+  jball: { scale: [.62, .62, .62], taper: 0, lean: 0 },
+  egg: { scale: [.88, 1.16, .88], taper: .13, lean: 0 },
+  mango: { scale: [.95, 1.12, .82], taper: .1, lean: .08 },
+  apple: { scale: [1.07, .92, 1.07], taper: -.07, lean: 0, dimple: .16 },
+  lemon: { scale: [.86, 1.06, .86], taper: 0, lean: 0, tips: .17 },
+  choco: { scale: [1, 1, 1], taper: 0, lean: 0, superq: [.78, 1.05, .3, 7] },
+  butter: { scale: [1, 1, 1], taper: 0, lean: 0, superq: [1.5, .5, .55, 5] },
+  melon: { scale: [1.14, .8, 1.14], taper: -.02, lean: 0, flatBot: .42 },
+  mochi: { scale: [1.18, .76, 1.18], taper: 0, lean: 0 },
+  bar: { scale: [1.45, .8, .85], taper: 0, lean: 0 },
+  outline: { scale: [1, 1, 1], taper: 0, lean: 0 },
+  cube: { scale: [1, 1, 1], taper: 0, lean: 0, superq: [.86, .86, .86, 5.5] }
+};
+const PRESETS = {
+  eggs: { shape: 'ball', fill: 'gel', fc: '#b5d43c', mix: ['cream', 'confetti'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '綠色果凍裡有三顆奶油球：對準一顆按住，壓到撐不住就破掉、白色湧出來；再揉，把整顆填滿' },
+  ice: { shape: 'jball', fill: 'jcore', fc: '#f7f7f3', mix: ['snow'], wax: '#ffffff', tr: .25, dips: 1, dark: true, snd: 'thick', jelly: '#3fc1c6', type: 'burst', desc: '透明果凍裡包著一顆白色脆皮球：捏到白球外殼裂出細紋、碎開，白色的球和碎殼被揉進果凍裡變成大理石紋' },
+  butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#fff6d6', mix: [], wax: '#f6a9cb', tr: .15, dips: 1, type: 'reuse', label: 'BUTTER', desc: '可回收：兩指轉動＝擰轉，殼越捏越細，最後碎屑整個掉光；掉光就按「回收重沾」' },
+  melon: { shape: 'melon', snd: 'sandy', fill: 'clay', fc: '#ffe7a3', mix: [], wax: '#fff3d2', tr: .05, dips: 2, drip: false, skin: 'melon', chip: '#e9b057', type: 'burst', desc: '捏爆型：裡面是黏土，剝下來的酥皮會黏上去，越揉越混成一團' },
+  apple: { shape: 'apple', snd: 'glass', fill: 'clay', fc: '#f6efc4', mix: [], wax: '#d8f7b0', tr: .06, dips: 2, drip: false, skin: 'apple', chip: '#7cc544', desc: '青蘋果：上面有梗和葉子，捏下去裂出白色的紋' },
+  lemon: { shape: 'lemon', snd: 'glass', fill: 'clay', fc: '#fff6c8', mix: [], wax: '#ffc800', tr: .1, dips: 2, desc: '檸檬蠟殼，按下去白色裂紋一圈圈散開' },
+  mango: { shape: 'mango', snd: 'crisp', fill: 'clay', fc: '#ffe3a0', mix: [], wax: '#ff6a00', tr: .2, dips: 2, thermo: '#ffe95c', desc: '變溫蠟：按住的地方會變色發亮，放開慢慢變回來' },
+  choco: { shape: 'choco', snd: 'thick', fill: 'clay', mix: [], wax: '#5a3420', tr: 0, dips: 2, dark: true, desc: '巧克力殼剝掉，碎片跟綠色黏土揉成一團' }
+};
+// 內餡：用真的食物顏色（捏捏內餡通常是奶霧、粉嫩、帶一點灰的食物色，不會是螢光色）
+const FILL_PAL = [['#fffaf0', '牛奶'], ['#fff1d6', '奶油'], ['#f6deb0', '麵包'], ['#ffe7a3', '卡士達'], ['#ffc94d', '芒果'], ['#f7c3b0', '蜜桃'],
+  ['#f6b8c6', '草莓牛奶'], ['#e98fa6', '覆盆子'], ['#cdb4dc', '芋泥'], ['#a9a3d6', '藍莓優格'], ['#c3d79a', '抹茶拿鐵'], ['#9fbf6a', '開心果'],
+  ['#e2b07a', '焦糖'], ['#a87452', '奶茶'], ['#6b4430', '巧克力'], ['#4b4643', '黑芝麻']];
+const PALETTE = ['#ffffff', '#f7a8b8', '#ff5c7a', '#ffb066', '#ffd95a', '#fff1c9', '#b8e986', '#5fbf3a', '#9ee6c4', '#7ad3ff', '#4f7ee8', '#c9b6f2', '#9b6bd6', '#8d5b3e', '#2b2330'];
+const MIXN = { block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3 };
+const MAXC = 64, SQ = 5;
+
+/* ================= 種子亂數（連線同步用） ================= */
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let seed = 0, rng = R;
+function randUnit(r) { const z = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - z * z); return new THREE.Vector3(s * Math.cos(a), z, s * Math.sin(a)); }
+
+/* ================= 場景 ================= */
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .7;
+const camera = new THREE.PerspectiveCamera(35, 1, .1, 50);
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3.2, 3, 2.4); scene.add(key);
+const rim = new THREE.DirectionalLight(0xc9b8ff, 1.2); rim.position.set(-3, 1.5, -2); scene.add(rim);
+const GROUND = -1.25;
+let shadow;
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  shadow = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = GROUND; scene.add(shadow);
+}
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.position.set(0, .5, w < h ? 8.3 : 6.4); camera.lookAt(0, -.15, 0);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+/* ================= 狀態 ================= */
+let mode = 'preset', presetKey = 'butter', step = SQ;
+let shapeKey = 'ball', fillKey = 'clear', waxColor = '#ffffff', waxTr = .9, dips = 1;
+let layers = []; // 自己做：每沾一次就記一層 { c: 顏色, tr: 透明度 }，外觀是一層一層疊上去的
+let heatColor = '#ffe95c', darkCrack = false;
+let tool = 'grab', sym = true, paintColor = '#ff5c7a', fillColor = '#ffffff';
+const mixSel = new Set();
+let dents = [], active = null, pressing = false, pressure = 0, moveAcc = 0, onCore = false;
+let rotating = false, sculpting = false, painting = false, lastX = 0, lastY = 0, lastUV = null, dirty = true;
+let snapT = 0; // 包果凍：壓著累積，滿了才突然整片碎掉
+let pearlHit = null, done = false, finaleQ = null, finaleT = 0, crunchAcc = 0, crackAcc = 0, chipAcc = 0, gooT = 0, oozeT = 0, clackT = 0, tokT = 0, dipT = -1, dipDone = false, plopped = false;
+const frags = [], bits = [], drops = [], oozes = [], trails = [];
+
+/* ================= 塑形：經緯度高度圖 ================= */
+const HW = 128, HH = 64, Hmap = new Float32Array(HW * HH), cellDir = [];
+for (let j = 0; j < HH; j++) for (let i = 0; i < HW; i++) {
+  const lat = (j + .5) / HH * Math.PI, lon = i / HW * Math.PI * 2 - Math.PI;
+  cellDir.push(new THREE.Vector3(Math.sin(lat) * Math.cos(lon), Math.cos(lat), Math.sin(lat) * Math.sin(lon)));
+}
+function sampleH(x, y, z) {
+  const lat = Math.acos(Math.max(-1, Math.min(1, y))), lon = Math.atan2(z, x);
+  let fj = lat / Math.PI * HH - .5, fi = (lon + Math.PI) / (Math.PI * 2) * HW;
+  fj = Math.max(0, Math.min(HH - 1.001, fj));
+  const j0 = Math.floor(fj), tj = fj - j0, i0 = Math.floor(fi), ti = fi - i0;
+  const a = (i0 % HW + HW) % HW, b = (a + 1) % HW;
+  const h00 = Hmap[j0 * HW + a], h01 = Hmap[j0 * HW + b], h10 = Hmap[(j0 + 1) * HW + a], h11 = Hmap[(j0 + 1) * HW + b];
+  return (h00 * (1 - ti) + h01 * ti) * (1 - tj) + (h10 * (1 - ti) + h11 * ti) * tj;
+}
+function sculptAt(d, amt, rad) {
+  const targets = sym ? [d, new THREE.Vector3(-d.x, d.y, d.z)] : [d];
+  for (const t of targets) {
+    const c2 = Math.cos(rad * 2.5);
+    for (let k = 0; k < cellDir.length; k++) {
+      const v = cellDir[k].dot(t); if (v < c2) continue;
+      const a = Math.acos(Math.min(1, v)), w = Math.exp(-(a * a) / (2 * rad * rad));
+      if (tool === 'smooth') {
+        const i = k % HW, j = (k / HW) | 0;
+        const avg = (Hmap[j * HW + (i + 1) % HW] + Hmap[j * HW + (i + HW - 1) % HW] + Hmap[Math.min(HH - 1, j + 1) * HW + i] + Hmap[Math.max(0, j - 1) * HW + i]) / 4;
+        Hmap[k] += (avg - Hmap[k]) * w * .5;
+      } else Hmap[k] = Math.max(-.5, Math.min(1.1, Hmap[k] + amt * w));
+    }
+  }
+  dirty = true;
+}
+
+/* ================= 輪廓塑形：畫一個 2D 輪廓，鼓成 3D =================
+   每個方向的半徑 = 輪廓在那個角度的距離 ρ(θ)，前後厚度 D，剖面是橢圓 → 鼓鼓的 */
+const NB = 360; let outline = new Float32Array(NB).fill(1), outlineMean = 1, thick = .45;
+const fnPoly = (fn, n = 240) => Array.from({ length: n }, (_, i) => fn(i / n * Math.PI * 2));
+const wrapA = t => Math.atan2(Math.sin(t), Math.cos(t));
+const OUTLINES = {
+  circle: () => fnPoly(t => [Math.sin(t), Math.cos(t)]),
+  heart: () => fnPoly(t => [16 * Math.sin(t) ** 3, 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)]),
+  star: () => fnPoly(t => { const r = .55 + .45 * Math.pow(Math.abs(Math.cos(2.5 * t)), 2.5); return [r * Math.sin(t), r * Math.cos(t)]; }),
+  flower: () => fnPoly(t => { const r = .7 + .3 * Math.abs(Math.cos(2.5 * t)); return [r * Math.sin(t), r * Math.cos(t)]; }),
+  cat: () => fnPoly(t => { const a = wrapA(t); let r = 1; for (const c of [-.62, .62]) r += .55 * Math.max(0, 1 - Math.abs(a - c) / .3); return [r * Math.sin(t) * 1.05, r * Math.cos(t) * .92]; }, 360),
+  bear: () => fnPoly(t => { const a = wrapA(t); let r = 1; for (const c of [-.75, .75]) { const d = (a - c) / .32; r += .4 * Math.sqrt(Math.max(0, 1 - d * d)); } return [r * Math.sin(t), r * Math.cos(t) * .95]; }, 360),
+  cloud: () => fnPoly(t => { const r = 1 + .14 * Math.abs(Math.sin(3.5 * t)); return [r * Math.sin(t) * 1.35, r * Math.cos(t) * .85]; }, 360)
+};
+function setOutline(pts) {
+  const n = pts.length; let A = 0, cx = 0, cy = 0;
+  for (let i = 0; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % n], c = x0 * y1 - x1 * y0; A += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c; }
+  if (Math.abs(A) < 1e-9) { cx = pts.reduce((a, p) => a + p[0], 0) / n; cy = pts.reduce((a, p) => a + p[1], 0) / n; } else { cx /= 3 * A; cy /= 3 * A; }
+  const rho = new Float32Array(NB);
+  for (let b = 0; b < NB; b++) {
+    const th = b / NB * Math.PI * 2, dx = Math.cos(th), dy = Math.sin(th); let best = 0;
+    for (let i = 0; i < n; i++) {
+      const ax = pts[i][0] - cx, ay = pts[i][1] - cy, ex = pts[(i + 1) % n][0] - cx - ax, ey = pts[(i + 1) % n][1] - cy - ay;
+      const den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
+      const t = (ax * ey - ay * ex) / den, u = (ax * dy - ay * dx) / den;
+      if (t > 0 && u >= 0 && u <= 1 && t > best) best = t;
+    }
+    rho[b] = best;
+  }
+  finishRho(rho, 2, 2);
+}
+// smoothW/passes 越大，手畫的抖動就被抹得越平順
+function finishRho(rho, passes, smoothW) {
+  for (let b = 0; b < NB; b++) if (!rho[b]) rho[b] = rho[(b + NB - 1) % NB] || .5;
+  for (let pass = 0; pass < passes; pass++) { const c = rho.slice(); for (let b = 0; b < NB; b++) { let sum = 0, wt = 0; for (let k = -smoothW; k <= smoothW; k++) { const w = smoothW + 1 - Math.abs(k); sum += c[(b + k + NB) % NB] * w; wt += w; } rho[b] = sum / wt; } }
+  let mx = 0; for (const v of rho) mx = Math.max(mx, v);
+  let mean = 0; for (let b = 0; b < NB; b++) { rho[b] = Math.max(.25, rho[b] / mx * 1.25); mean += rho[b]; }
+  outline = rho; outlineMean = mean / NB; shapeKey = 'outline'; pet.rotation.set(0, 0, 0); applyLook();
+}
+function outlineR(ux, uy, uz) {
+  const s = Math.hypot(ux, uy); let rho = outlineMean;
+  if (s > 1e-6) { const f = ((Math.atan2(uy, ux) / (Math.PI * 2) + 1) % 1) * NB, i0 = Math.floor(f) % NB, t = f - Math.floor(f); rho = outline[i0] * (1 - t) + outline[(i0 + 1) % NB] * t; }
+  // 剖面用超橢圓：膨度低時正反面是平的、邊緣圓圓的（像餅乾），膨度高就鼓成圓滾滾
+  const D = thick * outlineMean, n = 4.6 - 2.6 * Math.min(1, Math.max(0, (thick - .3) / .8));
+  return 1 / Math.pow(Math.pow(s / rho, n) + Math.pow(Math.abs(uz) / D, n), 1 / n);
+}
+function applyShape(k) { if (OUTLINES[k]) setOutline(OUTLINES[k]()); else { shapeKey = k; applyLook(); } }
+
+/* ================= 軟體物理（PBD：Position Based Dynamics） =================
+   捏捏是幾千個互相連著的點：
+   - 邊長約束：表皮會拉、會撐
+   - 體積守恆：被手指擠走的部分會從旁邊鼓出來
+   - 形狀記憶：慢慢回到原形（回去的動作可以被「黏滯」放慢 → 慢回彈）
+   - 平滑：材料有厚度，凹痕是圓的
+   - 手指：一根從外面伸進來的圓頭指頭；兩指時改成「抓住」，可以拉長、擠扁、擰轉 */
+const GW = 96, GH = 48, FDIR = [];
+for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+  const lat = (j + .5) / GH * Math.PI, lon = i / GW * Math.PI * 2 - Math.PI;
+  FDIR.push(new THREE.Vector3(Math.sin(lat) * Math.cos(lon), Math.cos(lat), Math.sin(lat) * Math.sin(lon)));
+}
+function gridIndex(x, y, z) {
+  const lat = Math.acos(Math.max(-1, Math.min(1, y))), lon = Math.atan2(z, x);
+  const j = Math.max(0, Math.min(GH - 1, Math.floor(lat / Math.PI * GH))), i = ((Math.round((lon + Math.PI) / (Math.PI * 2) * GW)) % GW + GW) % GW;
+  return j * GW + i;
+}
+function sampleGrid(A, x, y, z) {
+  const lat = Math.acos(Math.max(-1, Math.min(1, y))), lon = Math.atan2(z, x);
+  let fj = lat / Math.PI * GH - .5; const fi = (lon + Math.PI) / (Math.PI * 2) * GW;
+  fj = Math.max(0, Math.min(GH - 1.001, fj));
+  const j0 = Math.floor(fj), tj = fj - j0, i0 = Math.floor(fi), ti = fi - i0, a = (i0 % GW + GW) % GW, b = (a + 1) % GW;
+  return (A[j0 * GW + a] * (1 - ti) + A[j0 * GW + b] * ti) * (1 - tj) + (A[(j0 + 1) * GW + a] * (1 - ti) + A[(j0 + 1) * GW + b] * ti) * tj;
+}
+const remotes = new Map(); // 朋友的手指：id → { press, finger, marker }
+// 網格：細分 20 次的二十面體，合併重複頂點 → 每個點只有一份
+let bgeo = mergeVertices(new THREE.IcosahedronGeometry(1, 20)); bgeo.deleteAttribute('normal'); bgeo.deleteAttribute('uv'); bgeo = mergeVertices(bgeo);
+const BN = bgeo.attributes.position.count, IDX = bgeo.index.array, BF = IDX.length / 3;
+const RD = new Float32Array(BN * 3);
+{ const a = bgeo.attributes.position.array; for (let i = 0; i < BN; i++) { const l = Math.hypot(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); for (let k = 0; k < 3; k++) RD[i * 3 + k] = a[i * 3 + k] / l; } }
+const X = new Float32Array(BN * 3), PP = new Float32Array(BN * 3), VV = new Float32Array(BN * 3), X0 = new Float32Array(BN * 3), GV = new Float32Array(BN * 3);
+const LAP0 = new Float32Array(BN * 3), NBS = new Float32Array(BN * 3), NBC = new Float32Array(BN), grabbed = new Uint8Array(BN);
+const edgeMap = new Map();
+for (let f = 0; f < BF; f++) for (let k = 0; k < 3; k++) { const a = IDX[f * 3 + k], b = IDX[f * 3 + (k + 1) % 3]; edgeMap.set(a < b ? a * 65536 + b : b * 65536 + a, [Math.min(a, b), Math.max(a, b)]); }
+const EL = [...edgeMap.values()], EA = new Uint32Array(EL.map(e => e[0])), EB = new Uint32Array(EL.map(e => e[1])), L0 = new Float32Array(EL.length);
+// 方向 → 最近的點（給加料、蠟片、碎屑定位用）
+const GRIDP = new Int32Array(GW * GH);
+for (let g = 0; g < GW * GH; g++) { const d = FDIR[g]; let best = 0, bd = -2; for (let i = 0; i < BN; i++) { const v = d.x * RD[i * 3] + d.y * RD[i * 3 + 1] + d.z * RD[i * 3 + 2]; if (v > bd) { bd = v; best = i; } } GRIDP[g] = best; }
+const nearestP = d => GRIDP[gridIndex(d.x, d.y, d.z)];
+let V0b = 1, floorY = -1;
+// 三種材質：slow 慢回彈海綿／mochi 麻糬（軟、會塌、拉得長）／jelly 果凍膜（有彈性）
+const PB = {
+  slow:  { match: .007, damp: .6,  edge: .85, vol: .8,  visc: .055, r: .2,  grab: .1,  g: 0,  smooth: .08, maxD: .72 },
+  mochi: { match: .012, damp: .7,  edge: .26, vol: .85, visc: 1,    r: .3,  grab: .7,  g: 10, smooth: .22, maxD: .5 },
+  clay:  { match: 0, damp: .45, edge: .5, vol: .8, plast: 1, visc: 1, r: .26, grab: .6, g: 0, smooth: .1, maxD: .65 },
+  jball: { match: .022, damp: .8, edge: .5, vol: .93, visc: .55, r: .34, grab: .85, g: .4, smooth: .28, maxD: .5 }, // 果凍包球：比較硬一點、可以拉長
+  gel:   { match: .006, damp: .72, edge: .3, vol: .9, visc: .22, r: .3, grab: .75, g: .8, smooth: .2, maxD: .62 },
+  jelly: { match: .03,  damp: .88, edge: .6,  vol: .9,  visc: 1,    r: .26, grab: .5,  g: 0,  smooth: .12, maxD: .55 }
+};
+function bodyVolume(A) { let v = 0; for (let f = 0; f < BF; f++) { const a = IDX[f * 3] * 3, b = IDX[f * 3 + 1] * 3, c = IDX[f * 3 + 2] * 3;
+  v += A[a] * (A[b + 1] * A[c + 2] - A[b + 2] * A[c + 1]) - A[a + 1] * (A[b] * A[c + 2] - A[b + 2] * A[c]) + A[a + 2] * (A[b] * A[c + 1] - A[b + 1] * A[c]); } return v / 6; }
+// 原形：由形狀（輪廓／預設形狀）＋塑形高度圖決定
+function rebuildRest() {
+  const sc = SHAPES[shapeKey].scale;
+  for (let i = 0; i < BN; i++) { const o = i * 3, r = radiusScale(RD[o], RD[o + 1], RD[o + 2]); X0[o] = RD[o] * r * sc[0]; X0[o + 1] = RD[o + 1] * r * sc[1]; X0[o + 2] = RD[o + 2] * r * sc[2]; }
+  for (let e = 0; e < EL.length; e++) { const a = EA[e] * 3, b = EB[e] * 3; L0[e] = Math.hypot(X0[a] - X0[b], X0[a + 1] - X0[b + 1], X0[a + 2] - X0[b + 2]); }
+  V0b = bodyVolume(X0);
+  NBS.fill(0); NBC.fill(0);
+  for (let e = 0; e < EL.length; e++) { const a = EA[e], b = EB[e]; for (let k = 0; k < 3; k++) { NBS[a * 3 + k] += X0[b * 3 + k]; NBS[b * 3 + k] += X0[a * 3 + k]; } NBC[a]++; NBC[b]++; }
+  for (let i = 0; i < BN; i++) for (let k = 0; k < 3; k++) LAP0[i * 3 + k] = NBS[i * 3 + k] / NBC[i] - X0[i * 3 + k];
+  floorY = 0; for (let i = 0; i < BN; i++) floorY = Math.min(floorY, X0[i * 3 + 1]);
+}
+function resetBody() { rebuildRest(); X.set(X0); VV.fill(0); syncBody(); }
+// 本地手指（pointerId → 手指）
+const fingers = new Map();
+const _inv = new THREE.Matrix4(), _dF = new THREE.Vector3();
+function fingerList() {
+  pet.updateMatrixWorld(); _inv.copy(pet.matrixWorld).invert();
+  const fl = [];
+  for (const f of fingers.values()) {
+    const tip = f.ray.at(f.t - f.r + f.depth, new THREE.Vector3()).applyMatrix4(_inv), dir = f.ray.direction.clone().transformDirection(_inv);
+    _dF.copy(tip).sub(f.prevLoc || tip); f.prevLoc = tip.clone(); f.tip = tip; f.dirL = dir;
+    fl.push({ c: tip, r: f.r, d: _dF.clone(), dir, grab: f.grab, anchor: f.grab ? f.ray.at(f.t, new THREE.Vector3()).applyMatrix4(_inv) : null });
+  }
+  for (const r of remotes.values()) if (r.press.on && r.finger) fl.push({ c: r.finger.c, r: r.finger.r, d: new THREE.Vector3(), dir: r.finger.dir, grab: null });
+  return fl;
+}
+function grabAt(f) {
+  pet.updateMatrixWorld(); _inv.copy(pet.matrixWorld).invert();
+  const c = f.ray.at(f.t, new THREE.Vector3()).applyMatrix4(_inv), R0 = .5, list = [], M = PB[pbKey()];
+  for (let i = 0; i < BN; i++) { const o = i * 3, dx = X[o] - c.x, dy = X[o + 1] - c.y, dz = X[o + 2] - c.z, d = Math.hypot(dx, dy, dz); if (d < R0) list.push([i, dx, dy, dz, Math.pow(1 - d / R0, 1.5) * M.grab]); }
+  f.grab = list; f.depth = .02;
+}
+// 每一幀的物理
+function pbStep(dt, hard, plast) {
+  const M0 = PB[pbKey()], M = { ...M0, visc: Math.min(1, M0.visc * TUNE.speed), match: M0.match * TUNE.speed, damp: Math.min(.99, M0.damp * Math.pow(TUNE.bounce, .15)) };
+  const iters = 4, keep = Math.pow(M.damp, dt * 60), fl = fingerList(), g = M.g * (shell.visible ? .15 : 1);
+  for (let i = 0; i < BN * 3; i++) { VV[i] *= keep; if (i % 3 === 1) VV[i] -= g * dt; PP[i] = X[i] + VV[i] * dt; }
+  for (const f of fl) if (!f.grab) { const r2 = (f.r * 1.25) ** 2; for (let i = 0; i < BN; i++) { const o = i * 3, dx = PP[o] - f.c.x, dy = PP[o + 1] - f.c.y, dz = PP[o + 2] - f.c.z; if (dx * dx + dy * dy + dz * dz < r2) { PP[o] += f.d.x * .55; PP[o + 1] += f.d.y * .55; PP[o + 2] += f.d.z * .55; } } }
+  let cx = 0, cy = 0, cz = 0; for (let i = 0; i < BN; i++) { cx += X[i * 3]; cy += X[i * 3 + 1]; cz += X[i * 3 + 2]; } cx /= BN; cy /= BN; cz /= BN;
+  const edgeK = M.edge * (.5 + .5 * hard) + (1 - hard) * .5; // 殼還完整時表皮比較硬
+  const pearls = mixItems.filter(m => m.kind === 'big');
+  for (let it = 0; it < iters; it++) {
+    for (let e = 0; e < EL.length; e++) {
+      const a = EA[e] * 3, b = EB[e] * 3, dx = PP[b] - PP[a], dy = PP[b + 1] - PP[a + 1], dz = PP[b + 2] - PP[a + 2], l = Math.hypot(dx, dy, dz) || 1e-6, c = (l - L0[e]) / l * .5 * edgeK;
+      PP[a] += dx * c; PP[a + 1] += dy * c; PP[a + 2] += dz * c; PP[b] -= dx * c; PP[b + 1] -= dy * c; PP[b + 2] -= dz * c;
+    }
+    if (M.smooth) {
+      NBS.fill(0); NBC.fill(0);
+      for (let e = 0; e < EL.length; e++) { const a = EA[e] * 3, b = EB[e] * 3; NBS[a] += PP[b]; NBS[a + 1] += PP[b + 1]; NBS[a + 2] += PP[b + 2]; NBS[b] += PP[a]; NBS[b + 1] += PP[a + 1]; NBS[b + 2] += PP[a + 2]; NBC[EA[e]]++; NBC[EB[e]]++; }
+      for (let i = 0; i < BN; i++) { const o = i * 3, c = NBC[i]; for (let k = 0; k < 3; k++) PP[o + k] += (NBS[o + k] / c - PP[o + k] - LAP0[o + k]) * M.smooth; }
+    }
+    GV.fill(0); let V = 0;
+    for (let f = 0; f < BF; f++) {
+      const a = IDX[f * 3] * 3, b = IDX[f * 3 + 1] * 3, c = IDX[f * 3 + 2] * 3;
+      const ax = PP[a], ay = PP[a + 1], az = PP[a + 2], bx = PP[b], by = PP[b + 1], bz = PP[b + 2], qx = PP[c], qy = PP[c + 1], qz = PP[c + 2];
+      const bcx = by * qz - bz * qy, bcy = bz * qx - bx * qz, bcz = bx * qy - by * qx;
+      V += ax * bcx + ay * bcy + az * bcz;
+      GV[a] += bcx; GV[a + 1] += bcy; GV[a + 2] += bcz;
+      GV[b] += qy * az - qz * ay; GV[b + 1] += qz * ax - qx * az; GV[b + 2] += qx * ay - qy * ax;
+      GV[c] += ay * bz - az * by; GV[c + 1] += az * bx - ax * bz; GV[c + 2] += ax * by - ay * bx;
+    }
+    V /= 6; let sg = 0; for (let i = 0; i < BN * 3; i++) { GV[i] /= 6; sg += GV[i] * GV[i]; }
+    const lam = -(V - V0b) / (sg || 1) * M.vol * (fl.some(f => f.grab) ? .6 : 1); for (let i = 0; i < BN * 3; i++) PP[i] += lam * GV[i];
+    for (let i = 0; i < BN; i++) { const o = i * 3; PP[o] += (cx + X0[o] - PP[o]) * M.match; PP[o + 1] += ((g ? 0 : cy) + X0[o + 1] - PP[o + 1]) * M.match; PP[o + 2] += (cz + X0[o + 2] - PP[o + 2]) * M.match; }
+    for (const f of fl) if (f.grab) for (const [i, ox, oy, oz, w] of f.grab) { const o = i * 3, k = w * .6; PP[o] += (f.anchor.x + ox - PP[o]) * k; PP[o + 1] += (f.anchor.y + oy - PP[o + 1]) * k; PP[o + 2] += (f.anchor.z + oz - PP[o + 2]) * k; }
+    if (g) for (let i = 0; i < BN; i++) if (PP[i * 3 + 1] < floorY) PP[i * 3 + 1] = floorY;
+    // 珍珠是裡面的硬球：外膜不能穿過它，被壓扁的珍珠會把膜頂出去
+    for (const m of pearls) { const R0 = .37 * (1 + .25 * m.squash) + .05, c0 = m.o.position, r2 = R0 * R0;
+      for (let i = 0; i < BN; i++) { const o = i * 3, dx = PP[o] - c0.x, dy = PP[o + 1] - c0.y, dz = PP[o + 2] - c0.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 < r2) { const k = R0 / (Math.sqrt(d2) || 1e-6); PP[o] = c0.x + dx * k; PP[o + 1] = c0.y + dy * k; PP[o + 2] = c0.z + dz * k; } } }
+    for (const f of fl) if (!f.grab) { const r2 = f.r * f.r, ax = f.c.x - f.dir.x * 4, ay = f.c.y - f.dir.y * 4, az = f.c.z - f.dir.z * 4;
+      for (let i = 0; i < BN; i++) { const o = i * 3;
+        let t = (PP[o] - ax) * f.dir.x + (PP[o + 1] - ay) * f.dir.y + (PP[o + 2] - az) * f.dir.z; t = Math.max(0, Math.min(4, t));
+        const qx = ax + f.dir.x * t, qy = ay + f.dir.y * t, qz = az + f.dir.z * t, dx = PP[o] - qx, dy = PP[o + 1] - qy, dz = PP[o + 2] - qz, d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < r2) { const k = f.r / (Math.sqrt(d2) || 1e-6); PP[o] = qx + dx * k; PP[o + 1] = qy + dy * k; PP[o + 2] = qz + dz * k; } } }
+  }
+  grabbed.fill(0); for (const f of fl) if (f.grab) for (const q of f.grab) grabbed[q[0]] = 1;
+  if (M.visc < 1) for (let i = 0; i < BN; i++) {
+    const o = i * 3, mx0 = PP[o] - X[o], my0 = PP[o + 1] - X[o + 1], mz0 = PP[o + 2] - X[o + 2], gx = cx + X0[o] - X[o], gy = cy + X0[o + 1] - X[o + 1], gz = cz + X0[o + 2] - X[o + 2];
+    if (mx0 * gx + my0 * gy + mz0 * gz > 0 && !grabbed[i]) { PP[o] = X[o] + mx0 * M.visc; PP[o + 1] = X[o + 1] + my0 * M.visc; PP[o + 2] = X[o + 2] + mz0 * M.visc; }
+  }
+  let mx = 0, my = 0, mz = 0; for (let i = 0; i < BN; i++) { mx += PP[i * 3]; my += PP[i * 3 + 1]; mz += PP[i * 3 + 2]; } mx /= BN; my /= BN; mz /= BN; if (g) my = 0;
+  const sh = [mx, my, mz];
+  for (let i = 0; i < BN; i++) for (let k = 0; k < 3; k++) { const o = i * 3 + k; PP[o] -= sh[k]; VV[o] = (PP[o] - X[o] + sh[k]) / dt; X[o] = PP[o]; }
+  // 捏爆型：殼剝掉以後越揉越回不去（像黏土）
+  // 黏土：捏成怎樣就停在怎樣 → 每一幀都把「原形」換成現在的形狀，沒有任何力會把它拉回去
+  if (plast) {
+    for (let i = 0; i < BN * 3; i++) X0[i] = X[i];
+    for (let e = 0; e < EL.length; e++) { const a = EA[e] * 3, b = EB[e] * 3; L0[e] = Math.max(.004, Math.hypot(X0[a] - X0[b], X0[a + 1] - X0[b + 1], X0[a + 2] - X0[b + 2])); }
+    NBS.fill(0); NBC.fill(0);
+    for (let e = 0; e < EL.length; e++) { const a = EA[e], b = EB[e]; for (let k = 0; k < 3; k++) { NBS[a * 3 + k] += X0[b * 3 + k]; NBS[b * 3 + k] += X0[a * 3 + k]; } NBC[a]++; NBC[b]++; }
+    for (let i = 0; i < BN; i++) for (let k = 0; k < 3; k++) LAP0[i * 3 + k] = NBS[i * 3 + k] / NBC[i] - X0[i * 3 + k];
+    for (let i = 0; i < BN * 3; i++) VV[i] *= .3; // 黏土沒有彈性：手一放就停
+  }
+  syncBody();
+}
+// 把物理的點寫進畫面：內餡直接用；蠟殼沿法線往外推一層殼厚，裂開的板塊再翹起來一點
+let shellOff = .05;
+/* ================= 果凍外層 =================
+   參考影片：白色脆皮球包在一層透明果凍裡。果凍＝跟著捏捏表面走、往外推一段厚度的透明殼，
+   捏的時候整顆一起變形；白球的殼裂開、碎片被揉進去，白色就混進果凍變成大理石紋。 */
+let jellyOn = false, jellyCol = '#3fc1c6';
+const MIXJ = new Float32Array(GW * GH); let mixDirty = false, mixT = 0;
+const leaks = []; // 破掉的地方：白色從那裡湧出來、往外擴散，大約 1 秒（像漏氣一樣）
+function startLeak(dir, size = 1) { leaks.push({ dir: dir.clone().normalize(), t: 0, size }); fizz(.9, .8 + .4 * size); }
+function stepLeaks(dt) {
+  for (let i = leaks.length - 1; i >= 0; i--) {
+    const L = leaks[i]; L.t += dt; const k = Math.min(1, L.t / 1), r = (.2 + .42 * (1 - (1 - k) ** 2)) * (.8 + .2 * L.size);
+    addMap(MIXJ, L.dir, dt * 1.1 * L.size, r); mixDirty = true;
+    if (R() < dt * 30) addSmear(L.dir.clone().addScaledVector(randUnit(R), r * .6).normalize(), 1);
+    if (jellyOn && shell.visible && L.t < .9) V0b *= 1 - dt * .1 * L.size; // 裡面的球消氣：體積慢慢變小
+    if (L.t > 1.1) leaks.splice(i, 1);
+  }
+}
+const mixCv = document.createElement('canvas'); mixCv.width = 256; mixCv.height = 128;
+const mixTex = new THREE.CanvasTexture(mixCv), mixTrTex = new THREE.CanvasTexture(document.createElement('canvas')); mixTrTex.wrapS = THREE.RepeatWrapping; mixTrTex.generateMipmaps = false; mixTrTex.minFilter = THREE.LinearFilter; mixTrTex.image.width = 256; mixTrTex.image.height = 128; { const g = mixTrTex.image.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); }
+// 白色跟果凍融在一起：破掉的地方果凍變得霧霧白白的，有拉開的大理石條紋
+function bakeMix() {
+  const W = 256, H = 128, g = mixCv.getContext('2d'), im = g.createImageData(W, H), o = im.data;
+  const t = mixTrTex.image.getContext('2d'), it = t.createImageData(W, H), q = it.data;
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const u = (c + .5) / W, v = (r + .5) / H, lat = (.5 - v) * Math.PI, a = (.5 - u) * Math.PI * 2, h = Math.cos(lat), x = h * Math.cos(a), y = Math.sin(lat), z = h * Math.sin(a);
+    const m = Math.min(1, sampleGrid(MIXJ, x, y, z));
+    const sw = vnoise3(x * 2.2 + vnoise3(x * 3, y * 3, z * 3) * 2.5, y * 2.2, z * 2.2); // 被揉開的條紋
+    const w = Math.min(.62, m * (.15 + 1.6 * Math.max(0, sw - .42))); // 只有被揉開的條紋變白，其他地方保持透明 → 大理石紋
+    const k = (r * W + c) * 4; o[k] = o[k + 1] = o[k + 2] = 255; o[k + 3] = 255;
+    q[k] = q[k + 1] = q[k + 2] = Math.round(255 * (1 - .85 * w)); q[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); t.putImageData(it, 0, 0); mixTex.needsUpdate = mixTrTex.needsUpdate = true;
+}
+const JT = .5;
+const pbKey = () => jellyOn ? 'jball' : FILLS[fillKey].pb; // 果凍厚度（相對於白球）
+const jellyGeo = new THREE.BufferGeometry(); jellyGeo.setIndex(new THREE.BufferAttribute(IDX.slice(), 1));
+jellyGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BN * 3), 3));
+jellyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);
+const jellyMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: .45, ior: 1.33, roughness: .04, clearcoat: 1, clearcoatRoughness: .05, attenuationColor: new THREE.Color(0x3fc1c6), attenuationDistance: .8, specularIntensity: 1, envMapIntensity: 1.3 });
+jellyMat.transmissionMap = mixTrTex;
+jellyGeo.setAttribute('rdir', new THREE.BufferAttribute(RD, 3));
+// 用方向算貼圖座標（不用 uv）：uv 在接縫處會被拉成一條鋸齒線
+jellyMat.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 rdir; varying vec3 vDirJ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDirJ = rdir;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDirJ;')
+    .replace('#include <transmission_fragment>', THREE.ShaderChunk.transmission_fragment.replace('texture2D( transmissionMap, vTransmissionMapUv ).r', 'texture2D( transmissionMap, vec2(fract(.5 - atan(normalize(vDirJ).z, normalize(vDirJ).x) / 6.2831853), atan(normalize(vDirJ).y, length(normalize(vDirJ).xz)) / 3.14159265 + .5) ).r'));
+};
+const jelly = new THREE.Mesh(jellyGeo, jellyMat); jelly.visible = false; jelly.renderOrder = 2;
+const JX = new Float32Array(BN * 3), JS = new Float32Array(BN * 3);
+function syncJelly() {
+  if (!jelly.visible) return;
+  const n = coreGeo.attributes.normal.array, out = jellyGeo.attributes.position.array, t = JT * (shell.visible ? 1 : 1.05);
+  for (let i = 0; i < BN * 3; i++) JX[i] = X[i] + n[i] * t;
+  // 平滑兩次：凹進去的地方不要折到自己
+  for (let it = 0; it < 5; it++) {
+    JS.fill(0); NBC.fill(0);
+    for (let e = 0; e < EL.length; e++) { const a = EA[e] * 3, b = EB[e] * 3; JS[a] += JX[b]; JS[a + 1] += JX[b + 1]; JS[a + 2] += JX[b + 2]; JS[b] += JX[a]; JS[b + 1] += JX[a + 1]; JS[b + 2] += JX[a + 2]; NBC[EA[e]]++; NBC[EB[e]]++; }
+    for (let i = 0; i < BN; i++) for (let k = 0; k < 3; k++) JX[i * 3 + k] += (JS[i * 3 + k] / NBC[i] - JX[i * 3 + k]) * .5;
+  }
+  out.set(JX); jellyGeo.attributes.position.needsUpdate = true; jellyGeo.computeVertexNormals();
+}
+// 被揉進果凍裡的白色（大理石紋）：一團團半透明的白，在白球表面和果凍外層之間
+const SMEAR_MAX = 1800, smearG = new THREE.BufferGeometry(); smearG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SMEAR_MAX * 3), 3)); smearG.setDrawRange(0, 0);
+const smearTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.55, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const smear = new THREE.Points(smearG, new THREE.PointsMaterial({ map: smearTex, size: .16, transparent: true, opacity: .8, depthWrite: false })); smear.frustumCulled = false;
+let smears = [];
+function addSmear(dir, n) { for (let k = 0; k < n && smears.length < SMEAR_MAX; k++) smears.push({ u: dir.clone().addScaledVector(randUnit(R), .18).normalize(), f: 1 + JT * (.05 + .75 * R()) }); }
+function drawSmear() {
+  const a = smearG.attributes.position.array; let m = 0, p = new THREE.Vector3();
+  for (const q of smears) { surf(q.u, q.f, p); a[m++] = p.x; a[m++] = p.y; a[m++] = p.z; }
+  smearG.setDrawRange(0, smears.length); smearG.attributes.position.needsUpdate = true;
+}
+function syncBody() {
+  coreGeo.attributes.position.needsUpdate = true; coreGeo.computeVertexNormals();
+  syncJelly();
+  if (!shell.visible) return;
+  const n = coreGeo.attributes.normal.array, sp = shellGeo.attributes.position.array;
+  for (let i = 0; i < BN; i++) { const o = i * 3, off = shellOff + SHX[i] + (cellState[shellVcell[i]] === 1 ? .014 : 0); sp[o] = X[o] + n[o] * off; sp[o + 1] = X[o + 1] + n[o + 1] * off; sp[o + 2] = X[o + 2] + n[o + 2] * off; }
+  shellGeo.attributes.position.needsUpdate = true; shellGeo.computeVertexNormals();
+}
+const allPresses = () => {
+  const a = [];
+  for (const f of fingers.values()) if (f.rest) a.push({ dir: f.rest, p: pressure, depth: f.depth, r: f.r });
+  for (const r of remotes.values()) if (r.press.on) a.push(r.press);
+  return a;
+};
+function sqR(ux, uy, uz, [a, b, c, n]) { return 1 / Math.pow(Math.pow(Math.abs(ux) / a, n) + Math.pow(Math.abs(uy) / b, n) + Math.pow(Math.abs(uz) / c, n), 1 / n); }
+
+/* ================= 變溫：按住的地方升溫變色，放開慢慢退回 ================= */
+const HEAT = new Float32Array(GW * GH), heatData = new Uint8Array(GW * GH * 4);
+const heatTex = new THREE.DataTexture(heatData, GW, GH, THREE.RGBAFormat); heatTex.wrapS = THREE.RepeatWrapping; heatTex.magFilter = heatTex.minFilter = THREE.LinearFilter;
+let thermoOn = false, heatLive = false;
+function stepHeat(dt) {
+  if (!thermoOn) return;
+  let any = false; const cr = Math.cos(.9);
+  for (let id = 0; id < HEAT.length; id++) {
+    let h = HEAT[id];
+    for (const pr of allPresses()) { const v = FDIR[id].dot(pr.dir); if (v > cr) { const an = Math.acos(Math.min(1, v)); h += dt * (1.2 + 2.5 * (pr.p ?? pressure)) * Math.exp(-(an * an) / .09); } }
+    h = Math.max(0, Math.min(1, h - dt * .28)); HEAT[id] = h; heatData[id * 4] = h * 255; if (h > 0) any = true;
+  }
+  if (any || heatLive) heatTex.needsUpdate = true; heatLive = any;
+}
+
+/* ================= 捏捏本體 ================= */
+// holder 負責「整顆被推歪再晃回來」，pet 本身負責轉動與變形
+const holder = new THREE.Group(); scene.add(holder);
+const pet = new THREE.Group(); holder.add(pet);
+const tilt = new THREE.Vector3(), tiltV = new THREE.Vector3(), tiltT = new THREE.Vector3();
+// 手感調整：使用者可以自己調，再把數字傳回來
+const TUNE_DEF = { soft: 1, bounce: 1, speed: 1, size: 1, tilt: 0 };
+const TUNE = { ...TUNE_DEF };
+const pinch = { on: false, d0: 1, T: 0, axis: new THREE.Vector3(1, 0, 0), a0: 0, tw: 0 };
+// 兩種類型：reuse 可回收（殼裂成細網、越捏越不脆、可重沾）／burst 捏爆型（剝落、越捏越皺、最後捏爛）
+let ptype = 'burst', recycleDip = false;
+// 細裂紋地圖（可回收）與皺褶地圖（捏爆）：跟變溫一樣用經緯度格子
+const CRK = new Float32Array(GW * GH), crkData = new Uint8Array(GW * GH * 4);
+const crkTex = new THREE.DataTexture(crkData, GW, GH, THREE.RGBAFormat); crkTex.wrapS = THREE.RepeatWrapping; crkTex.magFilter = crkTex.minFilter = THREE.LinearFilter;
+const CRU = new Float32Array(GW * GH);
+let twist = 0, twistAxis = new THREE.Vector3(1, 0, 0), crkDirty = false;
+function addMap(A, dir, amt, r, cap = 1) {
+  const cr = Math.cos(Math.min(3, r * 2.5));
+  for (let id = 0; id < A.length; id++) { const v = FDIR[id].dot(dir); if (v > cr) { const an = Math.acos(Math.min(1, v)); A[id] = Math.min(cap, A[id] + amt * Math.exp(-(an * an) / (2 * r * r))); } }
+}
+// 每個頂點固定的「皺紋」雜訊（揉爛時會浮現）
+function vnoise3(x, y, z) {
+  const h = (a, b, c) => { let t = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return t - Math.floor(t); };
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf), sz = zf * zf * (3 - 2 * zf), L = (a, b, t) => a + (b - a) * t;
+  return L(L(L(h(xi, yi, zi), h(xi + 1, yi, zi), sx), L(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), sx), sy), L(L(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), sx), L(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), sx), sy), sz);
+}
+const wrinkle = base => { const w = new Float32Array(base.length / 3); for (let v = 0; v < w.length; v++) { const x = base[v * 3], y = base[v * 3 + 1], z = base[v * 3 + 2]; const n = vnoise3(x * 6, y * 6, z * 6) * .6 + vnoise3(x * 15, y * 15, z * 15) * .4; w[v] = 1 - 2 * Math.abs(n - .5) * 2 - .3; } return w; };
+// 扭轉：以 twistAxis 為軸，沿著軸的位置越遠轉越多（像擰毛巾）
+const _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+function applyTwist(p) {
+  if (Math.abs(twist) < 1e-4) return p;
+  const t = Math.max(-1.3, Math.min(1.3, p.dot(twistAxis)));
+  _q.setFromAxisAngle(twistAxis, twist * t); return p.applyQuaternion(_q);
+}
+// 內餡＝物理網格本身；蠟殼共用同一組三角形，位置每幀由內餡算出
+const coreGeo = bgeo; coreGeo.setAttribute('position', new THREE.BufferAttribute(X, 3)); coreGeo.setAttribute('rdir', new THREE.BufferAttribute(RD, 3));
+const coreBase = RD;
+// 彩繪：底色 + 筆畫兩層畫布
+const PW = 1024, PH = 512;
+const paintCv = document.createElement('canvas'); paintCv.width = PW; paintCv.height = PH;
+const strokeCv = document.createElement('canvas'); strokeCv.width = PW; strokeCv.height = PH;
+const pctx = paintCv.getContext('2d'), sctx = strokeCv.getContext('2d');
+const paintTex = new THREE.CanvasTexture(paintCv); paintTex.colorSpace = THREE.SRGBColorSpace; paintTex.generateMipmaps = false; paintTex.minFilter = THREE.LinearFilter;
+const photoCv = document.createElement('canvas'); photoCv.width = PW; photoCv.height = PH;
+const shellArtCv = document.createElement('canvas'); shellArtCv.width = PW; shellArtCv.height = PH;
+const shellArtTex = new THREE.CanvasTexture(shellArtCv); shellArtTex.colorSpace = THREE.SRGBColorSpace;
+let photo = null; // { cv: 去背後的照片（透明＝外面）, cx, cy, k: 1 像素＝幾個 3D 單位, avg }
+function composePaint() { pctx.fillStyle = fillKey === 'gel' ? '#' + new THREE.Color(fillColor).lerp(new THREE.Color(0xffffff), (mode === 'preset' ? PRESETS[presetKey].mix.includes('cream') : mixSel.has('cream')) ? .4 : .7).getHexString() : fillColor; // 透明果凍：顏色主要靠厚度吸收，表面淡一點裡面的白色才看得出來
+  pctx.fillRect(0, 0, PW, PH); if (photo) pctx.drawImage(photoCv, 0, 0); pctx.drawImage(strokeCv, 0, 0); paintTex.needsUpdate = true; }
+const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .7, clearcoat: .4, transparent: true });
+// 內餡表面：細小顆粒 + 微微凹凸，讓凹痕的光影看得出來（全平滑的表面，凹下去也看不到）
+const coreU = { uClearF: { value: 0 } }; // 1 = 透明果凍：不要顆粒和凹凸
+coreMat.onBeforeCompile = sh => {
+  sh.uniforms.uPaint = { value: paintTex }; sh.uniforms.uClearF = coreU.uClearF; sh.uniforms.uMixT = { value: mixTrTex };
+  sh.fragmentShader = sh.fragmentShader.replace('#include <transmission_fragment>', THREE.ShaderChunk.transmission_fragment.replace('material.transmission = transmission;', 'material.transmission = transmission * (1.0 - .9 * material_mixW);'));
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 rdir; varying vec3 vDirC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDirC = rdir;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vDirC; uniform sampler2D uPaint; uniform float uClearF; uniform sampler2D uMixT;
+float material_mixW = 0.0;
+float hshC(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnC(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hshC(i), hshC(i + vec3(1,0,0)), f.x), mix(hshC(i + vec3(0,1,0)), hshC(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hshC(i + vec3(0,0,1)), hshC(i + vec3(1,0,1)), f.x), mix(hshC(i + vec3(0,1,1)), hshC(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+  .replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 pd = normalize(vDirC); diffuseColor.rgb *= texture2D(uPaint, vec2(fract(atan(pd.z, -pd.x) / 6.2831853), 1.0 - acos(clamp(pd.y, -1.0, 1.0)) / 3.14159265)).rgb; }
+  if (uClearF > .5) { vec3 pd = normalize(vDirC); float tr = texture2D(uMixT, vec2(fract(.5 - atan(pd.z, pd.x) / 6.2831853), atan(pd.y, length(pd.xz)) / 3.14159265 + .5)).r;
+    float wm = (1.0 - tr) / .85; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, .99, .93), wm); material_mixW = wm; }
+  if (uClearF < .5) { float sp = vnC(vDirC * 90.0); diffuseColor.rgb *= 1.0 - smoothstep(.78, .92, sp) * .35; diffuseColor.rgb *= .93 + .07 * vnC(vDirC * 9.0); }`)
+  .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  if (uClearF < .5) { vec3 q = vDirC * 38.0; normal = normalize(normal + (vec3(vnC(q), vnC(q + 4.1), vnC(q + 8.3)) - .5) * .18); }`);
+};
+const core = new THREE.Mesh(coreGeo, coreMat); pet.add(core);
+
+const shellGeo = new THREE.BufferGeometry(); shellGeo.setIndex(new THREE.BufferAttribute(IDX.slice(), 1));
+shellGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BN * 3), 3)); shellGeo.setAttribute('rdir', new THREE.BufferAttribute(RD, 3));
+{ // 跟球體一樣的經緯 uv，讓 BUTTER 標籤貼得上去
+  const uv = new Float32Array(BN * 2);
+  for (let i = 0; i < BN; i++) { const x = RD[i * 3], y = RD[i * 3 + 1], z = RD[i * 3 + 2]; uv[i * 2] = ((.5 - Math.atan2(z, x) / (2 * Math.PI)) % 1 + 1) % 1; uv[i * 2 + 1] = Math.atan2(y, Math.hypot(x, z)) / Math.PI + .5; }
+  shellGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); jellyGeo.setAttribute('uv', shellGeo.attributes.uv);
+}
+const shellBase = RD, shellIdx = IDX, TRI = BF;
+let cellTris = [], shellVcell = new Uint8Array(BN);
+for (const g of [coreGeo, shellGeo]) g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);
+
+// 裂紋：Voronoi 細胞。state 0 完好 / 1 裂開（白紋）/ 2 剝落（挖空）
+const cellSeeds = Array.from({ length: MAXC }, () => new THREE.Vector3());
+const cellState = new Array(MAXC).fill(0);
+let NC = 48;
+const U = { uSeeds: { value: cellSeeds }, uState: { value: cellState }, uN: { value: NC }, uSeam: { value: .03 }, uTr: { value: 0 }, uBump: { value: .22 }, uWhite: { value: 0 }, uPit: { value: new THREE.Color(0) }, uDark: { value: 0 }, uThermo: { value: 0 }, uHeat: { value: heatTex }, uHeatCol: { value: new THREE.Color(0xffe95c) }, uCrk: { value: crkTex }, uFine: { value: 0 }, uLay: { value: [new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1)] }, uNL: { value: 1 }, uLine: { value: new THREE.Color(1, 1, 1) } };
+const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .38, clearcoat: .35, clearcoatRoughness: .25, ior: 1.44, thickness: .6, sheen: .35, sheenRoughness: .5, sheenColor: new THREE.Color(0xffffff), attenuationDistance: .8 });
+const crackShader = Uo => sh => {
+  Object.assign(sh.uniforms, Uo);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 rdir; varying vec3 vDir;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDir = rdir;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vDir; uniform vec3 uSeeds[${MAXC}]; uniform float uState[${MAXC}]; uniform int uN; uniform float uSeam; uniform float uTr; uniform float uBump; uniform float uWhite; uniform vec3 uPit; uniform vec3 uLay[3]; uniform float uNL; uniform vec3 uLine; uniform float uDark; uniform float uThermo; uniform sampler2D uHeat; uniform vec3 uHeatCol; uniform sampler2D uCrk; uniform float uFine; float crackGlow = 0.0, heatV = 0.0;
+vec3 h33(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }
+vec2 cell2(vec3 x){ vec3 i = floor(x), f = fract(x); float a = 8.0, b = 8.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int w = -1; w <= 1; w++) { vec3 g = vec3(float(w), float(y), float(z)); vec3 r = g + h33(i + g) - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+  return vec2(sqrt(a), sqrt(b)); }
+float cellH(vec3 x){ vec3 i = floor(x), f = fract(x), best = vec3(0); float a = 8.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int w = -1; w <= 1; w++) { vec3 g = vec3(float(w), float(y), float(z)); vec3 r = g + h33(i + g) - f; float d = dot(r, r); if (d < a) { a = d; best = i + g; } }
+  return h33(best + 7.3).x; }
+float hsh(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hsh(i), hsh(i + vec3(1,0,0)), f.x), mix(hsh(i + vec3(0,1,0)), hsh(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hsh(i + vec3(0,0,1)), hsh(i + vec3(1,0,1)), f.x), mix(hsh(i + vec3(0,1,1)), hsh(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+  .replace('#include <color_fragment>', `#include <color_fragment>
+  vec3 nd = normalize(vDir); float d1 = -2.0, d2 = -2.0; int i1 = 0, i2 = 0;
+  for (int i = 0; i < ${MAXC}; i++) { if (i >= uN) break; float d = dot(nd, uSeeds[i]);
+    if (d > d1) { d2 = d1; i2 = i1; d1 = d; i1 = i; } else if (d > d2) { d2 = d; i2 = i; } }
+  float s1 = uState[i1], s2 = uState[i2];
+  if (s1 > 1.5 && uWhite < .5) discard;
+  float edge = acos(clamp(d2, -1.0, 1.0)) - acos(clamp(d1, -1.0, 1.0));
+  float on = max(step(.5, s1), step(.5, s2));
+  float w = uSeam * (s2 > 1.5 ? 1.6 : 1.0);
+  float line = 1.0 - smoothstep(w * .45, w, edge);
+  if (uThermo > .5) { // 變溫：依溫度把顏色推向亮色
+    heatV = texture2D(uHeat, vec2(atan(nd.z, nd.x) / 6.2831853 + .5, acos(clamp(nd.y, -1.0, 1.0)) / 3.14159265)).r;
+    diffuseColor.rgb = mix(diffuseColor.rgb, uHeatCol, smoothstep(0.0, .9, heatV));
+  }
+  if (uFine > .5) { // 可回收：壓過的地方裂出越來越細的白色網紋，整片微微發白
+    float cr = texture2D(uCrk, vec2(atan(nd.z, nd.x) / 6.2831853 + .5, acos(clamp(nd.y, -1.0, 1.0)) / 3.14159265)).r * 2.0, cm = min(cr, 1.0);
+    if (cr > 1.0 && cr - 1.0 > cellH(nd * 16.0) * .92 + .04) discard; // 碎屑一小塊一小塊掉下來
+    if (cm > .02) {
+      vec2 c1 = cell2(nd * 7.0), c2 = cell2(nd * 16.0);
+      float l1 = 1.0 - smoothstep(.0, .07, c1.y - c1.x), l2 = 1.0 - smoothstep(.0, .06, c2.y - c2.x);
+      float ln = max(l1 * smoothstep(.03, .3, cm), l2 * smoothstep(.35, .85, cm));
+      diffuseColor.rgb = mix(diffuseColor.rgb, uLine, ln * .85 + cm * .1);
+    }
+  }
+  if (uWhite > .5) {
+    // 捏碎的珍珠：整顆變成粉白色，裂縫是深色的細溝，掉了一塊的地方露出裡面較深的顏色
+    vec3 chalk = vec3(.97, .955, .94);
+    diffuseColor.rgb = s1 > 1.5 ? mix(uPit, chalk, .35) * (.78 + .22 * smoothstep(0.0, uSeam * 2.5, edge)) : chalk;
+    diffuseColor.rgb *= 1.0 - line * .32;
+  } else {
+    if (uDark > .5) { // 亮面糖殼：細細的深色裂縫，旁邊剝掉的地方露出淺色斷面
+      float thin = 1.0 - smoothstep(uSeam * .18, uSeam * .45, edge);
+      diffuseColor.rgb *= 1.0 - thin * on * .75;
+      if (s2 > 1.5) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.6 + .15, line * .8);
+    } else {
+      diffuseColor.rgb = mix(diffuseColor.rgb, uLine, line * on * .95);
+      crackGlow = line * on;
+      // 剝掉一塊的斷面：看得到一層一層的蠟（越靠近洞越裡面那層）
+      if (uNL > 1.5 && s2 > 1.5 && edge < w) { float t = clamp(edge / w, 0.0, .999); int li = int(floor(t * uNL));
+        vec3 lc = li == 0 ? uLay[0] : li == 1 ? uLay[1] : uLay[2]; diffuseColor.rgb = mix(lc, vec3(1.0), .12); }
+    }
+  }
+  float mottle = vn(nd * 5.0) * .6 + vn(nd * 13.0) * .4;
+  diffuseColor.rgb *= .94 + .1 * mottle;`)
+  .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { vec3 q = nd * 7.0, q2 = nd * 22.0;
+    vec3 g = vec3(vn(q), vn(q + 5.2), vn(q + 9.7)) - .5;
+    g += .45 * (vec3(vn(q2), vn(q2 + 3.1), vn(q2 + 7.3)) - .5);
+    normal = normalize(normal + g * uBump); }`)
+  .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(crackGlow * (.18 + .8 * uTr)) + uHeatCol * heatV * .22 * uThermo;');
+};
+shellMat.onBeforeCompile = crackShader(U);
+const shell = new THREE.Mesh(shellGeo, shellMat); pet.add(shell);
+const chipMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .35, sheen: .3, side: THREE.DoubleSide });
+const bitMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .4, flatShading: true });
+
+function nearestCell(d) { let best = 0, bd = -2; for (let i = 0; i < NC; i++) { const v = d.dot(cellSeeds[i]); if (v > bd) { bd = v; best = i; } } return best; }
+function setupCells() {
+  NC = Math.min(MAXC, 40 + Math.floor(rng() * 14)); U.uN.value = NC;
+  for (let i = 0; i < MAXC; i++) { cellState[i] = 0; cellSeeds[i].set(0, 0, 0); }
+  for (let i = 0; i < NC; i++) {
+    let best = null, bd = -1;
+    for (let k = 0; k < 6; k++) { const c = randUnit(rng); let m = 9; for (let j = 0; j < i; j++) m = Math.min(m, 1 - c.dot(cellSeeds[j])); if (m > bd) { bd = m; best = c; } }
+    cellSeeds[i].copy(best);
+  }
+  cellTris = Array.from({ length: NC }, () => []);
+  const c = new THREE.Vector3();
+  for (let t = 0; t < TRI; t++) {
+    const a = shellIdx[t * 3] * 3, b = shellIdx[t * 3 + 1] * 3, d = shellIdx[t * 3 + 2] * 3;
+    c.set(shellBase[a] + shellBase[b] + shellBase[d], shellBase[a + 1] + shellBase[b + 1] + shellBase[d + 1], shellBase[a + 2] + shellBase[b + 2] + shellBase[d + 2]).normalize();
+    cellTris[nearestCell(c)].push(t);
+  }
+  for (let v = 0; v < shellVcell.length; v++) { c.fromArray(shellBase, v * 3); shellVcell[v] = nearestCell(c); }
+}
+
+/* ================= 蠟碗 ================= */
+const bowl = new THREE.Group(); scene.add(bowl); bowl.visible = false;
+{
+  const pts = [[0, -1.3], [1.15, -1.3], [1.55, -1.05], [1.78, -.4], [1.86, 0], [1.76, .02], [1.68, -.38], [1.47, -.97], [1.1, -1.2], [0, -1.2]].map(p => new THREE.Vector2(p[0], p[1]));
+  const b = new THREE.Mesh(new THREE.LatheGeometry(pts, 80), new THREE.MeshPhysicalMaterial({ color: 0xe9e3dc, roughness: .3, clearcoat: .6, side: THREE.DoubleSide }));
+  b.scale.y = 1.9; bowl.add(b);
+}
+const waxPoolMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .2, clearcoat: .8, sheen: .4 });
+const waxPool = new THREE.Mesh(new THREE.CircleGeometry(1.72, 64), waxPoolMat); waxPool.rotation.x = -Math.PI / 2; waxPool.position.y = -.12; bowl.add(waxPool);
+const BOWL_UP = -1.15, BOWL_DOWN = -5.5;
+const dripMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .3, clearcoat: .5 });
+
+/* ================= 加料 ================= */
+const mixGroup = new THREE.Group(); pet.add(mixGroup);
+const boxGeo = new THREE.BoxGeometry(.15, .09, .15), studGeo = new THREE.CylinderGeometry(.024, .024, .03, 12);
+const beadGeo = new THREE.SphereGeometry(.075, 20, 14), pearlGeo = new THREE.SphereGeometry(.058, 20, 14), bigGeo = new THREE.SphereGeometry(.37, 40, 30), confGeo = new THREE.CylinderGeometry(.009, .009, .075, 5);
+const BLOCK_C = [0xe8423f, 0xffc928, 0x3d7bea, 0x3dbb6a, 0xffffff], BEAD_C = [0xff7eb6, 0x7ad3ff, 0xc39bff, 0xffe066, 0x8ff0b8], BIG_C = [0xf2a7c3, 0xe9cf7a, 0x9fdcbc, 0xbfa8ec];
+let mixItems = [];
+// 星星、雪花亮片
+const creamGeo = new THREE.SphereGeometry(.34, 32, 24);
+const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xfffdf2, roughness: .35, clearcoat: .8, clearcoatRoughness: .2, sheen: .8, sheenColor: new THREE.Color(0xfff6d8), emissive: 0x8a8678 }); // 稍微自己發亮：隔著有顏色的果凍看還是白白的
+const starGeo = (() => { const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, r = k % 2 ? .016 : .04; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(sh, { depth: .004, bevelEnabled: false }); })();
+const flakeGeo = (() => { const gs = []; for (let k = 0; k < 3; k++) { const b = new THREE.BoxGeometry(.075, .008, .003); b.rotateZ(k * Math.PI / 3); gs.push(b); } return mergeVertices(BufferGeometryUtils_merge(gs)); })();
+function BufferGeometryUtils_merge(gs) { const pos = []; for (const g of gs) { const n = g.toNonIndexed(); pos.push(...n.attributes.position.array); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.computeVertexNormals(); return o; }
+const snowMat = [new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .5, roughness: .2, iridescence: 1, emissive: 0xffffff, emissiveIntensity: .35, side: THREE.DoubleSide }), new THREE.MeshPhysicalMaterial({ color: 0xdcd6ff, metalness: .7, roughness: .25, iridescence: .8, side: THREE.DoubleSide }), new THREE.MeshPhysicalMaterial({ color: 0xc9f2ff, metalness: .7, roughness: .2, iridescence: .8, side: THREE.DoubleSide })];
+
+/* ================= 脆芯 =================
+   參考影片：透明果凍裡包一顆白色的脆芯。捏下去會先「頂到」硬的東西，用力才喀一聲碎開；
+   碎塊是有稜有角的白色冰晶，越揉越小、越揉越散，最後白色碎屑跟果凍混成大理石紋。
+   做法：脆芯 = 很多塊不規則多面體擠在一起；每塊記住自己在果凍裡的位置（方向＋深度），
+   果凍怎麼變形它就跟著走；手指壓到它會累積壓力，超過就裂成 2–3 小塊＋一撮白粉。 */
+const CORE_MAX = 1400, POW_MAX = 2600;
+const shardGeo = (() => { const g = new THREE.IcosahedronGeometry(1, 0), a = g.attributes.position; const rr = mulberry32(77);
+  const m = new Map(); for (let i = 0; i < a.count; i++) { const k = [a.getX(i), a.getY(i), a.getZ(i)].map(v => v.toFixed(3)).join(); if (!m.has(k)) m.set(k, .7 + rr() * .5); const f = m.get(k); a.setXYZ(i, a.getX(i) * f, a.getY(i) * f, a.getZ(i) * f); }
+  g.computeVertexNormals(); return g; })();
+const shardMat = new THREE.MeshPhysicalMaterial({ color: 0xf6fbff, emissive: 0x9fb4bd, emissiveIntensity: .35, roughness: .42, clearcoat: .7, clearcoatRoughness: .3, sheen: .6, sheenColor: new THREE.Color(0xdff6ff), flatShading: true });
+const powderTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.5, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+let CORE = null, CORE_POW0 = 0; // { inst, items: [{u, t, s, q, sc, stress}], pw: Points, pws: [{u, t}], broken, total0 }
+function buildCore(r2) {
+  const inst = new THREE.InstancedMesh(shardGeo, shardMat, CORE_MAX); inst.count = 0; inst.frustumCulled = false;
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POW_MAX * 3), 3)); pg.setDrawRange(0, 0);
+  const pw = new THREE.Points(pg, new THREE.PointsMaterial({ map: powderTex, size: .1, transparent: true, opacity: .85, depthWrite: false, color: 0xffffff })); pw.frustumCulled = false;
+  mixGroup.add(inst, pw);
+  const items = [], Rc = .56;
+  // 擠成一顆有點凹凸的白球：外圈小塊、裡面大塊
+  for (let i = 0; i < 72; i++) { const u = randUnit(r2), t = Rc * Math.cbrt(.1 + .9 * r2()); items.push(shard(u, t, .14 + .08 * r2() + (Rc - t) * .1, r2)); }
+  CORE_POW0 = 0;
+  CORE = { inst, items, pw, pws: [], broken: 0, total0: items.length, rub: 0 };
+}
+function shard(u, t, s, rr = R) { return { u: u.clone(), t, s, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rr() * 6, rr() * 6, rr() * 6)), sc: new THREE.Vector3(.75 + .5 * rr(), .7 + .45 * rr(), .75 + .5 * rr()), stress: 0 }; }
+const _cp = new THREE.Vector3(), _m4 = new THREE.Matrix4(), _q2 = new THREE.Quaternion(), _sv = new THREE.Vector3();
+function corePos(u, t, out) { return surf(u, t, out); }
+function splitShard(i, kneadDir) {
+  const it = CORE.items[i]; CORE.items.splice(i, 1); CORE.broken++;
+  const base = _cp.copy(it.u).multiplyScalar(it.t);
+  const n = it.s > .05 ? 2 + (R() * 2 | 0) : 0;
+  for (let k = 0; k < n && CORE.items.length < CORE_MAX; k++) {
+    const p = base.clone().add(randUnit(R).multiplyScalar(it.s * (.5 + .5 * R()))); if (kneadDir) p.addScaledVector(kneadDir, it.s * .4);
+    const t = Math.min(.9, p.length()); CORE.items.push(shard(p.normalize(), t, it.s * (.5 + .12 * R())));
+  }
+  const np = it.s > .05 ? 3 : 2; // 白粉
+  for (let k = 0; k < np && CORE.pws.length < POW_MAX; k++) { const p = base.clone().add(randUnit(R).multiplyScalar(it.s * .8)); const t = Math.min(.9, p.length()); CORE.pws.push({ u: p.normalize(), t }); }
+  iceSnd(it.s);
+}
+const coreBlock = new Map(); // 每根手指前面有沒有頂到脆芯（0 = 沒有、1 = 完全頂住）
+function stepCore(dt) {
+  if (!CORE) return; const C = CORE, fl = fingerList(); coreBlock.clear();
+  for (const f of fl) {
+    if (!f.c && !f.tip) continue; const tip = f.tip || f.c, fr = f.r || .3; let block = 0;
+    for (let i = C.items.length - 1; i >= 0; i--) {
+      const it = C.items[i]; corePos(it.u, it.t, _cp); const d = _cp.distanceTo(tip), reach = fr + it.s * .9 + .1;
+      if (d > reach) continue;
+      const w = 1 - d / reach, p = f.local ? pressure : (f.p ?? .6);
+      block = Math.max(block, w * Math.min(1, it.s * 6));
+      it.stress += dt * w * (.5 + 3.5 * p * p) / (it.s * 6 + .4);
+      // 被揉：慢慢被推開、翻轉 → 越揉越散
+      it.u.addScaledVector(randUnit(R), dt * w * p * .25).normalize(); it.t = Math.min(.9, it.t + dt * w * p * .05); it.q.multiply(_q2.setFromEuler(new THREE.Euler(dt * 2 * w, dt * 3 * w, 0)));
+      if (it.stress > 1) splitShard(i, null);
+    }
+    for (const q of C.pws) { if (R() > .25) continue; corePos(q.u, q.t, _cp); if (_cp.distanceTo(tip) < fr + .12) { q.u.addScaledVector(randUnit(R), dt * p0(f) * .5).normalize(); q.t = Math.min(.92, q.t + dt * .08); } }
+    if (f.local) { coreBlock.set(f.id, block); if (moveAcc > 2 && block < .3 && C.broken > 0) { C.rub += dt * Math.min(1, moveAcc * .05) * 14; while (C.rub >= 1) { C.rub--; iceSnd(.02, true); } } }
+  }
+  // 畫出來
+  let n = 0; for (const it of C.items) { corePos(it.u, it.t, _cp); _sv.copy(it.sc).multiplyScalar(it.s); _m4.compose(_cp, it.q, _sv); C.inst.setMatrixAt(n++, _m4); }
+  C.inst.count = n; C.inst.instanceMatrix.needsUpdate = true;
+  const pa = C.pw.geometry.attributes.position.array; let m = 0; for (const q of C.pws) { corePos(q.u, q.t, _cp); pa[m * 3] = _cp.x; pa[m * 3 + 1] = _cp.y; pa[m * 3 + 2] = _cp.z; m++; }
+  C.pw.geometry.setDrawRange(0, m); C.pw.geometry.attributes.position.needsUpdate = true;
+}
+const p0 = f => f.local ? pressure : (f.p ?? .6);
+function buildMix() {
+  CORE = null;
+  mixGroup.clear(); mixItems = [];
+  const r2 = mulberry32(seed ^ 0x5bd1e995), inside = FILLS[fillKey].op < .7;
+  const list = mode === 'preset' ? PRESETS[presetKey].mix : [...mixSel];
+  for (const kind of list) {
+    if (kind === 'big') {
+      [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]].forEach((p, i) => {
+        // 每顆珍珠本身是一顆小蠟球，有自己的裂紋細胞
+        const NP = 22, seedsP = Array.from({ length: MAXC }, (_, j) => j < NP ? randUnit(r2) : new THREE.Vector3());
+        const Up = { uSeeds: { value: seedsP }, uState: { value: new Array(MAXC).fill(0) }, uN: { value: NP }, uSeam: { value: .035 }, uTr: { value: 0 }, uBump: { value: .12 } };
+        const mat = new THREE.MeshPhysicalMaterial({ color: BIG_C[i], roughness: .3, clearcoat: .8, clearcoatRoughness: .2, sheen: .4, sheenColor: new THREE.Color(0xffffff) });
+        mat.onBeforeCompile = crackShader(Up);
+        const g = bigGeo.clone(), o = new THREE.Mesh(g, mat), dir = new THREE.Vector3(...p).normalize();
+        { const a = g.attributes.position.array, rd = new Float32Array(a.length); for (let q = 0; q < a.length; q += 3) { const l = Math.hypot(a[q], a[q + 1], a[q + 2]); rd[q] = a[q] / l; rd[q + 1] = a[q + 1] / l; rd[q + 2] = a[q + 2] / l; } g.setAttribute('rdir', new THREE.BufferAttribute(rd, 3)); }
+        Up.uWhite = { value: 0 }; Up.uPit = { value: new THREE.Color(BIG_C[i]).multiplyScalar(.75) };
+        const bulge = { x: dir.x, y: dir.y, z: dir.z, depth: 0, vel: 0, target: 0, r: .42, keep: true }; dents.push(bulge);
+        mixGroup.add(o); mixItems.push({ o, dir, r: .42, kind, alive: true, spin: 0, charge: 0, Up, NP, bulge, cracked: 0, crushed: false, squash: 0, pd: [], pitAcc: 0, base: g.attributes.position.array.slice(), vcell: (() => { const a = g.attributes.position.array, v = new Int8Array(a.length / 3), q = new THREE.Vector3(); for (let i = 0; i < v.length; i++) { q.fromArray(a, i * 3).normalize(); let bj = 0, bd = -2; for (let j = 0; j < NP; j++) { const d = q.dot(seedsP[j]); if (d > bd) { bd = d; bj = j; } } v[i] = bj; } return v; })() });
+      });
+      continue;
+    }
+    if (kind === 'core') { buildCore(r2); continue; }
+    for (let i = 0; i < MIXN[kind]; i++) {
+      const dir = randUnit(r2), r = kind === 'snow' ? (jellyOn ? 1.04 + JT * .85 * r2() : .6 + .33 * r2()) : inside ? .25 + .65 * Math.cbrt(r2()) : .94 + .04 * r2();
+      let o;
+      if (kind === 'block') {
+        const mat = new THREE.MeshStandardMaterial({ color: BLOCK_C[i % 5], roughness: .35 });
+        o = new THREE.Group(); o.add(new THREE.Mesh(boxGeo, mat));
+        for (const [x, z] of [[-.035, -.035], [.035, -.035], [-.035, .035], [.035, .035]]) { const s = new THREE.Mesh(studGeo, mat); s.position.set(x, .058, z); o.add(s); }
+      } else if (kind === 'pop') o = new THREE.Mesh(beadGeo, new THREE.MeshPhysicalMaterial({ color: BEAD_C[i % 5], roughness: .05, clearcoat: 1, transparent: true, opacity: .85 }));
+      else if (kind === 'pearl') o = new THREE.Mesh(pearlGeo, new THREE.MeshPhysicalMaterial({ color: 0xfff8f0, roughness: .2, metalness: .25, clearcoat: 1, iridescence: .7 }));
+      else if (kind === 'snow') o = new THREE.Mesh(i % 3 ? starGeo : flakeGeo, snowMat[i % 3]);
+      else if (kind === 'cream') o = new THREE.Mesh(creamGeo, creamMat);
+      else o = new THREE.Mesh(confGeo, new THREE.MeshStandardMaterial({ color: BEAD_C[i % 5], metalness: .8, roughness: .2, side: THREE.DoubleSide }));
+      o.rotation.set(r2() * 6, r2() * 6, r2() * 6);
+      if (kind === 'cream') { const D = [[-.55, .42, .25], [.6, .3, .25], [.02, -.6, .25]][i]; dir.set(...D).normalize();
+        const thin = radiusScale(0, 0, 1), sc = Math.max(.42, Math.min(1, thin * .62 / .34)); o.scale.setScalar(sc); o.userData.base = sc; }
+      mixGroup.add(o); mixItems.push({ o, dir, r: kind === 'cream' ? .45 : r, kind, alive: true, spin: (r2() - .5) * 2, stress: 0, pop: 0 });
+    }
+  }
+}
+
+/* ================= 聲音 =================
+   拿掉所有「嗶」的正弦音；改用短脈衝 + 共振濾波（像敲在硬糖上的乾脆聲） */
+let AC = null, master, noiseBuf, verb;
+// iPhone：Web Audio 預設會被「靜音模式」擋住，也只能在點擊（touchend/click）時解鎖。
+// 這裡把音訊工作階段設成 playback，並同時播放一段無聲的 <audio>，讓靜音鍵不會把聲音吃掉。
+let silentEl = null;
+const SILENT = 'data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!silentEl) { try { silentEl = new Audio(SILENT); silentEl.loop = true; silentEl.play().catch(() => { silentEl = null; }); } catch (e) {} }
+  audio();
+  if (AC) {
+    const p = AC.state !== 'running' ? AC.resume() : Promise.resolve();
+    p.then(() => { const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); sndUI(); }).catch(() => {});
+  }
+  sndUI();
+}
+function sndUI() { const on = AC && AC.state === 'running' && !muted; const b = document.getElementById('snd'); b.textContent = on ? '🔊 聲音開' : muted ? '🔇 已靜音' : '🔇 點我開聲音'; b.classList.toggle('on', !!on); }
+let muted = false;
+['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+function audio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 1;
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+    // 很小的房間殘響，讓聲音不要那麼乾扁
+    verb = AC.createConvolver(); const L = AC.sampleRate * .18, ir = AC.createBuffer(2, L, AC.sampleRate);
+    for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < L; i++) ch[i] = (R() * 2 - 1) * Math.pow(1 - i / L, 3) * .5; }
+    verb.buffer = ir; const vg = AC.createGain(); vg.gain.value = .18; verb.connect(vg); vg.connect(comp);
+    AC.onstatechange = sndUI; makeGrains();
+  } catch (e) { AC = null; }
+}
+function burst(t, amp, dur, dest, hp = 300) {
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+  const g = AC.createGain(); g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t, R() * .9, dur + .02);
+}
+// 一個「喀」：極短脈衝打進 3 個共振頻帶（殼越厚頻率越低、尾音越長）
+/* 依照參考影片的聲音分析重寫：
+   - 碎裂聲 = 一小串一小串極短的脈衝（每個 0.3~1ms 就衰減），一串 2~7 個、間隔幾毫秒
+   - 能量集中在 300Hz~3kHz、500Hz 附近最強，3kHz 以上慢慢衰減，幾乎沒有餘音
+   - 按住不放時是連續的「沙沙喀喀」碎裂流，力道越大越密
+   所以預先用程式「算」出幾十種碎裂顆粒，播放時隨機挑、隨機變速，就不會聽起來重複 */
+let grains = [], cracks = [], muffle = null, sndKey = 'crisp';
+// 脆皮聲音的種類：頻率範圍、每顆脈衝長短、低頻「身體」、濾波、每串幾顆
+const SNDS = {
+  crisp: { name: '酥脆', f0: 500, f1: 2600, tau: [.25, .9], body: .3, lp: 6000, spk: [2, 8] },     // 蠟殼（預設）
+  glass: { name: '清脆', f0: 1400, f1: 4200, tau: [.12, .35], body: .08, lp: 11000, spk: [1, 4] }, // 糖殼：短、亮、會「叮」
+  thick: { name: '厚實', f0: 220, f1: 1200, tau: [.6, 1.8], body: .9, lp: 3200, spk: [3, 9] },     // 厚巧克力：低、悶、有份量
+  sandy: { name: '沙沙', f0: 900, f1: 3600, tau: [.08, .3], body: .05, lp: 8000, spk: [6, 16] },   // 餅乾酥皮：細碎、一大把
+  ice: { name: '清亮', f0: 1800, f1: 7500, tau: [.04, .18], body: .03, lp: 15000, spk: [3, 10] }     // 脆芯
+};
+const sndCache = {};
+function makeGrains() {
+  [grains, cracks] = grainSet(sndKey);
+  if (muffle) return; muffle = AC.createBiquadFilter(); muffle.type = 'lowpass'; muffle.frequency.value = 3200; muffle.connect(master);
+}
+function grainSet(key) {
+  if (sndCache[key]) return sndCache[key];
+  const sr = AC.sampleRate, S = SNDS[key];
+  const build = (len, nSpk, spread, body) => {
+    const N = Math.floor(sr * len), b = AC.createBuffer(1, N, sr), d = b.getChannelData(0);
+    for (let k = 0; k < nSpk; k++) {
+      const t0 = Math.floor(Math.pow(R(), 1.5) * spread * sr), a = .15 + .85 * Math.pow(R(), 2.5);
+      const f = S.f0 + R() * (S.f1 - S.f0), tau = (S.tau[0] + R() * (S.tau[1] - S.tau[0])) / 1000 * sr, ph = R() * 6.28;
+      for (let i = 0; i < tau * 6 && t0 + i < N; i++) d[t0 + i] += a * Math.exp(-i / tau) * (.7 * Math.sin(ph + 2 * Math.PI * f * i / sr) + .3 * (R() * 2 - 1) * Math.exp(-i / (tau * .3)));
+    }
+    if (body) { const f = 220 + R() * 280, tau = (.004 + R() * .008) * sr; for (let i = 0; i < tau * 5 && i < N; i++) d[i] += body * Math.exp(-i / tau) * Math.sin(2 * Math.PI * f * i / sr); }
+    let y = 0; const al = 1 - Math.exp(-2 * Math.PI * S.lp / sr); for (let i = 0; i < N; i++) { y += al * (d[i] - y); d[i] = y; }
+    let mx = 0; for (let i = 0; i < N; i++) mx = Math.max(mx, Math.abs(d[i])); for (let i = 0; i < N; i++) d[i] /= mx || 1;
+    return b;
+  };
+  const g = Array.from({ length: 32 }, () => build(.018, S.spk[0] + (R() * (S.spk[1] - S.spk[0]) | 0), .009, S.body));
+  const c = Array.from({ length: 10 }, () => build(.1, S.spk[0] * 6 + (R() * 20 | 0), .065, S.body * 3));
+  return sndCache[key] = [g, c];
+}
+// 脆芯碎掉的聲音：參考影片的頻譜 2–16kHz 都很強 → 很亮、很密的冰晶聲（跟外殼的聲音分開）
+function iceSnd(size, rubbing) {
+  if (!AC) return; const [g, c] = grainSet('ice'), t = AC.currentTime;
+  if (!rubbing && size > .07) playBuf(c[R() * c.length | 0], t, .35 + 2.2 * size, .9 + R() * .3);
+  const n = rubbing ? 1 : 2 + (size * 30 | 0);
+  for (let i = 0; i < n; i++) playBuf(g[R() * g.length | 0], t + R() * (rubbing ? .01 : .06), (rubbing ? .18 : .3 + 1.5 * size) * (.4 + .6 * R()), .9 + R() * .35);
+}
+// 漏氣聲：參考影片裡，球裂開後有一段約 0.9 秒的「嘶——」：
+// 1–8kHz 的沙沙底噪（中心約 4.5kHz），中間夾著很密的細碎劈啪聲，先變大再慢慢消失
+function fizz(dur = .9, amp = 1) {
+  if (!AC) return; const t0 = AC.currentTime;
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; }
+  const src = AC.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = .9 + R() * .2;
+  const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = .6;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = jellyOn ? 5200 : 9000;
+  const g = AC.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.16 * amp, t0 + dur * .35); g.gain.linearRampToValueAtTime(.1 * amp, t0 + dur * .7); g.gain.linearRampToValueAtTime(0, t0 + dur);
+  src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(master); g.connect(verb); src.start(t0); src.stop(t0 + dur + .05);
+  const [gs] = grainSet('sandy');
+  for (let k = 0; k < 70 * dur; k++) { const u = R(), env = Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 1.5; playBuf(gs[R() * gs.length | 0], t0 + u * dur, (.12 + .35 * R()) * env * amp, .85 + R() * .5); }
+}
+let jellyLP = null; // 包在果凍裡：聲音隔著一層果凍，高頻被吃掉、比較悶
+function playBuf(buf, t, amp, rate, dest = master) {
+  if (jellyOn && dest === master) {
+    if (!jellyLP) { jellyLP = AC.createBiquadFilter(); jellyLP.type = 'lowpass'; jellyLP.frequency.value = 1200; jellyLP.Q.value = .4; jellyLP.connect(master); jellyLP.connect(verb); }
+    dest = jellyLP; rate *= .85; amp *= 1.25;
+  }
+  const src = AC.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+  const g = AC.createGain(); g.gain.value = amp; src.connect(g); g.connect(dest); if (dest !== jellyLP) g.connect(verb); src.start(t);
+}
+const thickRate = () => 1.22 - .16 * (dips || 1);
+const thickAmp = () => .75 + .18 * (dips || 1);
+function setSnd(k) { sndKey = SNDS[k] ? k : 'crisp'; if (AC) makeGrains(); }
+function snap(t, amp, dest = master) { if (!AC || !grains.length) return; playBuf(grains[R() * grains.length | 0], t, amp * thickAmp(), thickRate() * (.85 + R() * .3), dest); }
+function crunchTick(p, dest) { if (!AC) return; snap(AC.currentTime + R() * .008, (.12 + .5 * p) * (.3 + .7 * Math.pow(R(), 1.6)), dest); }
+function crackle(p, dest = master) { if (!AC || !cracks.length) return; playBuf(cracks[R() * cracks.length | 0], AC.currentTime, (.4 + .45 * p) * thickAmp(), thickRate() * (.85 + R() * .3), dest); }
+function chipSnd(dest = master) { if (!AC || !cracks.length) return; const t = AC.currentTime; playBuf(cracks[R() * cracks.length | 0], t, .95, thickRate() * (.8 + R() * .2), dest); for (let i = 0; i < 2 + 2 * (dips || 1); i++) snap(t + .03 + R() * (.05 + .03 * dips), .2 + .4 * R(), dest); }
+// 內餡：濾波雜訊做的「啾」與「黏」，不用正弦波
+function squish(t, amp, f0, f1, dur, q) {
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(.0005, t); g.gain.exponentialRampToValueAtTime(amp, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t, R() * .8, dur + .02);
+}
+function goo(p) {
+  if (!AC) return; const t = AC.currentTime, F = FILLS[fillKey];
+  if (fillKey === 'mochi' || fillKey === 'squish') { squish(t, .035 + .035 * p, 180, 420, .18, .5); return; } // 扎實海綿：只有很輕、悶悶的「噗」
+  if (fillKey === 'shake') { squish(t, .05 + .05 * p, 500, 1400, .35, .6); return; }
+  if (fillKey === 'clear') { squish(t, .025 + .02 * p, 300, 700, .12, 1); return; } // 透明軟膜幾乎沒聲音
+  squish(t, .1 + .12 * p, 250, 700 + 500 * F.wet, .12 + .05 * F.wet, 1.5 + 4 * F.wet);
+  const n = Math.round(F.wet * (1 + 2 * p));
+  for (let i = 0; i < n; i++) { const tt = t + .03 + R() * .1, f = 600 + R() * 900; squish(tt, .05 + .05 * p, f, f * 1.8, .035, 8); }
+}
+function unstick() { if (!AC || fillKey === 'shake') return; const t = AC.currentTime; squish(t, .07, 400, 1500, .06, 6); }
+function clack() { if (!AC) return; const t = AC.currentTime, out = AC.createGain(); out.connect(master);
+  [3100, 4700].forEach(f => { const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * (.9 + R() * .2); bp.Q.value = 12; bp.connect(out); burst(t, .5, .003, bp); }); }
+function tok() { if (!AC) return; const t = AC.currentTime, bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500 + R() * 500; bp.Q.value = 9; bp.connect(master); burst(t, .45, .004, bp); }
+function popBead() { if (!AC) return; const t = AC.currentTime; snap(t, .5); squish(t + .01, .15, 900, 300, .07, 3); }
+function plop() { if (!AC) return; const t = AC.currentTime; squish(t, .25, 180, 900, .25, 6); squish(t + .12, .1, 300, 1200, .15, 8); }
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+/* ================= 變形 ================= */
+function radiusScale(ux, uy, uz) { // 原形的半徑（形狀＋塑形），動態變形交給物理
+  const S = SHAPES[shapeKey];
+  let base = shapeKey === 'outline' ? outlineR(ux, uy, uz) : S.superq ? sqR(ux, uy, uz, S.superq) : (1 - S.taper * uy) * (1 + S.lean * ux);
+  if (S.tips) base *= 1 + S.tips * Math.exp(-(1 - Math.abs(uy)) / .015);
+  if (S.dimple) base *= 1 - S.dimple * Math.exp(-(1 - uy) / .05) - S.dimple * .7 * Math.exp(-(1 + uy) / .04); // 蘋果上下的凹窩
+  if (S.flatBot) base *= 1 - S.flatBot * Math.max(0, -uy) ** 2;                                                // 麵包底部是平的
+  return base * (1 + sampleH(ux, uy, uz)) * (jellyOn && shapeKey !== 'jball' ? .64 : 1); // 包果凍：裡面的球縮小，留位置給果凍
+}
+const shellR = () => 1.025 + .04 * dips;
+// 每沾一次蠟都不一樣：蠟往下流 → 底部越積越厚、每層都有自己的垂流痕、表面越來越不平
+const SHX = new Float32Array(BN); let dripGrow = 1;
+function buildWax() {
+  SHX.fill(0); if (!dips) return;
+  const smooth = mode === 'preset' && PRESETS[presetKey] && PRESETS[presetKey].drip === false;
+  for (let k = 1; k <= dips; k++) {
+    const r = mulberry32(seed * 7 + k * 101), grow = k === dips ? dripGrow : 1, nd = 4 + 2 * k, drips = [];
+    for (let j = 0; j < nd; j++) drips.push({ a: r() * Math.PI * 2, w: .1 + r() * .12, len: (.35 + r() * .6) * grow, amp: (.035 + r() * .035) * grow });
+    const lump = .006 + .004 * k;
+    for (let i = 0; i < BN; i++) {
+      const x = RD[i * 3], y = RD[i * 3 + 1], z = RD[i * 3 + 2], down = Math.max(0, -y);
+      let t = smooth ? 0 : .02 * Math.pow(down, 1.5) * grow;                                  // 往下積
+      const ang = Math.atan2(z, x);
+      if (!smooth) for (const d of drips) { let da = Math.abs(ang - d.a); da = Math.min(da, Math.PI * 2 - da);
+        if (da < d.w * 2.5 && y < .25) { const along = Math.min(1, Math.max(0, (.25 - y) / (.25 + d.len))), tail = y > -d.len ? 1 : Math.exp(-(-d.len - y) * 12);
+          const bulb = 1 + 1.2 * Math.exp(-((y + d.len) ** 2) / .006); // 垂流的尾巴積成一顆小水滴
+          t += d.amp * Math.exp(-(da * da) / (2 * d.w * d.w * (1 - .45 * along) ** 2)) * Math.sqrt(along) * tail * bulb; } }
+      t += (smooth ? .35 : 1) * lump * (vnoise3(x * 3.2 + k * 9.1, y * 3.2 + k * 4.3, z * 3.2 - k * 2.7) - .5);   // 這層的凹凸
+      SHX[i] += t;
+    }
+  }
+}
+// 方向 → 目前表面上的點（乘上 Rr：<1 在裡面、>1 在殼外）
+const surf = (dir, Rr, out = new THREE.Vector3()) => { const i = nearestP(dir) * 3; return out.set(X[i], X[i + 1], X[i + 2]).multiplyScalar(Rr); };
+
+/* ================= 裂開與剝落 ================= */
+const bitGeo = new THREE.TetrahedronGeometry(.03);
+const dropGeo = new THREE.SphereGeometry(.05, 12, 10);
+const sauceMat = new THREE.MeshPhysicalMaterial({ color: 0xff8a12, roughness: .25, clearcoat: .7 });
+function spawnBits(at, n, mat = bitMat) {
+  if (jellyOn) { addSmear(pet.worldToLocal(at.clone()).normalize(), 1); return; } // 包在果凍裡：碎屑掉不出來，變成果凍裡的白色
+  const c = pet.getWorldPosition(new THREE.Vector3());
+  for (let i = 0; i < n && bits.length < 240; i++) {
+    const m = new THREE.Mesh(bitGeo, mat); m.position.copy(at); scene.add(m);
+    const v = at.clone().sub(c).normalize().multiplyScalar(.6 + R() * 1.2).add(new THREE.Vector3((R() - .5) * 1.2, R() * 1.4, (R() - .5) * 1.2));
+    bits.push({ m, v, life: 1.4 + R() });
+  }
+}
+function crackCell(ci, p, fromNet) { cellState[ci] = 1; if (!fromNet) netSend('crack', { ci, p: +p.toFixed(2) }); crackle(p); buzz(8); spawnBits(pet.localToWorld(surf(cellSeeds[ci], shellR())), 2 + Math.floor(p * 3)); }
+function chipCell(ci, quiet, fromNet) {
+  cellState[ci] = 2; if (!fromNet) netSend('chip', { ci }); if (!quiet) { chipSnd(); buzz([12, 20, 18]); }
+  pet.updateMatrixWorld(true);
+  const pos = shellGeo.attributes.position.array, nor = shellGeo.attributes.normal.array, tris = cellTris[ci], n = tris.length;
+  if (!n) return;
+  // 找出這塊的外框邊（只屬於一個三角形的邊），等一下補上側面 → 碎片有厚度
+  const ec = new Map(); tris.forEach(t => { for (let k = 0; k < 3; k++) { const a = shellIdx[t * 3 + k], b = shellIdx[t * 3 + (k + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a; ec.set(key, (ec.get(key) || 0) + 1); } });
+  const rimE = [...ec].filter(e => e[1] === 1).map(e => e[0].split(',').map(Number));
+  const P = new Float32Array(n * 18 + rimE.length * 18), N = new Float32Array(n * 18 + rimE.length * 18);
+  const M = pet.matrixWorld, NM = new THREE.Matrix3().getNormalMatrix(M), v = new THREE.Vector3(), nn = new THREE.Vector3(), cen = new THREE.Vector3();
+  const th = .045 + .022 * dips;
+  tris.forEach((t, j) => {
+    for (let k = 0; k < 3; k++) {
+      const vi = shellIdx[t * 3 + k];
+      v.fromArray(pos, vi * 3).applyMatrix4(M); nn.fromArray(nor, vi * 3).applyMatrix3(NM).normalize();
+      v.toArray(P, j * 9 + k * 3); nn.toArray(N, j * 9 + k * 3); cen.add(v);
+      const ki = 2 - k;
+      v.addScaledVector(nn, -th).toArray(P, n * 9 + j * 9 + ki * 3); nn.negate().toArray(N, n * 9 + j * 9 + ki * 3);
+    }
+  });
+  cen.divideScalar(n * 3);
+  { const A = new THREE.Vector3(), B = new THREE.Vector3(), na = new THREE.Vector3(), nb = new THREE.Vector3(), sn = new THREE.Vector3(); let o = n * 18;
+    for (const [a, b] of rimE) {
+      A.fromArray(pos, a * 3).applyMatrix4(M); B.fromArray(pos, b * 3).applyMatrix4(M); na.fromArray(nor, a * 3).applyMatrix3(NM).normalize(); nb.fromArray(nor, b * 3).applyMatrix3(NM).normalize();
+      sn.subVectors(B, A).cross(na).normalize(); if (sn.dot(A.clone().sub(cen)) < 0) sn.negate();
+      const Ai = A.clone().addScaledVector(na, -th), Bi = B.clone().addScaledVector(nb, -th);
+      for (const q of [A, B, Bi, A, Bi, Ai]) { q.toArray(P, o); sn.toArray(N, o); o += 3; }
+    } }
+  for (let i = 0; i < P.length; i += 3) { P[i] -= cen.x; P[i + 1] -= cen.y; P[i + 2] -= cen.z; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  const m = new THREE.Mesh(geo, chipMat); m.position.copy(cen); scene.add(m);
+  if (ptype === 'burst' && (jellyOn || (!finaleQ && R() < .8))) { // 蠟片黏在黏土上（包果凍的話一定被包住），之後會被揉進去
+    pet.attach(m); m.rotateOnAxis(randUnit(R), .25 + R() * .35);
+    stuck.push({ m, dir: cellSeeds[ci].clone(), lift: .03 + R() * .05, spin: randUnit(R) }); spawnBits(cen, 3); return; }
+  const center = pet.getWorldPosition(new THREE.Vector3());
+  const vel = cen.clone().sub(center).normalize().multiplyScalar(1.3 + R() * 1.2); vel.y += 1.6; vel.z = Math.min(vel.z, .6);
+  frags.push({ m, v: vel, w: new THREE.Vector3(R() - .5, R() - .5, R() - .5).multiplyScalar(16) });
+  spawnBits(cen, 6);
+  if (FILLS[fillKey].sauce) spawnOoze(cellSeeds[ci].clone());
+}
+
+/* ================= 珍珠捏碎 =================
+   彩色蠟殼裂成白色碎塊，碎塊留在透明膜裡面，大致還是一顆球的樣子 */
+const flakes = [], stuck = [];
+function crumbleSnd(amp = 1) { // 被軟膜包住，聲音悶一點
+  if (!AC) return; const t = AC.currentTime, lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.connect(master);
+  for (let i = 0; i < 10; i++) snap(t + Math.pow(i / 10, 1.4) * .16, amp * .8 * (1 - i / 12), lp);
+  squish(t, .2 * amp, 160, 600, .14, 3);
+}
+function crushPearl(m, dir, fromNet) {
+  if (!fromNet) netSend('pearl', { i: mixItems.indexOf(m), d: dir.toArray().map(v => +v.toFixed(3)) });
+  m.crushed = true; m.Up.uWhite.value = 1; m.o.material.roughness = .75; m.o.material.clearcoat = 0;
+  const st = m.Up.uState.value, sd = m.Up.uSeeds.value;
+  for (let j = 0; j < m.NP; j++) st[j] = 1;
+  // 手指那一側先掉幾塊，其他地方零星幾塊
+  [...Array(m.NP).keys()].sort((a, b) => sd[b].dot(dir) - sd[a].dot(dir)).forEach((j, rank) => { if (rank < 3 || R() < .1) st[j] = 2; });
+  m.pd.push({ dir: dir.clone(), depth: .14 }); m.squash = .15; m.dirty = true;
+  crackle(1, muffle); chipSnd(muffle); buzz([20, 30, 40]);
+}
+function updatePearl(m) {
+  if (!m.dirty) return; m.dirty = false;
+  const at = m.o.geometry.attributes.position, arr = at.array, base = m.base, R0 = .37;
+  for (let i = 0; i < arr.length; i += 3) {
+    const l = Math.hypot(base[i], base[i + 1], base[i + 2]) || 1, ux = base[i] / l, uy = base[i + 1] / l, uz = base[i + 2] / l;
+    let sc = 1;
+    for (const k of m.pd) { const c = Math.min(1, Math.max(-1, ux * k.dir.x + uy * k.dir.y + uz * k.dir.z)), a = Math.acos(c), w = Math.exp(-(a * a) / .5); sc -= k.depth * w; sc += k.depth * .55 * (1 - w); }
+    if (m.Up.uState.value[m.vcell[i / 3]] === 2) sc *= .86; // 掉了一塊 → 真的凹一個洞
+    arr[i] = ux * R0 * sc; arr[i + 1] = uy * R0 * sc; arr[i + 2] = uz * R0 * sc;
+  }
+  at.needsUpdate = true; m.o.geometry.computeVertexNormals();
+}
+function updateFlakes(dt) {
+  for (const f of flakes) {
+    f.v.multiplyScalar(Math.exp(-3.2 * dt)); f.m.position.addScaledVector(f.v, dt);
+    f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; f.w.multiplyScalar(Math.exp(-2 * dt));
+    const p = f.m.position, L = p.length(), lim = .86 * radiusScale(p.x / L, p.y / L, p.z / L);
+    if (L > lim) { p.multiplyScalar(lim / L); const n = p.clone().normalize(), vn = f.v.dot(n); if (vn > 0) f.v.addScaledVector(n, -1.6 * vn); }
+  }
+}
+
+/* ================= 流心／蠟滴 ================= */
+const trailMesh = new THREE.InstancedMesh(dropGeo, sauceMat, 900); trailMesh.count = 0; trailMesh.frustumCulled = false; pet.add(trailMesh);
+const UP = new THREE.Vector3(0, 1, 0), mtx = new THREE.Matrix4(), qI = new THREE.Quaternion(), sV = new THREE.Vector3(), pV = new THREE.Vector3();
+function spawnOoze(dir, wax = false) {
+  if (oozes.length > 30) return;
+  const m = new THREE.Mesh(dropGeo, wax ? dripMat : sauceMat); pet.add(m);
+  oozes.push({ m, dir: dir.clone().normalize(), size: wax ? .5 + R() * .4 : .6 + R() * .6, age: 0, speed: wax ? .5 + R() * .4 : .25 + R() * .35, trailT: 0, wax });
+}
+function downLocal() { return new THREE.Vector3(0, -1, 0).applyQuaternion(pet.quaternion.clone().invert()).divide(pet.scale).normalize(); }
+
+/* ================= 外觀／重設 ================= */
+function applyLook() {
+  const F = FILLS[fillKey];
+  pet.scale.set(1, 1, 1);
+  composePaint();
+  coreMat.roughness = F.rough; coreMat.opacity = F.op; coreMat.depthWrite = F.op === 1; coreMat.clearcoat = F.op < 1 ? .5 : 0;
+  coreMat.specularIntensity = F.op < 1 ? .8 : .25; coreMat.sheen = F.op < 1 ? 0 : .22; coreMat.sheenRoughness = .8; coreMat.sheenColor.set(0xffffff);
+  // 透明軟膜：用折射（transmission）做出像氣泡果凍的質感，看得到裡面
+  // 透明軟膜：深色、低不透明度，只留下反光和邊緣 → 看起來清透、不會霧白
+  const memb = fillKey === 'clear'; coreMat.transmission = 0; coreMat.transparent = true;
+  coreMat.color.set(memb ? 0x2a2830 : 0xffffff);
+  if (memb) { coreMat.opacity = .22; coreMat.depthWrite = false; coreMat.roughness = .03; coreMat.clearcoat = 1; }
+  coreMat.envMapIntensity = memb ? 1.4 : F.op < 1 ? .8 : .35;
+  // 透明果凍：真的會透光、折射，裡面的脆芯和亮片看得到
+  if (fillKey === 'gel') { coreMat.transmission = .94; coreMat.transparent = false; coreMat.opacity = 1; coreMat.depthWrite = true; coreMat.thickness = .45; coreMat.ior = 1.33;
+    coreMat.attenuationColor.set(fillColor); coreMat.attenuationDistance = mixItems.some(m => m.kind === 'cream') || (mode === 'preset' ? PRESETS[presetKey].mix.includes('cream') : mixSel.has('cream')) ? 1.5 : .7; coreMat.roughness = .02; coreMat.clearcoat = 1; coreMat.clearcoatRoughness = .08; coreMat.sheen = 0; coreMat.envMapIntensity = 1.2; coreMat.specularIntensity = 1; }
+  else { coreMat.thickness = 0; coreMat.attenuationDistance = Infinity; }
+  coreU.uClearF.value = fillKey === 'gel' ? 1 : 0;
+  if (!jelly.parent) pet.add(jelly, smear);
+  jelly.visible = jellyOn; jellyMat.attenuationColor.set(jellyCol); smear.visible = jellyOn;
+  coreMat.needsUpdate = true;
+  // 蠟：一層一層疊。外面那層越不透明，越蓋得住裡面的顏色；透明的蠟會讓裡面的顏色透出來混在一起
+  const lay = shellLayers(), wc = new THREE.Color(lay.length ? lay[0].c : waxColor);
+  for (let k = 1; k < lay.length; k++) wc.lerp(new THREE.Color(lay[k].c), .35 + .5 * (1 - lay[k].tr));
+  const sameCol = lay.every(l => l.c === lay[0].c), L1 = Math.max(0, dips - 1); if (L1 && sameCol) wc.offsetHSL(0, .06 * L1, -.035 * L1);
+  const trAvg = lay.length ? lay.reduce((a, l) => a + l.tr, 0) / lay.length : waxTr;
+  for (let k = 0; k < 3; k++) U.uLay.value[k].set((lay[Math.min(k, lay.length - 1)] || { c: waxColor }).c);
+  U.uNL.value = sameCol ? 1 : lay.length;
+  U.uLine.value.set(0xffffff); if (!sameCol) U.uLine.value.lerp(new THREE.Color(lay[0].c), .35); // 裂紋透出最裡面那層的顏色
+  shellMat.color.copy(wc).lerp(new THREE.Color(0xffffff), .08);
+  shellMat.transmission = trAvg * (1 - .2 * L1); shellMat.attenuationColor.copy(wc);
+  buildWax();
+  shellMat.roughness = .42 - trAvg * .3; shellMat.thickness = .3 + .2 * dips;
+  U.uSeam.value = (darkCrack ? .05 : .022) + .008 * dips; U.uTr.value = trAvg; U.uBump.value = (darkCrack ? .04 : .16) + .05 * dips;
+  { const want = photo && mode === 'diy' ? shellArtTex : labelOn && mode === 'preset' ? labelTex : null; if (shellMat.map !== want) { shellMat.map = want; shellMat.needsUpdate = true; } }
+  U.uDark.value = darkCrack ? 1 : 0; U.uFine.value = ptype === 'reuse' ? 1 : 0; U.uThermo.value = thermoOn ? 1 : 0; U.uHeatCol.value.set(heatColor);
+  if (darkCrack) { shellMat.roughness = .32; shellMat.clearcoat = .45; shellMat.clearcoatRoughness = .2; shellMat.sheen = 0; shellMat.envMapIntensity = .55; } else { shellMat.clearcoat = .35; shellMat.sheen = .15; shellMat.envMapIntensity = .85; }
+  shellMat.color.copy(wc).lerp(new THREE.Color(0xffffff), darkCrack ? 0 : .03);
+  const chipC = mode === 'preset' && PRESETS[presetKey] && PRESETS[presetKey].chip ? new THREE.Color(PRESETS[presetKey].chip) : wc; // 有花紋的範例：碎片用外皮的顏色
+  chipMat.color.copy(chipC).lerp(new THREE.Color(0xffffff), darkCrack ? 0 : .2); bitMat.color.copy(chipC).lerp(new THREE.Color(0xffffff), darkCrack ? 0 : .3);
+  chipMat.transmission = trAvg * .6; chipMat.sheen = darkCrack ? 0 : .3; chipMat.roughness = darkCrack ? .45 : .35;
+  // 包在果凍裡的東西不能透明／半透明，不然透過果凍會看不到
+  if (jellyOn) { shellMat.transmission = 0; chipMat.transmission = 0; shellMat.roughness = .55; coreMat.transparent = false; coreMat.opacity = 1; coreMat.depthWrite = true; }
+  dripMat.color.set(waxColor); waxPoolMat.color.set(waxColor); // 杯子裡是「下一層」要沾的蠟
+  if (F.sauce) sauceMat.color.setHex(F.sauce);
+  shell.visible = dips > 0; shellOff = shellR() - 1; dirty = true;
+}
+function shellLayers() { return mode === 'diy' && layers.length ? layers.slice(0, dips) : Array.from({ length: dips }, () => ({ c: waxColor, tr: waxTr })); }
+function finish() {
+  if (done) return; done = true; finaleQ = null; buzz([40, 60, 40]);
+  $('#hint').textContent = '捏完了！'; $('#again').classList.add('pulse');
+}
+function clearDebris() {
+  stuck.forEach(o => pet.remove(o.m)); stuck.length = 0;
+  done = false; finaleQ = null; pearlHit = null; $('#again').classList.remove('pulse');
+  flakes.length = 0;
+  for (const a of [frags, bits, drops, oozes]) { a.forEach(o => { o.m.parent && o.m.parent.remove(o.m); if (a === frags) o.m.geometry.dispose(); }); a.length = 0; }
+  trails.length = 0; trailMesh.count = 0;
+}
+// 巧克力的格子溝：在表面高度圖上刻出 2×4 的溝
+function chocoGrooves() {
+  const S = SHAPES.choco.superq;
+  for (let k = 0; k < cellDir.length; k++) {
+    const d = cellDir[k], r = sqR(d.x, d.y, d.z, S), x = d.x * r, y = d.y * r, z = d.z * r;
+    if (Math.abs(z) < .12) continue;
+    const gx = Math.abs(x), gy = Math.min(...[-.52, 0, .52].map(c => Math.abs(y - c)));
+    const g = Math.max(Math.exp(-(gx * gx) / .0016), Math.exp(-(gy * gy) / .0016));
+    Hmap[k] = -.06 * g;
+  }
+}
+// 菠蘿包的格紋（表面淺淺的菱形溝）
+// 從上往下看的菱形格：越靠邊格子越被拉長，跟真的菠蘿麵包一樣
+function melonG(x, y, z) {
+  if (y < -.15) return 0;
+  const k = 1 / (1 + Math.max(0, y) * .6), a = (x + z) * 2.6 * k, b = (x - z) * 2.6 * k, ga = Math.abs(a - Math.round(a)), gb = Math.abs(b - Math.round(b));
+  return Math.max(Math.exp(-(ga * ga) / .004), Math.exp(-(gb * gb) / .004)) * Math.min(1, (y + .15) * 4);
+}
+function melonGrid() { for (let k = 0; k < cellDir.length; k++) { const d = cellDir[k]; Hmap[k] = -.055 * melonG(d.x, d.y, d.z); } }
+// 範例的外皮花紋：畫在蠟殼的貼圖上（貼圖會乘上蠟的顏色，所以用「想要的顏色 ÷ 蠟色」）
+const _ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const _mix = (p, q, t) => p.map((v, i) => v + (q[i] - v) * t);
+const _hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const _hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const SKINS = {
+  melon(x, y, z, u, v) {
+    const pale = _hx('#fbe4a6'), gold = _hx('#e09a33'), deep = _hx('#b8681a'), crack = _hx('#fff0c4');
+    let c = _mix(pale, gold, _ss(-.4, .35, y));
+    const k = 1 / (1 + Math.max(0, y) * .6), a = (x + z) * 2.6 * k, b = (x - z) * 2.6 * k, m = Math.min(Math.abs(a - Math.round(a)), Math.abs(b - Math.round(b)));
+    if (y > -.15) c = _mix(c, deep, _ss(.12, .45, m) * .35 * _ss(-.1, .6, y));   // 格子中間烤得比較深
+    c = _mix(c, crack, melonG(x, y, z) * .85);                                       // 溝是淺色的酥皮
+    const n = vnoise3(x * 9, y * 9, z * 9); c = c.map(v => v * (.92 + .16 * n));
+    if (y > 0 && _hash(Math.floor(u * 700), Math.floor(v * 350)) > .985) c = _mix(c, [255, 252, 240], .85); // 砂糖粒
+    return c;
+  },
+  apple(x, y, z, u, v) {
+    const g1 = _hx('#4fae2c'), g2 = _hx('#8fd14a'), yel = _hx('#c8de5a'), cav = _hx('#6f8a2c');
+    const ang = Math.atan2(z, x);
+    let c = _mix(g1, g2, _ss(-.8, .6, Math.cos(ang - .9) * .6 + y * .4) * .8);       // 一邊比較亮
+    c = _mix(c, yel, _ss(.4, 1, vnoise3(x * 1.6 + 3, y * 1.6, z * 1.6)) * .55);      // 黃綠色的斑
+    c = c.map(v => v * (.93 + .12 * vnoise3(ang * 5, y * 1.2, 7)));                   // 直向的條紋
+    c = _mix(c, cav, _ss(.86, .99, y) * .75 + _ss(-.86, -.99, y) * .6);              // 果蒂、果臍的凹窩
+    if (_hash(Math.floor(u * 420), Math.floor(v * 210)) > .992) c = _mix(c, [222, 238, 180], .35); // 小斑點
+    return c;
+  }
+};
+function paintSkin(k) {
+  const W = 1024, H = 512, g = labelCv.getContext('2d'), im = g.createImageData(W, H), o = im.data, wc = _hx(PRESETS[k].wax);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const u = (c + .5) / W, v = (r + .5) / H, lat = (.5 - v) * Math.PI, a = (.5 - u) * Math.PI * 2, h = Math.cos(lat);
+    const col = SKINS[k](h * Math.cos(a), Math.sin(lat), h * Math.sin(a), u, v), q = (r * W + c) * 4;
+    for (let ch = 0; ch < 3; ch++) o[q + ch] = Math.min(255, col[ch] / wc[ch] * 255); o[q + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); labelTex.needsUpdate = true; labelOn = true;
+}
+// 範例的小配件（蘋果的梗和葉子）：跟著捏捏表面走
+const decor = [];
+function clearDecor() { decor.forEach(o => pet.remove(o.m)); decor.length = 0; }
+function addAppleDecor() {
+  const stemG = new THREE.CylinderGeometry(.028, .04, .34, 10, 4); stemG.translate(0, .17, 0);
+  { const p = stemG.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + y * y * .35); } stemG.computeVertexNormals(); }
+  const stem = new THREE.Mesh(stemG, new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: .85 }));
+  const leafS = new THREE.Shape(); leafS.moveTo(0, 0); leafS.quadraticCurveTo(.2, .17, .56, 0); leafS.quadraticCurveTo(.2, -.17, 0, 0);
+  const leafG = new THREE.ExtrudeGeometry(leafS, { depth: .012, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 2, curveSegments: 10 });
+  { const p = leafG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, p.getZ(i) + Math.sin(x * 8) * .02 - x * x * .25); } leafG.computeVertexNormals(); }
+  const leaf = new THREE.Mesh(leafG, new THREE.MeshPhysicalMaterial({ color: 0x3f9b2a, roughness: .45, clearcoat: .4, sheen: .3 }));
+  stem.castShadow = leaf.castShadow = true;
+  pet.add(stem, leaf);
+  decor.push({ m: stem, dir: new THREE.Vector3(0, 1, 0), lift: -.05, rot: [0, 0, -.12] }, { m: leaf, dir: new THREE.Vector3(.06, 1, .03).normalize(), lift: .02, rot: [-.55, -.45, .3] });
+  decor.forEach(o => o.m.rotation.set(...o.rot));
+}
+function presetDecor(k) {
+  clearDecor(); labelOn = false; Hmap.fill(0);
+  if (k === 'choco') chocoGrooves(); if (k === 'melon') melonGrid();
+  const P = PRESETS[k]; if (P.label) paintLabel(P.label); if (P.skin) paintSkin(P.skin); if (k === 'apple') addAppleDecor();
+}
+// 黃油條上的字：畫在內餡的貼圖上，透過半透明蠟殼看得到
+// 印在蠟殼外面（像真的黃油條包裝上的字）
+const labelCv = document.createElement('canvas'); labelCv.width = 1024; labelCv.height = 512;
+const labelTex = new THREE.CanvasTexture(labelCv); labelTex.colorSpace = THREE.SRGBColorSpace;
+let labelOn = false;
+function paintLabel(txt) {
+  const g = labelCv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 512);
+  g.save(); g.fillStyle = '#3d6fd8'; g.font = '900 70px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.translate(1024 * .25, 512 * .5); g.scale(.62, 1); g.fillText(txt, 0, 0);
+  g.font = '700 26px system-ui, sans-serif'; g.fillText('4 oz.  SALTED', 0, 52); g.restore();
+  labelTex.needsUpdate = true; labelOn = true;
+}
+function newRound(fixedSeed) {
+  smears = []; MIXJ.fill(0); mixDirty = true; leaks.length = 0; worn = false; $('#recycle').classList.remove('pulse'); clearDebris(); CRK.fill(0); CRU.fill(0); crkData.fill(0); crkTex.needsUpdate = true; twist = 0; HEAT.fill(0); heatData.fill(0); heatTex.needsUpdate = true;
+  seed = fixedSeed ?? ((R() * 1e6) | 0); rng = mulberry32(seed);
+  $('#sd').textContent = '#' + seed;
+  dents = []; active = null; pressing = false; pressure = 0; crackAcc = chipAcc = 0;
+  setupCells(); applyLook(); buildMix(); resetBody(); fingers.clear();
+}
+function loadPreset(k) {
+  mode = 'preset'; presetKey = k; const P = PRESETS[k]; photo = null; $('#photoPreset').classList.remove('sel');
+  setSnd(P.snd); jellyOn = !!P.jelly; jellyCol = P.jelly || jellyCol; smears = []; shapeKey = P.shape; fillKey = P.fill; fillColor = P.fc || FILLS[P.fill].color; waxColor = P.wax; waxTr = P.tr; dips = P.dips;
+  ptype = P.type || 'burst'; syncType();
+  thermoOn = !!P.thermo; heatColor = P.thermo || '#ffe95c'; darkCrack = !!P.dark;
+  sctx.clearRect(0, 0, PW, PH); presetDecor(k);
+  pet.rotation.set(0, 0, 0); newRound(); setStep(SQ);
+  $('#desc').textContent = P.desc;
+}
+
+/* ================= UI ================= */
+const HINTS = { 1: '綠色區域就是捏捏的形狀；缺口會自動接起來', 2: '按住表面往外拖＝拉出來，往內推＝壓進去；拖空白處可以轉', 3: '直接在表面畫圖，蠟是半透明的，圖會透出來', 4: '每沾一次就多一層蠟，越厚越難捏破', 5: '點一下敲出裂痕・按住壓下去・兩指往內捏擠扁、往外拉長' };
+function setStep(n) {
+  step = n;
+  [1, 2, 3, 4, 5].forEach(i => { $('#s' + i).hidden = i !== n; }); $('#sP').hidden = true; $('#phCv').hidden = true;
+  if (n === 1) openBoard(); else dcv.hidden = $('#drawTip').hidden = true;
+  pet.visible = n !== 1;
+  $('#stepbar').hidden = mode !== 'diy';
+  $$('#stepbar span').forEach((s, i) => s.classList.toggle('on', i + 1 === n));
+  $('#hint').textContent = n === SQ && jellyOn ? '按住壓扁、兩指往外拉長：撐到極限，裡面的球「喀」一聲破掉漏氣；再揉，把整顆填滿白色' : n === SQ && mixItems.some(m => m.kind === 'cream') ? '對準一顆奶油球按住，壓到破掉；再揉破掉的地方，把整顆填滿' : HINTS[n];
+  $('#dip').textContent = `沾一次蠟（${dips}/3）`; $('#dip').disabled = dips >= 3 || dipT >= 0; $('#to5').disabled = (dips < 1 && fillKey !== 'gel') || dipT >= 0;
+}
+function buildPal(el, get, set, pal = PALETTE) {
+  const html = pal.map(e => { const [c, n] = Array.isArray(e) ? e : [e, '']; return `<button style="background:${c}" data-col="${c}" data-name="${n}" title="${n}" aria-label="${n || c}"></button>`; }).join('') + `<label title="自選顏色">＋<input type="color" value="#88ccff"></label>`;
+  el.innerHTML = html;
+  const nameEl = el.previousElementSibling;
+  const mark = () => { let nm = ''; el.querySelectorAll('[data-col]').forEach(b => { const on = b.dataset.col === get(); b.classList.toggle('sel', on); if (on) nm = b.dataset.name; });
+    if (pal !== PALETTE && nameEl && nameEl.classList.contains('lbl')) nameEl.textContent = nm || '內餡色'; };
+  el.querySelectorAll('[data-col]').forEach(b => b.onclick = () => { audio(); set(b.dataset.col); mark(); });
+  el.querySelector('input').oninput = e => { set(e.target.value); mark(); };
+  mark();
+}
+let erasing = false; const paintHist = [];
+buildPal($('#paintPal'), () => erasing ? '' : paintColor, c => { paintColor = c; erasing = false; $('#eraser').classList.remove('sel'); });
+$('#eraser').onclick = () => { audio(); erasing = !erasing; $('#eraser').classList.toggle('sel', erasing); $$('#paintPal [data-col]').forEach(b => b.classList.toggle('sel', !erasing && b.dataset.col === paintColor)); };
+function paintSnap() { const c = document.createElement('canvas'); c.width = PW; c.height = PH; c.getContext('2d').drawImage(strokeCv, 0, 0); paintHist.push(c); if (paintHist.length > 15) paintHist.shift(); $('#paintUndo').disabled = false; }
+$('#paintUndo').onclick = () => { const c = paintHist.pop(); if (!c) return; sctx.clearRect(0, 0, PW, PH); sctx.drawImage(c, 0, 0); composePaint(); $('#paintUndo').disabled = !paintHist.length; };
+buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL);
+buildPal($('#waxPal'), () => waxColor, c => { waxColor = c; if (thermoOn) heatColor = '#' + new THREE.Color(c).offsetHSL(.08, .1, .22).getHexString(); applyLook(); });
+$$('[data-preset]').forEach(b => b.addEventListener('click', () => {
+  if (dipT >= 0) return;
+  audio(); $$('[data-preset]').forEach(x => x.classList.toggle('sel', x === b));
+  const k = b.dataset.preset;
+  if (k === 'diy') {
+    mode = 'diy'; drawnThick = null; dips = 0; layers = []; jellyOn = ['jcore'].includes($('[data-fill].sel').dataset.fill); smears = []; setSnd($('[data-snd].sel').dataset.snd); ptype = $('[data-fill].sel').dataset.fill === 'clay' ? 'burst' : 'reuse'; syncType(); thermoOn = $('#thermo').classList.contains('sel'); darkCrack = $('#darkc').classList.contains('sel'); waxTr = $('#wtr').value / 100; if (waxColor === PRESETS[presetKey].wax) waxColor = '#f7a8b8';
+    fillKey = $('[data-fill].sel').dataset.fill; fillColor = FILLS[fillKey].color; buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL);
+    photo = null; clearDecor(); $('#photoPreset').classList.remove('sel'); Hmap.fill(0); sctx.clearRect(0, 0, PW, PH); pet.rotation.set(0, 0, 0);
+    $$('[data-shape]').forEach(x => x.classList.remove('sel')); setOutline(OUTLINES.circle());
+    newRound(); setStep(1); $('#desc').textContent = '';
+    buildPal($('#waxPal'), () => waxColor, c => { waxColor = c; if (thermoOn) heatColor = '#' + new THREE.Color(c).offsetHSL(.08, .1, .22).getHexString(); applyLook(); });
+  } else { loadPreset(k); shareRecipe(); }
+}));
+function pick(attr, cb) {
+  $$(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => {
+    audio(); $$(`[data-${attr}]`).forEach(x => x.classList.toggle('sel', x === b)); cb(b.dataset[attr]);
+  }));
+}
+pick('shape', v => { applyShape(v); setStep(2); });
+$('#thick').oninput = e => { thick = e.target.value / 100; dirty = true; };
+// 自己畫輪廓：可以畫好幾筆，用遮罩找出被圍起來的區域
+const dcv = $('#drawCv'), dctx = dcv.getContext('2d'); let strokes = [], cur = null, bw = 0, bh = 0, maskInfo = null;
+const MS = .5; // 遮罩用一半解析度就夠
+function openBoard() { strokes = []; cur = null; maskInfo = null; dcv.hidden = $('#drawTip').hidden = false; redrawBoard(); }
+function buildMask() {
+  const W = Math.ceil(bw * MS), H = Math.ceil(bh * MS);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.scale(MS, MS); g.strokeStyle = '#000'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 12;
+  const all = strokes.filter(st => st.length > 1);
+  for (const st of all) { g.beginPath(); g.moveTo(st[0][0], st[0][1]); for (const q of st) g.lineTo(q[0], q[1]); g.stroke(); }
+  // 把每筆的端點接到最近的其他端點（60px 內），補起沒畫好的缺口
+  const ends = []; all.forEach((st, i) => { ends.push([st[0], i]); ends.push([st[st.length - 1], i]); });
+  for (const [p, i] of ends) {
+    let best = null, bd = 60;
+    for (const [q, j] of ends) { if (q === p) continue; const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd && (j !== i || all[i].length > 8)) { bd = d; best = q; } }
+    if (best) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(best[0], best[1]); g.stroke(); }
+  }
+  const px = g.getImageData(0, 0, W, H).data, wall = new Uint8Array(W * H), out = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) wall[i] = px[i * 4 + 3] > 40;
+  // 從邊框往內灌水，灌不到的就是「裡面」
+  const q = []; const push = i => { if (!out[i] && !wall[i]) { out[i] = 1; q.push(i); } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (q.length) { const i = q.pop(), x = i % W, y = (i / W) | 0; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (y > 0) push(i - W); if (y < H - 1) push(i + W); }
+  let n = 0, sx = 0, sy = 0; const inside = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) if (!out[i]) { inside[i] = 1; n++; sx += i % W; sy += (i / W) | 0; }
+  return n > W * H * .01 ? { W, H, inside, cx: sx / n, cy: sy / n } : null;
+}
+function redrawBoard() {
+  const r = stage.getBoundingClientRect(); bw = r.width; bh = r.height;
+  if (dcv.width !== Math.round(bw * devicePixelRatio)) { dcv.width = bw * devicePixelRatio; dcv.height = bh * devicePixelRatio; }
+  dctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); dctx.clearRect(0, 0, bw, bh);
+  maskInfo = strokes.length ? buildMask() : null;
+  if (maskInfo) { // 綠色預覽：被圍起來的區域
+    const { W, H, inside } = maskInfo, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), im = g.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) if (inside[i]) { im.data[i * 4] = 155; im.data[i * 4 + 1] = 225; im.data[i * 4 + 2] = 93; im.data[i * 4 + 3] = 70; }
+    g.putImageData(im, 0, 0); dctx.imageSmoothingEnabled = true; dctx.drawImage(c, 0, 0, bw, bh);
+  } else {
+    const cx = bw / 2, cy = bh / 2, rr = Math.min(bw, bh) * .3;
+    dctx.setLineDash([6, 8]); dctx.strokeStyle = 'rgba(255,255,255,.22)'; dctx.lineWidth = 2;
+    dctx.beginPath(); dctx.arc(cx, cy, rr, 0, Math.PI * 2); dctx.stroke(); dctx.setLineDash([]);
+  }
+  dctx.strokeStyle = '#9be15d'; dctx.lineWidth = 5; dctx.lineCap = dctx.lineJoin = 'round';
+  for (const st of strokes.concat(cur ? [cur] : [])) { if (st.length < 2) continue; dctx.beginPath(); dctx.moveTo(st[0][0], st[0][1]); for (const q of st) dctx.lineTo(q[0], q[1]); dctx.stroke(); }
+  $('#doneDraw').disabled = !maskInfo; $('#undoStroke').disabled = !strokes.length;
+}
+/* ================= 照片變捏捏 =================
+   去背（全部在瀏覽器裡算，不用上傳）：
+   1. 從照片四周取樣，分成幾種背景色（k-means，Lab 色彩空間比較接近人眼）
+   2. 從四邊往內「灌水」：顏色像背景、而且沒有碰到明顯邊緣，就算背景
+   3. 用前景／背景的顏色分布再修一次模糊地帶，最後平滑、留最大一塊、補洞
+   4. 自動不準的地方，可以點一下挖掉／補回，或用筆刷修 */
+let PE = null; // 照片編輯狀態
+function toLab(r, g, b) {
+  const f = c => (c /= 255) <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+  const R = f(r), G = f(g), B = f(b);
+  let x = (R * .4124 + G * .3576 + B * .1805) / .95047, y = R * .2126 + G * .7152 + B * .0722, z = (R * .0193 + G * .1192 + B * .9505) / 1.08883;
+  const h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; x = h(x); y = h(y); z = h(z);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function photoLoad(img) {
+  const M = 420, sc = Math.min(1, M / Math.max(img.width, img.height)), W = Math.max(16, Math.round(img.width * sc)), H = Math.max(16, Math.round(img.height * sc)), N = W * H;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data;
+  const L = new Float32Array(N * 3); let clear = 0;
+  for (let i = 0; i < N; i++) { const l = toLab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); L[i * 3] = l[0]; L[i * 3 + 1] = l[1]; L[i * 3 + 2] = l[2]; if (d[i * 4 + 3] < 128) clear++; }
+  // 先模糊一點，雜訊（手機照片的顆粒）才不會被當成邊緣
+  { const T = new Float32Array(N * 3), R = 2;
+    for (let pass = 0; pass < 2; pass++) { const src = pass ? T : L, dst = pass ? L : T;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let a = 0, b = 0, c = 0, n = 0;
+        for (let k = -R; k <= R; k++) { const xx = pass ? x : Math.min(W - 1, Math.max(0, x + k)), yy = pass ? Math.min(H - 1, Math.max(0, y + k)) : y, j = (yy * W + xx) * 3; a += src[j]; b += src[j + 1]; c += src[j + 2]; n++; }
+        const o = (y * W + x) * 3; dst[o] = a / n; dst[o + 1] = b / n; dst[o + 2] = c / n; } } }
+  // 邊緣強度（Sobel，約等於每一格的色差）
+  const G = new Float32Array(N);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { let s = 0;
+    for (let ch = 0; ch < 3; ch++) { const v = (dx, dy) => L[((y + dy) * W + x + dx) * 3 + ch], w = ch ? .6 : 1;
+      const gx = v(1, -1) + 2 * v(1, 0) + v(1, 1) - v(-1, -1) - 2 * v(-1, 0) - v(-1, 1), gy = v(-1, 1) + 2 * v(0, 1) + v(1, 1) - v(-1, -1) - 2 * v(0, -1) - v(1, -1); s += w * (gx * gx + gy * gy); }
+    G[y * W + x] = Math.sqrt(s) / 8; }
+  PE = { img, c, d, W, H, N, L, G, alpha: clear > N * .03, auto: null, edit: new Int8Array(N), undo: [], mode: 'cut', tool: 'wandOut', tol: 1 };
+  runAuto();
+}
+function cleanMask(m, W, H, fill = true) {
+  const N = W * H;
+  // 5x5 多數決，讓邊緣平順、去掉雜點
+  for (let pass = 0; pass < 2; pass++) {
+    const I = new Int32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { row += m[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+    const o = new Uint8Array(N);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const x0 = Math.max(0, x - 2), x1 = Math.min(W, x + 3), y0 = Math.max(0, y - 2), y1 = Math.min(H, y + 3);
+      const s = I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]; o[y * W + x] = s * 2 > (x1 - x0) * (y1 - y0) ? 1 : 0; }
+    m.set(o);
+  }
+  // 只留最大的一塊
+  const lab = new Int32Array(N).fill(-1); let best = -1, bestN = 0, id = 0;
+  for (let s0 = 0; s0 < N; s0++) if (m[s0] && lab[s0] < 0) { let n = 0; const q = [s0]; lab[s0] = id;
+    while (q.length) { const i = q.pop(), x = i % W; n++; if (x > 0 && m[i - 1] && lab[i - 1] < 0) { lab[i - 1] = id; q.push(i - 1); } if (x < W - 1 && m[i + 1] && lab[i + 1] < 0) { lab[i + 1] = id; q.push(i + 1); } if (i >= W && m[i - W] && lab[i - W] < 0) { lab[i - W] = id; q.push(i - W); } if (i < N - W && m[i + W] && lab[i + W] < 0) { lab[i + W] = id; q.push(i + W); } }
+    if (n > bestN) { bestN = n; best = id; } id++; }
+  for (let i = 0; i < N; i++) m[i] = lab[i] === best ? 1 : 0;
+  if (fill) { // 補洞：從四邊灌不到的空白＝洞
+    const out = new Uint8Array(N), q = []; const push = i => { if (!out[i] && !m[i]) { out[i] = 1; q.push(i); } };
+    for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+    while (q.length) { const i = q.pop(), x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < N - W) push(i + W); }
+    for (let i = 0; i < N; i++) m[i] = out[i] ? 0 : 1;
+  }
+  return m;
+}
+function runAuto() {
+  const { W, H, N, L, G, d } = PE, m = new Uint8Array(N);
+  if (PE.alpha) { for (let i = 0; i < N; i++) m[i] = d[i * 4 + 3] >= 128; PE.auto = cleanMask(m, W, H); drawPhotoEdit(); return; }
+  // 1. 背景色：四周一圈（3px）取樣做 k-means
+  const bi = []; for (let b = 0; b < 3; b++) { for (let x = 0; x < W; x++) bi.push(b * W + x, (H - 1 - b) * W + x); for (let y = 0; y < H; y++) bi.push(y * W + b, y * W + W - 1 - b); }
+  const K = 5, C = []; for (let k = 0; k < K; k++) { const i = bi[Math.floor((k + .5) / K * bi.length)]; C.push([L[i * 3], L[i * 3 + 1], L[i * 3 + 2]]); }
+  const dc = (i, c) => Math.hypot(L[i * 3] - c[0], L[i * 3 + 1] - c[1], L[i * 3 + 2] - c[2]);
+  for (let it = 0; it < 8; it++) { const S = C.map(() => [0, 0, 0, 0]);
+    for (const i of bi) { let bk = 0, bd = 1e9; C.forEach((c, k) => { const v = dc(i, c); if (v < bd) { bd = v; bk = k; } }); const s = S[bk]; s[0] += L[i * 3]; s[1] += L[i * 3 + 1]; s[2] += L[i * 3 + 2]; s[3]++; }
+    S.forEach((s, k) => { if (s[3]) C[k] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; }); }
+  const DB = new Float32Array(N); for (let i = 0; i < N; i++) { let bd = 1e9; for (const c of C) bd = Math.min(bd, dc(i, c)); DB[i] = bd; }
+  const bs = bi.map(i => DB[i]).sort((a, b) => a - b), tol = Math.max(10, Math.min(38, bs[Math.floor(bs.length * .9)] * 1.6 + 8)) * PE.tol;
+  const gi = []; for (let b = 2; b < 5; b++) { for (let x = 2; x < W - 2; x++) gi.push(b * W + x, (H - 1 - b) * W + x); for (let y = 2; y < H - 2; y++) gi.push(y * W + b, y * W + W - 1 - b); }
+  const gb = gi.map(i => G[i]).sort((a, b) => a - b), edgeT = Math.min(4, Math.max(1.2, gb[Math.floor(gb.length * .8)] * 2.5)) * Math.sqrt(PE.tol);
+  // 2. 分水嶺：四邊是背景的種子、中心一小圈是主體的種子，兩邊同時往外長，
+  //    誰先「翻過」比較低的邊緣就歸誰 → 分界線會落在最明顯的那條外框上（就算主體跟背景顏色很像也分得開）
+  // 代價：邊緣越明顯越難翻過；背景要「長進」跟背景色差很多的地方也很難，主體要長進很像背景色的地方也難
+  const lab = new Int8Array(N), Q = Array.from({ length: 256 }, () => []);
+  const cost = (i, l) => Math.min(255, Math.round(G[i] * 6 + (l === 2 ? Math.min(60, Math.max(0, (DB[i] - tol) / tol * 25)) : DB[i] < tol * .35 ? 18 : 0)));
+  for (const i of bi) Q[0].push(i * 4 + 2);
+  const cr = Math.max(3, Math.min(W, H) * .06);
+  for (let y = Math.floor(H / 2 - cr); y <= H / 2 + cr; y++) for (let x = Math.floor(W / 2 - cr); x <= W / 2 + cr; x++) if ((x - W / 2) ** 2 + (y - H / 2) ** 2 <= cr * cr) Q[0].push((y * W + x) * 4 + 1);
+  for (let lv = 0; lv < 256; lv++) { const B = Q[lv];
+    while (B.length) { const e = B.pop(), i = e >> 2, l = e & 3; if (lab[i]) continue; lab[i] = l; const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i >= W ? i - W : -1, i < N - W ? i + W : -1]) if (j >= 0 && !lab[j]) Q[Math.max(lv, cost(j, l))].push(j * 4 + l); } }
+  for (let i = 0; i < N; i++) m[i] = lab[i] === 1 ? 1 : 0;
+  // 強度調高：主體裡跟背景色幾乎一樣、又跟背景連在一起的部分也挖掉
+  if (PE.tol > 1.05) { const q = [], k = tol * .3 * PE.tol; for (let i = 0; i < N; i++) if (!m[i]) q.push(i);
+    while (q.length) { const i = q.pop(), x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i >= W ? i - W : -1, i < N - W ? i + W : -1]) if (j >= 0 && m[j] && DB[j] < k) { m[j] = 0; q.push(j); } } }
+  cleanMask(m, W, H);
+  let n = 0; for (let i = 0; i < N; i++) n += m[i];
+  PE.fail = n < N * .03 || n > N * .97;
+  PE.auto = m; drawPhotoEdit();
+}
+function shapeMask(kind) {
+  const { W, H, N } = PE, m = new Uint8Array(N), rr = Math.min(W, H) * .16;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (kind === 'round') { const u = (x + .5) / W * 2 - 1, v = (y + .5) / H * 2 - 1; m[y * W + x] = u * u + v * v <= 1; }
+    else { const dx = Math.max(0, rr - x, x - (W - 1 - rr)), dy = Math.max(0, rr - y, y - (H - 1 - rr)); m[y * W + x] = dx * dx + dy * dy <= rr * rr; }
+  }
+  return m;
+}
+function finalMask() {
+  if (PE.mode !== 'cut') return shapeMask(PE.mode);
+  const m = PE.auto.slice(); let edited = false;
+  for (let i = 0; i < PE.N; i++) if (PE.edit[i]) { m[i] = PE.edit[i] > 0 ? 1 : 0; edited = true; }
+  return edited ? cleanMask(m, PE.W, PE.H, false) : m;
+}
+// 預覽：留下的部分正常顯示、挖掉的部分變成暗色格子，外框描綠線
+const phCv = $('#phCv'), phCtx = phCv.getContext('2d'); let phFit = null;
+function drawPhotoEdit() {
+  if (!PE) return;
+  const r = stage.getBoundingClientRect(), dpr = devicePixelRatio;
+  if (phCv.width !== Math.round(r.width * dpr) || phCv.height !== Math.round(r.height * dpr)) { phCv.width = r.width * dpr; phCv.height = r.height * dpr; }
+  const { W, H, N, d } = PE, m = finalMask();
+  const s = Math.min((r.width - 24) / W, (r.height - 120) / H), ox = (r.width - W * s) / 2, oy = 80 + (r.height - 120 - H * s) / 2;
+  phFit = { s, ox, oy };
+  const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d'), im = tg.createImageData(W, H), o = im.data;
+  for (let i = 0; i < N; i++) { const x = i % W, y = (i / W) | 0, q = i * 4;
+    if (m[i]) { o[q] = d[q]; o[q + 1] = d[q + 1]; o[q + 2] = d[q + 2]; o[q + 3] = 255;
+      const edge = (x > 0 && !m[i - 1]) || (x < W - 1 && !m[i + 1]) || (y > 0 && !m[i - W]) || (y < H - 1 && !m[i + W]); if (edge) { o[q] = 155; o[q + 1] = 225; o[q + 2] = 93; } }
+    else { const ck = ((x >> 3) + (y >> 3)) & 1 ? 52 : 38; o[q] = d[q] * .18 + ck; o[q + 1] = d[q + 1] * .18 + ck; o[q + 2] = d[q + 2] * .18 + ck; o[q + 3] = 255; } }
+  tg.putImageData(im, 0, 0);
+  phCtx.setTransform(dpr, 0, 0, dpr, 0, 0); phCtx.clearRect(0, 0, r.width, r.height); phCtx.imageSmoothingEnabled = true; phCtx.drawImage(t, ox, oy, W * s, H * s);
+  phCtx.fillStyle = '#fff'; phCtx.font = '700 14px system-ui'; phCtx.textAlign = 'center';
+  phCtx.fillText(PE.mode !== 'cut' ? '整張照片都會做成捏捏' : PE.fail ? '自動去背抓不到主體，試試調強度或用「點主體補回」' : '暗色格子＝會被挖掉；點一下背景可以再挖、點主體可以補回', r.width / 2, Math.min(r.height - 8, oy + H * s + 20));
+  $('#pmCut1').hidden = $('#pmCut2').hidden = PE.mode !== 'cut';
+  $('#pUndo').disabled = !PE.undo.length;
+}
+function openPhotoEdit() {
+  setStep(1); dcv.hidden = $('#drawTip').hidden = true; $('#s1').hidden = true; $('#sP').hidden = false; phCv.hidden = false;
+  $$('[data-pm]').forEach(b => b.classList.toggle('sel', b.dataset.pm === PE.mode)); $('#pTol').value = Math.round(PE.tol * 100);
+  $('#hint').textContent = PE.alpha ? '這張已經是透明背景了，直接用' : '自動去背好了，不準的地方可以修';
+  drawPhotoEdit();
+}
+const phXY = e => { const r = phCv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left - phFit.ox) / phFit.s), Math.floor((e.clientY - r.top - phFit.oy) / phFit.s)]; };
+function wandAt(x, y, val) { // 跟點到的地方顏色接近、又連在一起的區域
+  const { W, H, N, L, G } = PE; if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const s0 = y * W + x, sl = [L[s0 * 3], L[s0 * 3 + 1], L[s0 * 3 + 2]], tol = 16 * PE.tol, seen = new Uint8Array(N), q = [s0]; seen[s0] = 1;
+  const gs = Array.from(G).sort((a, b) => a - b), edgeT = Math.max(8, gs[Math.floor(N * .9)]);
+  while (q.length) { const i = q.pop(), xx = i % W; PE.edit[i] = val;
+    for (const j of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i >= W ? i - W : -1, i < N - W ? i + W : -1]) if (j >= 0 && !seen[j]) { seen[j] = 1;
+      if (Math.hypot(L[j * 3] - sl[0], L[j * 3 + 1] - sl[1], L[j * 3 + 2] - sl[2]) < tol && G[j] < edgeT * 1.5) q.push(j); } }
+}
+function brushAt(x, y, val) { const { W, H } = PE, rr = Math.max(4, 14 / phFit.s * 1.6);
+  for (let yy = Math.max(0, Math.floor(y - rr)); yy <= Math.min(H - 1, y + rr); yy++) for (let xx = Math.max(0, Math.floor(x - rr)); xx <= Math.min(W - 1, x + rr); xx++) if ((xx - x) ** 2 + (yy - y) ** 2 <= rr * rr) PE.edit[yy * W + xx] = val; }
+let phDown = false, phLast = null;
+phCv.addEventListener('pointerdown', e => {
+  if (!PE || PE.mode !== 'cut') return; phCv.setPointerCapture(e.pointerId); PE.undo.push(PE.edit.slice()); if (PE.undo.length > 20) PE.undo.shift();
+  const [x, y] = phXY(e), t = PE.tool; audio();
+  if (t.startsWith('wand')) wandAt(x, y, t === 'wandIn' ? 1 : -1); else { phDown = true; phLast = [x, y]; brushAt(x, y, t === 'brushIn' ? 1 : -1); }
+  drawPhotoEdit();
+});
+phCv.addEventListener('pointermove', e => { if (!phDown) return; const [x, y] = phXY(e), v = PE.tool === 'brushIn' ? 1 : -1, n = Math.ceil(Math.hypot(x - phLast[0], y - phLast[1]) / 2) || 1;
+  for (let k = 1; k <= n; k++) brushAt(phLast[0] + (x - phLast[0]) * k / n, phLast[1] + (y - phLast[1]) * k / n, v); phLast = [x, y]; drawPhotoEdit(); });
+const phUp = () => { phDown = false; }; phCv.addEventListener('pointerup', phUp); phCv.addEventListener('pointercancel', phUp);
+$$('[data-pm]').forEach(b => b.onclick = () => { PE.mode = b.dataset.pm; $$('[data-pm]').forEach(x => x.classList.toggle('sel', x === b)); drawPhotoEdit(); });
+$$('[data-pt]').forEach(b => b.onclick = () => { PE.tool = b.dataset.pt; $$('[data-pt]').forEach(x => x.classList.toggle('sel', x === b)); });
+$('#pTol').onchange = e => { PE.tol = e.target.value / 100; runAuto(); };
+$('#pAuto').onclick = () => { PE.undo.push(PE.edit.slice()); PE.edit.fill(0); PE.tol = 1; $('#pTol').value = 100; runAuto(); };
+$('#pUndo').onclick = () => { if (PE.undo.length) { PE.edit = PE.undo.pop(); drawPhotoEdit(); } };
+$('#pAgain').onclick = () => $('#photoIn').click();
+$('#pBack').onclick = () => { PE = null; setStep(1); };
+$('#pDone').onclick = () => {
+  const { W, H, N, c } = PE, m = finalMask(), out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d'); g.drawImage(c, 0, 0); const im = g.getImageData(0, 0, W, H);
+  for (let i = 0; i < N; i++) im.data[i * 4 + 3] = m[i] ? 255 : 0;
+  g.putImageData(im, 0, 0); usePhotoCanvas(out); clack(); setStep(2);
+  $('#hint').textContent = '照片變成捏捏了！可以拉一拉調整形狀，再去沾蠟';
+};
+addEventListener('resize', () => { if (!phCv.hidden) drawPhotoEdit(); });
+function photoFromCanvas(cv) { // 輪廓＋比例
+  const W = cv.width, H = cv.height, d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
+  let n = 0, sx = 0, sy = 0, ar = 0, ag = 0, ab = 0;
+  for (let i = 0; i < W * H; i++) if (d[i * 4 + 3]) { n++; sx += i % W; sy += (i / W) | 0; ar += d[i * 4]; ag += d[i * 4 + 1]; ab += d[i * 4 + 2]; }
+  const cx = sx / n, cy = sy / n, rho = new Float32Array(NB), maxR = Math.hypot(W, H);
+  for (let b = 0; b < NB; b++) {
+    const th = b / NB * Math.PI * 2, dx = Math.cos(th), dy = -Math.sin(th); let far = 0;
+    for (let t = 0; t < maxR; t += .5) { const x = Math.round(cx + dx * t), y = Math.round(cy + dy * t); if (x < 0 || y < 0 || x >= W || y >= H) break; if (d[(y * W + x) * 4 + 3]) far = t; }
+    rho[b] = far;
+  }
+  return { rho, cx, cy, data: d, W, H, avg: [ar / n, ag / n, ab / n] };
+}
+// 把照片烤進兩張經緯貼圖：內餡用（跟著色器同一套換算）、蠟殼用（跟殼的 uv 同一套）
+function bakePhoto() {
+  if (!photo) return;
+  const { data: d, W, H, cx, cy, k, avg } = photo, BW = 512, BH = 256;
+  const back = `rgb(${avg.map(v => Math.round(v * .55 + 255 * .45)).join(',')})`;
+  const bake = (cv, toDir) => {
+    const t = document.createElement('canvas'); t.width = BW; t.height = BH; const g = t.getContext('2d'), im = g.createImageData(BW, BH), o = im.data;
+    const bc = back.match(/\d+/g).map(Number), dir = [0, 0, 0];
+    for (let r = 0; r < BH; r++) for (let c = 0; c < BW; c++) {
+      toDir((c + .5) / BW, (r + .5) / BH, dir); const [x, y, z] = dir, R0 = radiusScale(x, y, z);
+      let px = cx + x * R0 / k, py = cy - y * R0 / k, col = bc;
+      const w = Math.min(1, Math.max(0, (z + .1) / .2));
+      if (w > 0) {
+        // 落在照片外面一點點（側邊）→ 往中心找最近的照片顏色
+        let ix = Math.round(px), iy = Math.round(py), tries = 0;
+        while (tries < 40 && (ix < 0 || iy < 0 || ix >= W || iy >= H || !d[(iy * W + ix) * 4 + 3])) { px += (cx - px) * .08; py += (cy - py) * .08; ix = Math.round(px); iy = Math.round(py); tries++; }
+        if (tries < 40) { const q = (iy * W + ix) * 4; col = [0, 1, 2].map(ch => d[q + ch] * w + bc[ch] * (1 - w)); }
+      }
+      const q = (r * BW + c) * 4; o[q] = col[0]; o[q + 1] = col[1]; o[q + 2] = col[2]; o[q + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); const cg = cv.getContext('2d'); cg.clearRect(0, 0, PW, PH); cg.imageSmoothingEnabled = true; cg.drawImage(t, 0, 0, PW, PH);
+  };
+  bake(photoCv, (u, v, o) => { const th = v * Math.PI, ph = u * Math.PI * 2, s = Math.sin(th); o[0] = -s * Math.cos(ph); o[1] = Math.cos(th); o[2] = s * Math.sin(ph); });
+  bake(shellArtCv, (u, v, o) => { const lat = (.5 - v) * Math.PI, a = (.5 - u) * Math.PI * 2, h = Math.cos(lat); o[0] = h * Math.cos(a); o[1] = Math.sin(lat); o[2] = h * Math.sin(a); });
+  shellArtTex.needsUpdate = true; composePaint();
+}
+function usePhotoCanvas(cv, fromNet) {
+  const P = photoFromCanvas(cv), raw = P.rho.reduce((a, b) => a + b, 0) / NB;
+  photo = { src: cv, data: P.data, W: P.W, H: P.H, cx: P.cx, cy: P.cy, avg: P.avg, k: 1 };
+  if (!fromNet) {
+    $$('[data-shape]').forEach(x => x.classList.remove('sel')); Hmap.fill(0);
+    thick = .4; $('#thick').value = 40; waxColor = '#ffffff'; waxTr = .55; $('#wtr').value = 55;
+    fillColor = `rgb(${P.avg.map(v => Math.round(v * .6 + 255 * .4)).join(',')})`;
+    finishRho(P.rho, 3, 3);
+    buildPal($('#waxPal'), () => waxColor, c => { waxColor = c; if (thermoOn) heatColor = '#' + new THREE.Color(c).offsetHSL(.08, .1, .22).getHexString(); applyLook(); });
+    buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL);
+  }
+  photo.k = outlineMean / raw; bakePhoto(); applyLook();
+}
+$('#photoIn').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  $('#hint').textContent = '照片處理中…';
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    if (mode !== 'diy') $('[data-preset=diy]').click();
+    photoLoad(img); openPhotoEdit();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('#hint').textContent = '這張照片讀不到，換一張試試'; };
+  img.src = url;
+};
+$('#photoPick').onclick = () => $('#photoIn').click();
+$('#photoPreset').onclick = () => { if (dipT >= 0) return; audio(); $('[data-preset=diy]').click(); $$('.presets button').forEach(x => x.classList.toggle('sel', x.id === 'photoPreset')); $('#photoIn').click(); };
+function finishDrawing() {
+  if (!maskInfo) return;
+  const { W, H, inside, cx, cy } = maskInfo, rho = new Float32Array(NB), maxR = Math.hypot(W, H);
+  for (let b = 0; b < NB; b++) {
+    const th = b / NB * Math.PI * 2, dx = Math.cos(th), dy = -Math.sin(th); let far = 0;
+    for (let t = 0; t < maxR; t += .5) { const x = Math.round(cx + dx * t), y = Math.round(cy + dy * t); if (x < 0 || y < 0 || x >= W || y >= H) break; if (inside[y * W + x]) far = t; }
+    rho[b] = far;
+  }
+  $$('[data-shape]').forEach(x => x.classList.remove('sel'));
+  photo = null; Hmap.fill(0); finishRho(rho, 4, 4); composePaint(); applyLook(); clack();
+  setStep(2);
+}
+$('#redraw').onclick = () => openBoard();
+$('#undoStroke').onclick = () => { strokes.pop(); redrawBoard(); };
+$('#doneDraw').onclick = finishDrawing;
+const dpos = e => { const r = dcv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+dcv.addEventListener('pointerdown', e => { dcv.setPointerCapture(e.pointerId); cur = [dpos(e)]; });
+dcv.addEventListener('pointermove', e => {
+  if (!cur) return; const p = dpos(e), q = cur[cur.length - 1];
+  if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 3) return; cur.push(p);
+  dctx.strokeStyle = '#9be15d'; dctx.lineWidth = 5; dctx.lineCap = dctx.lineJoin = 'round';
+  dctx.beginPath(); dctx.moveTo(q[0], q[1]); dctx.lineTo(p[0], p[1]); dctx.stroke();
+});
+const endStroke = () => { if (!cur) return; if (cur.length > 2) strokes.push(cur); cur = null; redrawBoard(); };
+dcv.addEventListener('pointerup', endStroke); dcv.addEventListener('pointercancel', endStroke);
+pick('tool', v => tool = v);
+let drawnThick = null;
+function setJShape(k) { // 果凍類：要立體的，不是一片
+  $$('[data-js]').forEach(b => b.classList.toggle('sel', b.dataset.js === k));
+  if (k === 'outline') { if (drawnThick === null) drawnThick = thick; thick = Math.max(1, thick); shapeKey = 'outline'; }
+  else if (k === 'flat') { if (drawnThick !== null) thick = drawnThick; shapeKey = 'outline'; } // 不鼓起來：照第 2 步調的膨度
+  else { if (shapeKey === 'outline' && drawnThick === null) drawnThick = thick; shapeKey = k; }
+  setupCells(); resetBody(); buildMix(); applyLook();
+}
+$$('[data-js]').forEach(b => b.onclick = () => { audio(); setJShape(b.dataset.js); });
+const JELLY_PAL = [['#3fc1c6', '海洋藍'], ['#b5d43c', '青檸'], ['#9b6ad6', '葡萄'], ['#ff8fb1', '草莓'], ['#ffb347', '柳橙'], ['#7ad3ff', '天空'], ['#e6e6e6', '透明']];
+function setJelly(c) { jellyCol = c; if (fillKey === 'gel') { fillColor = c; composePaint(); } applyLook(); }
+buildPal($('#jellyPal'), () => jellyCol, setJelly, JELLY_PAL);
+pick('fill', v => { fillKey = v; if (v !== 'clay' && v !== 'jcore' && v !== 'gel') lastSoft = v;
+  if (v === 'jcore') { waxColor = '#ffffff'; waxTr = .25; $('#wtr').value = 25; darkCrack = true; $('#darkc').classList.add('sel'); setSnd('thick');
+    buildPal($('#waxPal'), () => waxColor, c => { waxColor = c; if (thermoOn) heatColor = '#' + new THREE.Color(c).offsetHSL(.08, .1, .22).getHexString(); applyLook(); }); } // 預設跟範例一樣：白色脆殼、細裂紋
+  jellyOn = v === 'jcore'; $('#jellyRow').hidden = !(v === 'jcore' || v === 'gel'); $('#fillPalRow').hidden = v === 'gel'; $('#jshapeRow').hidden = !(v === 'jcore' || v === 'gel');
+  if (v === 'jcore' || v === 'gel') { // 預設：用第 1 步畫的形狀，只是鼓成立體；想換球形、方形再自己選
+    if (shapeKey === 'outline') { if (!$('[data-js=flat]').classList.contains('sel')) setJShape('outline'); } else $$('[data-js]').forEach(b => b.classList.toggle('sel', b.dataset.js === shapeKey)); } else if (drawnThick !== null) { shapeKey = 'outline'; thick = drawnThick; drawnThick = null; } $('#to4').textContent = v === 'jcore' || v === 'gel' ? '開始捏！' : '下一步：沾蠟'; if (v === 'jcore' || v === 'gel') buildPal($('#jellyPal'), () => jellyCol, setJelly, JELLY_PAL);
+  if (v === 'gel') mixSel.add('cream'); else mixSel.delete('cream'); $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix)));
+  ptype = v === 'shake' || v === 'mochi' ? 'reuse' : 'burst'; syncType(); fillColor = v === 'gel' ? jellyCol : FILLS[v].color; resetBody(); buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL); applyLook(); buildMix(); });
+$('#sym').onclick = () => { sym = !sym; $('#sym').classList.toggle('sel', sym); };
+$('#resetShape').onclick = () => { Hmap.fill(0); dirty = true; };
+$('#clearPaint').onclick = () => { paintSnap(); sctx.clearRect(0, 0, PW, PH); composePaint(); };
+$('#wtr').oninput = e => { waxTr = e.target.value / 100; applyLook(); };
+$('#thermo').onclick = () => { thermoOn = !thermoOn; heatColor = '#' + new THREE.Color(waxColor).offsetHSL(.08, .1, .22).getHexString(); $('#thermo').classList.toggle('sel', thermoOn); applyLook(); };
+$('#darkc').onclick = () => { darkCrack = !darkCrack; $('#darkc').classList.toggle('sel', darkCrack); applyLook(); };
+$$('[data-mix]').forEach(b => b.addEventListener('click', () => {
+  audio(); const k = b.dataset.mix;
+  if (mixSel.has(k)) mixSel.delete(k); else mixSel.add(k);
+  b.classList.toggle('sel', mixSel.has(k)); buildMix();
+  if (mixSel.has(k)) ({ block: clack, pop: popBead, pearl: tok, confetti: tok, snow: tok, core: () => iceSnd(.12) })[k]();
+}));
+$('#to3').onclick = () => { bakePhoto(); setStep(3); };
+$('#back1').onclick = () => { if (photo && PE) openPhotoEdit(); else setStep(1); };
+$('#back2').onclick = () => setStep(2);
+const isJellyFill = () => fillKey === 'jcore' || fillKey === 'gel';
+$('#to4').onclick = () => {
+  if (isJellyFill()) { // 果凍類：外面是果凍，不用（也不能）沾蠟 → 直接開始捏；果凍包脆球自動給裡面的球一層白色脆殼
+    if (fillKey === 'jcore') { dips = 1; layers = [{ c: waxColor, tr: waxTr }]; } else { dips = 0; layers = []; }
+    dripGrow = 1; applyLook(); newRound(); setStep(SQ); shareRecipe(); return;
+  }
+  setStep(4);
+};
+$$('[data-snd]').forEach(b => b.onclick = () => { audio(); setSnd(b.dataset.snd); $$('[data-snd]').forEach(x => x.classList.toggle('sel', x === b)); crackle(.7); setTimeout(() => { for (let i = 0; i < 6; i++) crunchTick(.6); }, 160); }); // 點了就試聽
+$('#back3').onclick = () => { dips = 0; layers = []; applyLook(); setStep(3); };
+$('#dip').onclick = () => { audio(); if (dips < 3 && dipT < 0) { dipT = 0; dipDone = false; plopped = false; bowl.visible = true; bowl.position.y = BOWL_DOWN; setStep(4); } };
+$('#to5').onclick = () => { newRound(); setStep(SQ); shareRecipe(); };
+$$('#stepbar span').forEach((sp, i) => sp.addEventListener('click', () => { if (i === 3 && isJellyFill()) { $('#hint').textContent = '果凍類外面是果凍，不用沾蠟'; } }, true));
+function syncType() {
+  $$('[data-ptype]').forEach(b => b.classList.toggle('sel', b.dataset.ptype === ptype)); $('#recycle').hidden = ptype !== 'reuse';
+  // 範例：可以自己選捏爆或可回收；自己做：類型由內餡決定，這裡只顯示
+  const diy = mode === 'diy', noType = mode === 'preset' && PRESETS[presetKey] && (!PRESETS[presetKey].dips || PRESETS[presetKey].jelly); // 沒有蠟殼的範例（冰晶脆芯）不用選類型
+  $$('[data-ptype]').forEach(b => b.hidden = diy || noType); $('#typeTag').hidden = !diy;
+  $('#typeTag').textContent = jellyOn ? '果凍包脆球' : fillKey === 'gel' ? '果凍奶油球' : ptype === 'burst' ? '捏爆型（黏土）' : `可回收（${fillKey === 'mochi' ? '麻糬' : '慢回彈'}）`;
+  // 可回收：慢回彈／麻糬（會彈回去）；捏爆型：裡面是黏土
+}
+let lastSoft = 'shake';
+function fitFill() { // 捏爆型＝黏土；可回收＝慢回彈或麻糬（回到上次選的那個）
+  const want = ptype === 'burst' ? 'clay' : fillKey === 'clay' ? lastSoft : fillKey;
+  if (fillKey !== 'clay') lastSoft = fillKey;
+  if (want !== fillKey) { fillKey = want; $$('[data-fill]').forEach(x => x.classList.toggle('sel', x.dataset.fill === fillKey)); resetBody(); }
+}
+$$('[data-ptype]').forEach(b => b.onclick = () => { if (mode !== 'preset' || dipT >= 0) return; audio(); ptype = b.dataset.ptype; fitFill(); syncType(); newRound(seed); shareRecipe(); $('#hint').textContent = ptype === 'reuse' ? '可回收：殼裂成細網，再捏就變成碎屑一直掉，掉光就按「回收重沾」' : '捏爆型：裡面是黏土，殼剝落的碎片會黏上去、被揉進去混成一團'; });
+$('#recycle').onclick = () => { if (dipT >= 0 || !dips) return; audio(); recycleDip = true; dipT = 0; dipDone = false; plopped = false; bowl.visible = true; bowl.position.y = BOWL_DOWN; pet.rotation.set(0, 0, 0); };
+$('#again').onclick = () => { setTimeout(shareRecipe, 0); audio(); if (mode === 'preset') loadPreset(presetKey); else { newRound(); setStep(SQ); } };
+
+/* ================= 指標操作 ================= */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function cast(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+// 打到的三角形 → 用重心座標換算成「這塊材料原本的方向」：裂紋格子、彩繪都黏在材料上
+const _tri = new THREE.Triangle(), _bc = new THREE.Vector3(), _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3();
+let lastHit = null;
+function restDirOf(h, geo) {
+  const pa = geo.attributes.position.array, f = h.face, pl = h.object.worldToLocal(h.point.clone());
+  _A.fromArray(pa, f.a * 3); _B.fromArray(pa, f.b * 3); _C.fromArray(pa, f.c * 3); _tri.set(_A, _B, _C).getBarycoord(pl, _bc);
+  const d = new THREE.Vector3();
+  for (const [vi, w] of [[f.a, _bc.x], [f.b, _bc.y], [f.c, _bc.z]]) { d.x += RD[vi * 3] * w; d.y += RD[vi * 3 + 1] * w; d.z += RD[vi * 3 + 2] * w; }
+  return d.normalize();
+}
+function hit(e) {
+  cast(e); lastHit = null;
+  let h = shell.visible && ray.intersectObject(shell, false)[0];
+  if (h) { const d = restDirOf(h, shellGeo); if (cellState[nearestCell(d)] < 2) { lastHit = h; return d; } }
+  h = ray.intersectObject(core, false)[0];
+  if (!h) return null; lastHit = h; return restDirOf(h, coreGeo);
+}
+// 彩繪：方向 → 貼圖座標（跟著色器裡的換算一致）
+function hitCore(e) {
+  cast(e); const h = ray.intersectObject(core, false)[0]; if (!h) return null;
+  const d = restDirOf(h, coreGeo), u = ((Math.atan2(d.z, -d.x) / (Math.PI * 2)) % 1 + 1) % 1;
+  return { uv: new THREE.Vector2(u, 1 - Math.acos(Math.max(-1, Math.min(1, d.y))) / Math.PI) };
+}
+function paintLine(a, b) {
+  const sz = +$('#psize').value;
+  sctx.strokeStyle = sctx.fillStyle = paintColor; sctx.lineCap = 'round'; sctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+  const pts = [a, b].map(uv => ({ x: uv.x * PW, y: (1 - uv.y) * PH }));
+  const lat = (1 - (a.y + b.y) / 2) * Math.PI, stretch = 1 / Math.max(.2, Math.sin(lat));
+  if (Math.abs(pts[0].x - pts[1].x) > PW / 2) { pts[0] = pts[1]; } // 跨過接縫就不連線
+  for (const off of [-PW, 0, PW]) {
+    sctx.save(); sctx.translate(off, 0);
+    sctx.lineWidth = sz; sctx.setTransform(stretch, 0, 0, 1, off + pts[1].x * (1 - stretch), 0);
+    sctx.beginPath(); sctx.moveTo(pts[0].x, pts[0].y); sctx.lineTo(pts[1].x, pts[1].y); sctx.stroke();
+    sctx.restore();
+  }
+  sctx.globalCompositeOperation = 'source-over';
+  composePaint();
+}
+const cv = renderer.domElement;
+const ptrs = new Map(); let primaryId = null;
+// 兩指之間的方向（螢幕）→ 捏捏自己的座標
+function pinchAxis() {
+  const [a, b] = [...ptrs.values()], v = new THREE.Vector3(b.x - a.x, -(b.y - a.y), 0);
+  const q = holder.quaternion.clone().multiply(pet.quaternion).invert();
+  return v.applyQuaternion(q).normalize();
+}
+cv.addEventListener('pointerdown', e => {
+  audio(); cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  // 第二根手指：兩指捏（往內擠扁、往外拉長）
+  if (ptrs.size === 2 && step === SQ && (pressing || rotating)) {
+    rotating = false; const [a, b] = [...ptrs.values()];
+    pinch.on = true; pinch.d0 = Math.max(30, Math.hypot(b.x - a.x, b.y - a.y)); pinch.axis.copy(pinchAxis()); pinch.a0 = Math.atan2(b.y - a.y, b.x - a.x); pinch.tw = 0; twist = 0; twistAxis.copy(pinch.axis);
+    // 兩指＝抓住：兩根手指附近的肉都被抓著走，可以拉長、擠扁、擰轉
+    const d2 = hit(e); if (d2 && lastHit) fingers.set(e.pointerId, { ray: ray.ray.clone(), t: lastHit.distance, r: .25, depth: .02, rest: d2 });
+    for (const f of fingers.values()) grabAt(f);
+    return;
+  }
+  if (ptrs.size > 1) return;
+  primaryId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
+  if (dipT >= 0) return;
+  if (step === 2) { const d = hit(e); if (d) { sculpting = d; } else rotating = true; return; }
+  if (step === 3) { const h = hitCore(e); if (h && h.uv) { paintSnap(); painting = true; lastUV = h.uv.clone(); paintLine(lastUV, lastUV); } else rotating = true; return; }
+  const d = step === SQ ? hit(e) : null;
+  if (d) {
+    active = { x: d.x, y: d.y, z: d.z };
+    pressing = true; pressure = .35; gooT = .08; crackAcc = .6; snapT = 0;
+    fingers.set(e.pointerId, { ray: ray.ray.clone(), t: lastHit.distance, r: PB[pbKey()].r * TUNE.size, depth: .04, rest: d.clone() });
+    // 點一下就敲出一道裂痕
+    if (shell.visible && !jellyOn) { const ci = nearestCell(d); if (cellState[ci] === 0) crackCell(ci, .6); } // 包果凍的：點一下不會裂
+  } else rotating = true;
+});
+cv.addEventListener('pointermove', e => {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch.on && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()], ratio = Math.hypot(b.x - a.x, b.y - a.y) / pinch.d0; pinch.ratio = ratio;
+    const fp = fingers.get(e.pointerId); if (fp) { cast(e); fp.ray = ray.ray.clone(); }
+    const ang = Math.atan2(b.y - a.y, b.x - a.x); let da = ang - pinch.a0; da = Math.atan2(Math.sin(da), Math.cos(da)); pinch.tw = Math.max(-1.4, Math.min(1.4, -da * 1.3));
+    pinch.axis.lerp(pinchAxis(), .3).normalize();
+    pressure = Math.max(pressure, Math.min(1, Math.abs(1 - ratio) * 2.2));
+    moveAcc += 4; return;
+  }
+  if (e.pointerId !== primaryId) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  if (rotating) {
+    pet.rotation.y += dx * .01;
+    pet.rotation.x = Math.max(-1.2, Math.min(1.2, pet.rotation.x + dy * .01));
+  } else if (sculpting) {
+    // 拉扯：抓住的那一點，沿著螢幕上「往外」的方向拖就拉出來，往內就壓進去
+    const rad = $('#bsize').value / 100;
+    if (tool === 'smooth') { const d = hit(e); if (d) sculptAt(d, 0, rad); }
+    else {
+      const P = pet.localToWorld(surf(sculpting, 1)), N = sculpting.clone().applyQuaternion(pet.quaternion);
+      const a = P.clone().project(camera), b = P.clone().addScaledVector(N, .4).project(camera), r = cv.getBoundingClientRect();
+      const vx = (b.x - a.x) * r.width / 2, vy = -(b.y - a.y) * r.height / 2, L = Math.hypot(vx, vy);
+      const amt = L > 12 ? (dx * vx + dy * vy) / L : -dy;
+      sculptAt(sculpting, amt * .0045, rad);
+    }
+  }
+  else if (painting) { const h = hitCore(e); if (h && h.uv) { paintLine(lastUV, h.uv); lastUV = h.uv.clone(); } }
+  else if (pressing && active) {
+    const fp = fingers.get(e.pointerId); if (fp) { cast(e); fp.ray = ray.ray.clone(); }
+    moveAcc += Math.hypot(dx, dy);
+  }
+  lastX = e.clientX; lastY = e.clientY;
+});
+const release = () => {
+  if (pressing && active) netSend('release', {});
+  if (pressing && onCore && step === SQ) unstick();
+  rotating = sculpting = painting = false; pressing = false; active = null; fingers.clear();
+};
+const up = e => {
+  ptrs.delete(e.pointerId);
+  if (pinch.on) { pinch.on = false; pinch.ratio = 1; for (const f of fingers.values()) f.grab = null; }
+  fingers.delete(e.pointerId);
+  if (e.pointerId === primaryId || ptrs.size === 0) { release(); primaryId = null; }
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+/* ================= 每幀更新 ================= */
+const tmp = new THREE.Vector3();
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+function updateDip(dt) {
+  dipT += dt / 2.4;
+  const t = dipT, DOWN = -2.4;
+  bowl.position.y = BOWL_DOWN + (BOWL_UP - BOWL_DOWN) * (ease(seg(t, 0, .16)) - ease(seg(t, .84, 1)));
+  pet.position.y = DOWN * (ease(seg(t, .18, .42)) - ease(seg(t, .55, .8)));
+  waxPool.scale.setScalar(1 + .025 * Math.sin(t * 60) * (seg(t, .3, .5) - seg(t, .6, .8)));
+  shadow.visible = false;
+  if (!plopped && t > .3) { plopped = true; plop(); buzz(15); }
+  if (!dipDone && t > .6) {
+    dipDone = true;
+    if (recycleDip) { // 回收：舊蠟融掉、重新裹一層 → 殼恢復完整，裡面的捏捏不變
+      recycleDip = false; worn = false; $('#recycle').classList.remove('pulse'); $('#hint').textContent = '重新裹好了，又脆了！'; for (let i = 0; i < NC; i++) cellState[i] = 0; CRK.fill(0); crkData.fill(0); crkTex.needsUpdate = true;
+      stuck.forEach(o => pet.remove(o.m)); stuck.length = 0; done = false; finaleQ = null;
+    } else { dips++; dripGrow = 0; if (mode === 'diy') layers[dips - 1] = { c: waxColor, tr: waxTr }; }
+    applyLook();
+    for (let i = 0; i < 7; i++) { const d = randUnit(R); d.y = -.2 - R() * .5; spawnOoze(d, true); }
+  }
+  if (t >= 1) { dipT = -1; pet.position.y = 0; bowl.visible = false; shadow.visible = true; setStep(step === SQ ? SQ : 4); }
+}
+let crispNow = 1, worn = false;
+function update(dt) {
+  const F = FILLS[fillKey];
+  if (dripGrow < 1) { dripGrow = Math.min(1, dripGrow + dt / 1.6); buildWax(); dirty = true; if (step === SQ) syncBody(); } // 剛沾完：蠟慢慢往下流
+  // 可回收的脆度：整顆殼平均還剩多少沒被捏細；捏細的地方就不再脆
+  { let g = 0; for (let id = 0; id < CRK.length; id++) g += Math.max(0, CRK[id] - 1); crispNow = 1 - g / CRK.length; }
+  if (ptype === 'reuse' && shell.visible && step === SQ && !worn && crispNow < .15) {
+    // 剩下的一點點也一起掉光
+    worn = true; buzz([30, 40, 30]); CRK.fill(2); crkDirty = true;
+    for (let k = 0; k < 14; k++) { const d = randUnit(R); if (d.z > -.2) spawnBits(pet.localToWorld(surf(d, shellR())), 3); }
+    $('#hint').textContent = '碎屑掉光了！按「♻ 回收重沾」再裹一層，又可以重新捏'; $('#recycle').classList.add('pulse');
+  }
+  if (dipT >= 0) updateDip(dt);
+  pressure = pressing ? Math.min(1, pressure + dt * 4.5) : Math.max(0, pressure - dt * 6);
+  if (active) {
+    tmp.set(active.x, active.y, active.z);
+    const ci = nearestCell(tmp);
+    pearlHit = null;
+    if (step === SQ) for (const m of mixItems) if (m.kind === 'big' && m.dir.dot(tmp) > .72) {
+      pearlHit = m;
+      if (!m.crushed) { m.charge += dt * (2.5 + 3 * pressure); if (m.charge >= 1) crushPearl(m, tmp); }
+      else if (pressure > .12 && m.squash < 1) {
+        // 繼續捏：白色的珍珠被壓扁、又掉更多小塊
+        let k = m.pd.find(k => k.dir.dot(tmp) > .85); if (!k) { k = { dir: tmp.clone(), depth: 0 }; m.pd.push(k); }
+        k.depth = Math.min(.5, k.depth + dt * pressure * .45); m.squash = Math.min(1, m.squash + dt * pressure * .3); m.dirty = true;
+        m.pitAcc += dt * pressure * 1.6; let pits = 0; for (let j = 0; j < m.NP; j++) if (m.Up.uState.value[j] === 2) pits++; if (pits > m.NP * .45) m.pitAcc = 0;
+        const st = m.Up.uState.value, sd = m.Up.uSeeds.value;
+        while (m.pitAcc >= 1) { m.pitAcc -= 1; let best = -1, bd = -2; for (let j = 0; j < m.NP; j++) if (st[j] === 1) { const d = sd[j].dot(tmp) + R() * .4; if (d > bd) { bd = d; best = j; } } if (best >= 0) { st[best] = 2; m.dirty = true; } }
+      }
+    }
+    onCore = !shell.visible || cellState[ci] === 2;
+    let intact = 0; if (shell.visible) for (let i = 0; i < NC; i++) if (cellState[i] === 0) intact++;
+    const hard = jellyOn ? 1 : shell.visible ? .4 + .6 * (1 - intact / NC) * (1 - dips * .12) : 1; // 包果凍：破之前殼跟著一起被壓扁
+    // 手指戳進去的深度：材質決定最深能到哪、殼越完整越戳不進去
+    const jHold = jellyOn && shell.visible && !onCore && cellState[ci] === 0; // 還沒碎：硬硬地頂住，壓不太下去
+    const PBm = PB[pbKey()], dTarget = PBm.maxD * TUNE.soft * (shell.visible ? hard : 1) * (.35 + .65 * pressure) * (jHold ? .8 : 1);
+    // 頂到脆芯：手指進不去，直到它碎掉才一下子陷進去
+    for (const [id, f] of fingers) if (!f.grab) { const bl = coreBlock.get(id) || 0, tgt = dTarget * (1 - .65 * bl); f.depth += (tgt - f.depth) * (1 - Math.exp(-dt * (tgt > f.depth ? 11 : 6))); }
+    if (jellyOn && !onCore && step === SQ) {
+      // 包果凍：不會一點一點裂，是壓著、壓著，撐不住了才「喀」一下整片碎開，手指一下子陷進去
+      if (cellState[ci] === 0) {
+        // 破之前可以被壓扁、拉長；變形越大越快撐不住
+        const fp = fingers.get(primaryId) || fingers.values().next().value, squash = fp ? fp.depth / (PBm.maxD * TUNE.soft) : 0;
+        const strain = Math.max(squash, pinch.on ? Math.abs(1 - (pinch.ratio || 1)) * 1.6 : 0, Math.abs(twist) * .5);
+        snapT += dt * Math.max(0, strain - .42) * (1.1 + 1.6 * pressure);
+        if (snapT >= 1) {
+          snapT = 0; const cone = Math.cos(.75 + .35 * pressure), hitCells = [];
+          for (let i = 0; i < NC; i++) if (cellState[i] === 0 && cellSeeds[i].dot(tmp) > cone) hitCells.push(i);
+          hitCells.sort((a, b) => cellSeeds[b].dot(tmp) - cellSeeds[a].dot(tmp));
+          hitCells.forEach((i, k) => { cellState[i] = 1; netSend('crack', { ci: i, p: 1 }); if (k < Math.ceil(hitCells.length * .45)) chipCell(i, true); });
+          crackle(1); setTimeout(() => crackle(.8), 40); for (let k = 0; k < 4; k++) setTimeout(() => crunchTick(.9), 20 + k * 22);
+          setTimeout(() => startLeak(tmp, 1), 260); // 喀一聲之後，停一下才開始漏氣（參考影片：裂開後約 0.5 秒才「嘶——」）
+          buzz([30, 20, 50]); addSmear(tmp, 10); addMap(MIXJ, tmp, .3, .4); mixDirty = true; dirty = true;
+          for (const f of fingers.values()) f.depth *= .6; // 碎開那一下：阻力消失
+        }
+      } else snapT = Math.max(0, snapT - dt * .5);
+      // 已經碎的地方：揉的時候偶爾悶悶地再碎一點
+      if (cellState[ci] === 1 && pressure > .45 && R() < dt * (.6 + moveAcc * .02)) { chipCell(ci); }
+      if (cellState[ci] >= 1) { addMap(MIXJ, tmp, dt * (.1 + pressure * .25 + Math.min(.5, moveAcc * .01)), .5); mixDirty = true; }
+    } else if (!onCore && step === SQ) {
+      crackAcc += dt * Math.pow(pressure, 1.3) * 11 / dips;
+      while (crackAcc >= 1) {
+        crackAcc -= 1;
+        let best = -1, bd = Math.cos(.6 + 1.0 * pressure);
+        for (let i = 0; i < NC; i++) if (cellState[i] === 0) { const v = tmp.dot(cellSeeds[i]); if (v > bd) { bd = v; best = i; } }
+        if (best < 0) { crackAcc = 0; break; }
+        crackCell(best, pressure);
+      }
+      if (ptype === 'reuse') { // 可回收：不剝大塊，改成一直掉小碎屑
+        const lc = sampleGrid(CRK, tmp.x, tmp.y, tmp.z), lf = lc < 1 ? .3 + .7 * lc : Math.max(0, 2.2 - lc) * 2.5; // 裂越細掉越多，掉光了就沒了
+        if ((cellState[ci] === 1 || lc > .3) && R() < dt * pressure * 6 * lf) spawnBits(pet.localToWorld(surf(tmp, shellR())), 1 + (R() * 3 | 0));
+      } else if (cellState[ci] === 1 && pressure > .35) {
+        chipAcc += dt * pressure * 4.5 / dips;
+        if (chipAcc >= 1) { // 一次剝下一大塊：連同旁邊已經裂開的 1~2 格
+          chipAcc = 0; chipCell(ci); let extra = 0;
+          for (let j = 0; j < NC && extra < 2; j++) if (cellState[j] === 1 && cellSeeds[j].dot(cellSeeds[ci]) > Math.cos(.55)) { chipCell(j, true); extra++; }
+        }
+      }
+      else chipAcc = Math.max(0, chipAcc - dt);
+    }
+    if (onCore && step === SQ) {
+      gooT -= dt * (1 + pressure * 1.5 + moveAcc * .03);
+      if (gooT <= 0) { goo(pressure); gooT = (fillKey === 'shake' ? .4 : .17) + R() * .12; }
+      if (F.sauce && pressure > .25) { oozeT -= dt; if (oozeT <= 0) { oozeT = .24 - pressure * .08; spawnOoze(tmp.clone().add(randUnit(R).multiplyScalar(.15))); } }
+      const has = k => mixItems.some(m => m.kind === k);
+      if (has('block')) { clackT -= dt * (pressure + moveAcc * .02); if (clackT <= 0) { clack(); clackT = .12 + R() * .25; } }
+      // 捏到已經碎掉的珍珠：碎塊被推開、再沙沙地碎一點
+      if (flakes.length) { tokT -= dt * (pressure + moveAcc * .02); let near = 0;
+        for (const f of flakes) { const L = f.m.position.length(); if (L && f.m.position.dot(tmp) / L > .75) { near++; f.v.addScaledVector(tmp, -.8 * pressure * dt); f.v.add(randUnit(R).multiplyScalar(.3 * dt)); } }
+        if (near && tokT <= 0) { crumbleSnd(.35 + .3 * pressure); tokT = .22 + R() * .2; } }
+      if (has('pearl')) { tokT -= dt * (pressure + moveAcc * .02); if (tokT <= 0) { tok(); tokT = .2 + R() * .3; } }
+      if (pressure > .4) for (const m of mixItems) if (m.kind === 'pop' && m.alive && m.dir.dot(tmp) > .93) {
+        m.alive = false; m.o.visible = false; popBead(); buzz(12);
+        spawnBits(pet.localToWorld(surf(m.dir, m.r)), 8, m.o.material);
+      }
+    }
+  }
+  // 連續碎裂流：按在還沒剝落的殼上、或按在碎珍珠上時，力道越大越密
+  if (pressing && active && step === SQ) {
+    const onShell = shell.visible && !onCore, onPearl = pearlHit && (!pearlHit.crushed || pearlHit.squash < 1);
+    const onStuck = ptype === 'burst' && stuck.length && stuck.some(o => o.dir.dot(tmp) > .85);
+    if (jellyOn) { if ((onStuck || (onShell && cellState[nearestCell(tmp)] === 1)) && moveAcc > 3) { crunchAcc += dt * Math.min(6, moveAcc * .08); while (crunchAcc >= 1) { crunchAcc -= 1; crunchTick(.35); } } }
+    else if (onShell || onPearl || onStuck) {
+      const lcr = ptype === 'reuse' && onShell ? sampleGrid(CRK, tmp.x, tmp.y, tmp.z) : 0, fine = ptype === 'reuse' && onShell ? (lcr < 1 ? 1 - .3 * lcr : Math.max(0, 1.9 - lcr) * .75) : 1; // 捏細了的地方：越來越稀、越來越小聲，最後沒聲音
+      crunchAcc += dt * (4 + 26 * pressure * pressure + Math.min(20, moveAcc * .4)) * fine;
+      while (crunchAcc >= 1) { crunchAcc -= 1 + (R() - .5) * .6; crunchTick(pressure * fine, onPearl ? muffle : master); }
+    }
+  }
+  if (!pressing) pearlHit = null;
+  // 朋友按在還沒剝落的殼上 → 這邊也聽得到碎裂聲
+  for (const r of remotes.values()) {
+    const show = r.press.on && step === SQ; r.marker.visible = show; if (!show) continue;
+    surf(r.press.dir, (shell.visible ? shellR() : 1) * 1.03, r.marker.position); r.marker.quaternion.setFromUnitVectors(UP, r.press.dir);
+    if (shell.visible && cellState[nearestCell(r.press.dir)] !== 2) { r.acc = (r.acc || 0) + dt * (4 + 26 * r.press.p * r.press.p); while (r.acc >= 1) { r.acc -= 1; crunchTick(r.press.p); } }
+  }
+  netTick();
+  // 捏完了：殼剝掉一大半 → 剩下的一口氣全部碎掉；珍珠款 → 四顆都壓扁
+  if (step === SQ && !done) {
+    let chippedN = 0; for (let i = 0; i < NC; i++) if (cellState[i] === 2) chippedN++;
+    const pearls = mixItems.filter(m => m.kind === 'big');
+    if (ptype === 'burst' && shell.visible && chippedN / NC > .55 && !finaleQ) finaleQ = [...Array(NC).keys()].filter(i => cellState[i] !== 2).sort(() => R() - .5);
+    if (finaleQ) { finaleT -= dt; if (finaleT <= 0) { const i = finaleQ.pop(); if (i !== undefined) { cellState[i] = 1; chipCell(i, finaleQ.length % 3 !== 0); finaleT = .045; } else finish(); } }
+    if (pearls.length && pearls.every(m => m.crushed && m.squash > .55)) finish();
+    if (ptype === 'burst' && !pearls.length && (!shell.visible || chippedN === NC)) { let c = 0; for (let id = 0; id < CRU.length; id += 3) c += CRU[id]; if (c / (CRU.length / 3) > .42) finish(); }
+  }
+  moveAcc = 0;
+  // 主手指：找出指尖碰到的那塊材料（原本的方向），裂紋、聲音都以它為準
+  if (active && fingers.size) {
+    const f = fingers.get(primaryId) || fingers.values().next().value;
+    if (f && f.tip) { let best = 0, bd = 1e9; const t = f.tip; for (let i = 0; i < BN; i += 3) { const o = i * 3, d = (X[o] - t.x) ** 2 + (X[o + 1] - t.y) ** 2 + (X[o + 2] - t.z) ** 2; if (d < bd) { bd = d; best = i; } } active.x = RD[best * 3]; active.y = RD[best * 3 + 1]; active.z = RD[best * 3 + 2]; f.rest = new THREE.Vector3(active.x, active.y, active.z); }
+  }
+  // 扭轉：兩指轉動時跟著手，放開後像海綿一樣慢慢轉回來
+  const twPrev = twist;
+  if (pinch.on) twist += (pinch.tw - twist) * (1 - Math.exp(-14 * dt)); else twist *= Math.exp(-dt * 3);
+  const twRate = Math.abs(twist - twPrev) / Math.max(dt, 1e-3);
+  if (Math.abs(twist) > 1e-4) dirty = true;
+  if (step === SQ) {
+    // 細裂紋（可回收）：壓過、扭過的地方越裂越細
+    if (ptype === 'reuse' && shell.visible) {
+      for (const pr of allPresses()) addMap(CRK, pr.dir, dt * (.4 + 1.0 * (pr.p ?? pressure)), .55, 2);
+      if (twRate > .2) { for (const d of [twistAxis, twistAxis.clone().negate()]) addMap(CRK, d, dt * twRate * .25, 1.1, 2); for (let k = 0; k < 3; k++) addMap(CRK, randUnit(R), dt * twRate * .4, .5, 2); }
+      crkDirty = true;
+    }
+    // 扭的時候殼大量裂開、一直響
+    if (shell.visible && twRate > .3) {
+      crackAcc += dt * twRate * 6;
+      if (jellyOn) { snapT += dt * twRate * .8; crackAcc = 0; }
+      while (crackAcc >= 1) { crackAcc -= 1; let best = -1, bd = -2; for (let i = 0; i < NC; i++) if (cellState[i] === 0) { const v = Math.abs(cellSeeds[i].dot(twistAxis)) + R() * .5; if (v > bd) { bd = v; best = i; } } if (best < 0) break; crackCell(best, .8); }
+      crunchAcc += dt * twRate * 18 * (ptype === 'reuse' ? crispNow : 1); while (crunchAcc >= 1) { crunchAcc -= 1; crunchTick(Math.min(1, twRate * .4)); }
+    }
+    // 皺褶（捏爆型）：揉內餡的地方越來越皺
+    if (ptype === 'burst') for (const pr of allPresses()) if (!shell.visible || cellState[nearestCell(pr.dir)] === 2) addMap(CRU, pr.dir, dt * (.25 + .6 * (pr.p ?? pressure)), .5);
+    if (ptype === 'burst' && twRate > .2) for (let k = 0; k < 2; k++) addMap(CRU, randUnit(R), dt * twRate * .3, .6);
+    // 包果凍：揉破殼的地方，白色被揉進果凍裡
+    if (jellyOn) for (const pr of allPresses()) if (cellState[nearestCell(pr.dir)] >= 1 && (pr.dir.dot(tmp) < .9 && (addMap(MIXJ, pr.dir, dt * .15, .5), mixDirty = true), true) && R() < dt * (3 + 14 * (pr.p ?? pressure) + Math.min(10, moveAcc * .2))) addSmear(pr.dir, 2);
+  }
+  if (crkDirty) { for (let id = 0; id < CRK.length; id++) crkData[id * 4] = Math.min(255, CRK[id] * 127.5); crkTex.needsUpdate = true; crkDirty = false; }
+  stepHeat(dt);
+  // 物理：捏的時候才跑；製作中（塑形、彩繪、沾蠟）維持原形
+  if (step === SQ) {
+    let intact = 0, chippedN = 0; for (let i = 0; i < NC; i++) { if (cellState[i] === 0) intact++; if (cellState[i] === 2) chippedN++; }
+    const hard = shell.visible && !jellyOn ? .35 + .65 * (1 - intact / NC) : 1;
+    pbStep(dt, hard, PB[pbKey()].plast ? 1 : 0);
+  } else if (dirty) { resetBody(); }
+  dirty = false;
+  stepLeaks(dt); stepCore(dt); if (jellyOn || fillKey === 'gel') { drawSmear(); mixT -= dt; if (mixDirty && mixT <= 0) { bakeMix(); mixDirty = false; mixT = .2; } }
+  for (const m of mixItems) {
+    surf(m.dir, m.r, m.o.position);
+    if (m.kind === 'confetti' || m.kind === 'snow') m.o.rotation.y += m.spin * dt;
+    if (m.kind === 'cream') { // 果凍裡的奶油球：按住會被壓扁，撐不住就「喀」一聲破掉、漏氣，白色湧出來
+      if (m.alive && step === SQ) { let push = 0; const rb = .34 * (m.o.userData.base || 1);
+        // 用手指尖到球心的距離判斷（扁的形狀從正面按也按得到裡面的球）
+        const tips = []; for (const f of fingers.values()) if (f.tip) tips.push([f.tip, f.r || .3, pressure]); for (const r of remotes.values()) if (r.press.on && r.finger) tips.push([r.finger.c, r.finger.r || .3, r.press.p ?? .6]);
+        for (const [tp, fr, pp] of tips) { const d = tp.distanceTo(m.o.position), reach = rb + fr + .25; if (d < reach) push = Math.max(push, (1 - d / reach) * 1.6 * (.4 + pp)); }
+        for (const pr of allPresses()) { const v = pr.dir.dot(m.dir); if (v > .78) push = Math.max(push, (v - .78) / .22 * (pr.p ?? pressure)); }
+        m.stress = push > .05 ? m.stress + dt * push * 1.4 : Math.max(0, m.stress - dt * .6);
+        const b0 = m.o.userData.base || 1; m.o.scale.set(b0 * (1 + .18 * m.stress), b0 * (1 - .25 * m.stress), b0 * (1 + .18 * m.stress)); m.o.lookAt(0, 0, 0);
+        if (m.stress >= 1) { m.alive = false; crackle(1); buzz([25, 20, 45]); setTimeout(() => startLeak(m.dir, 1.2), 260); } }
+      else if (!m.alive) { m.pop = Math.min(1, m.pop + dt * 1.6); const k = (1 - m.pop) * (m.o.userData.base || 1); m.o.scale.set(1.3 * (1 + m.pop) * k + .001, .5 * k + .001, 1.3 * (1 + m.pop) * k + .001); if (m.pop >= 1) m.o.visible = false; }
+    }
+    if (m.kind === 'big' && m.alive) { // 被按住的珍珠會越抖越大，鬆手就慢慢回去
+      if (!m.crushed && pearlHit !== m) m.charge = Math.max(0, m.charge - dt * 2);
+      if (!m.crushed) { const c = m.charge; m.o.position.x += (R() - .5) * .02 * c; m.o.scale.setScalar(1 + .06 * c); }
+      else { m.o.scale.setScalar(1); m.r = .42 + .1 * m.squash; }
+      m.bulge.target = m.crushed ? -.07 - .13 * m.squash : -.04 * m.charge; // 碎掉、被壓扁的珍珠把外膜頂出鼓包
+      updatePearl(m);
+    }
+  }
+  // 流心與蠟滴：沿表面往下流
+  if (oozes.length) {
+    const dl = downLocal();
+    for (let i = oozes.length - 1; i >= 0; i--) {
+      const o = oozes[i]; o.age += dt;
+      const tang = dl.clone().addScaledVector(o.dir, -dl.dot(o.dir));
+      o.dir.addScaledVector(tang, o.speed * dt * Math.min(1, o.age * 2)).normalize();
+      const s = o.size * Math.min(1, o.age * 3);
+      surf(o.dir, o.wax ? shellR() : 1.0, o.m.position); o.m.quaternion.setFromUnitVectors(UP, o.dir); o.m.scale.set(s, s * .5, s);
+      if (!o.wax) { o.trailT -= dt; if (o.trailT <= 0 && o.age > .12) { o.trailT = .018; trails.push({ dir: o.dir.clone(), s: s * (.7 + R() * .15) }); if (trails.length > 900) trails.shift(); } }
+      if (o.dir.dot(dl) > .92 || (o.wax && o.age > 1.6)) {
+        const w = pet.localToWorld(o.m.position.clone()); pet.remove(o.m); oozes.splice(i, 1);
+        const m = new THREE.Mesh(dropGeo, o.wax ? dripMat : sauceMat); m.position.copy(w); m.scale.setScalar(s); scene.add(m);
+        drops.push({ m, v: new THREE.Vector3(0, -.3, 0), flat: false, s, wax: o.wax });
+      }
+    }
+  }
+  if (trails.length) {
+    trails.forEach((t, i) => { surf(t.dir, 1.0, pV); qI.setFromUnitVectors(UP, t.dir); sV.set(t.s, t.s * .3, t.s); mtx.compose(pV, qI, sV); trailMesh.setMatrixAt(i, mtx); });
+    trailMesh.count = trails.length; trailMesh.instanceMatrix.needsUpdate = true;
+  }
+  for (const o of decor) surf(o.dir, (shell.visible ? shellR() : 1) + o.lift, o.m.position);
+  for (const o of stuck) {
+    // 揉黏土：手指附近的碎片被壓進去、跟著被拖走、翻一翻，越揉越混在裡面
+    if (step === SQ) for (const pr of allPresses()) { const v = o.dir.dot(pr.dir); if (v > .75) {
+      const k = (v - .75) * 4 * (pr.p ?? pressure) * dt;
+      o.lift = Math.max(-.13, o.lift - k * .3); o.dir.lerp(pr.dir, k * .6).add(randUnit(R).multiplyScalar(k * .15)).normalize(); o.m.rotateOnAxis(o.spin, k * 2.5);
+      // 被揉碎：碎片越揉越小、越埋越深，偶爾再崩出一小塊
+      const sc = Math.max(.35, o.m.scale.x - k * .35); o.m.scale.setScalar(sc); if (R() < k * 3) { crunchTick(.4); spawnBits(o.m.getWorldPosition(new THREE.Vector3()), 1); }
+    } }
+    surf(o.dir, (shell.visible ? shellR() : 1) + o.lift, o.m.position);
+  }
+  for (const f of frags) {
+    f.v.y -= 9.8 * dt; f.m.position.addScaledVector(f.v, dt);
+    f.m.rotation.x += f.w.x * dt; f.m.rotation.y += f.w.y * dt; f.m.rotation.z += f.w.z * dt;
+    if (f.m.position.y < GROUND + .05) { f.m.position.y = GROUND + .05; f.v.y *= -.25; f.v.x *= .6; f.v.z *= .6; f.w.multiplyScalar(.5); }
+  }
+  for (let i = bits.length - 1; i >= 0; i--) {
+    const b = bits[i]; b.v.y -= 9.8 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += 8 * dt;
+    if (b.m.position.y < GROUND + .02) { b.m.position.y = GROUND + .02; b.v.multiplyScalar(.3); b.v.y = Math.abs(b.v.y); }
+    if ((b.life -= dt) < 0) { scene.remove(b.m); bits.splice(i, 1); }
+  }
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    if (d.flat) { if (d.m.scale.x < d.s * 3.2) { d.m.scale.x += dt * 2; d.m.scale.z += dt * 2; } continue; }
+    d.v.y -= 9.8 * dt; d.m.position.addScaledVector(d.v, dt);
+    if (d.wax && (bowl.visible ? d.m.position.y < bowl.position.y - .12 : d.m.position.y < GROUND)) { scene.remove(d.m); drops.splice(i, 1); continue; }
+    if (d.m.position.y < GROUND + .01) { d.m.position.y = GROUND + .01; d.m.scale.set(d.s * 1.6, d.s * .22, d.s * 1.6); d.flat = true; }
+  }
+  if ((step === 4 || (mode === 'preset' && !pressing)) && !rotating && dipT < 0) pet.rotation.y += dt * (step === 4 ? .3 : .06);
+  let cracked = 0, chipped = 0; for (let i = 0; i < NC; i++) { if (cellState[i] >= 1) cracked++; if (cellState[i] === 2) chipped++; }
+  $('#pf').style.width = (pressure * 100).toFixed(0) + '%';
+  $('#cf').style.width = (shell.visible ? cracked / NC * 100 : 0).toFixed(0) + '%';
+  const pearls = mixItems.filter(m => m.kind === 'big');
+  const crisp = crispNow;
+  if (jellyOn || mixItems.some(m => m.kind === 'cream')) { let f = 0; for (let i = 0; i < MIXJ.length; i++) f += Math.min(1, MIXJ[i]); f = Math.round(f / MIXJ.length * 100);
+    $('#st').textContent = f >= 90 ? '整顆填滿了！' : `白色填滿 ${f}%`; if (f >= 90 && !done) { done = true; buzz([40, 60, 40]); $('#again').classList.add('pulse'); } return; }
+  if (CORE && !shell.visible) { let big = 0; for (const it of CORE.items) if (it.s > .09) big += it.s ** 3; CORE.m0 = CORE.m0 || big; $('#st').textContent = `脆芯碎了 ${Math.round((1 - big / CORE.m0) * 100)}%`; return; }
+  $('#st').textContent = done ? (jellyOn ? '全部揉進果凍了！' : ptype === 'burst' ? '捏爆了！' : '完成！') : ptype === 'reuse' && shell.visible ? `可回收 · 脆皮剩 ${Math.round(crisp * 100)}%` : pearls.length ? `捏碎 ${pearls.filter(m => m.crushed).length}/4 顆` : !shell.visible ? '' : chipped ? `剝落 ${chipped} 塊` : cracked ? '裂開了' : '完好';
+}
+let last = performance.now(), simT = 0;
+window.__probe = () => { let m = 0; const ac = active ? [active.x, active.y, active.z] : null, pd = mixItems.filter(q => q.kind === "big").map(q => q.dir.toArray()); for (let i = 0; i < BN * 3; i++) m = Math.max(m, Math.abs(X[i] - X0[i])); return { t: simT, maxDev: m, vol: bodyVolume(X) / V0b, ac, pd, nf: fingers.size }; };
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt); renderer.render(scene, camera); simT += dt;
+}
+$('#snd').onclick = () => { if (AC && AC.state === 'running' && !muted) { muted = true; master.gain.value = 0; } else { muted = false; unlockAudio(); if (master) master.gain.value = 1; } sndUI(); };
+$('[data-preset=butter]').classList.add('sel');
+/* ================= 連線：兩個人一起捏同一顆 =================
+   伺服器只負責「轉送」：房間、配方、事件。
+   - 配方（形狀、內餡、蠟、種子…）在開房或換一顆時傳一次，大家用同一個種子算出一模一樣的裂紋格子
+   - 按壓：每 33ms 送一次手指位置與力道（很小的封包），對方的軟體模擬用它來變形、發出碎裂聲
+   - 裂開／剝落／珍珠碎掉：誰先捏到就由誰送出，其他人照做 → 大家看到的殼是一致的 */
+let sock = null, roomCode = null, lastSend = 0, ping = 0, peerN = 1, applyingNet = false;
+const PEER_C = [0x9be15d, 0xff6fa8, 0x6fc8ff, 0xffc24d];
+function netSend(ev, data) { if (sock && roomCode && !applyingNet) sock.emit(ev, data); }
+function netTick() {
+  if (!sock || !roomCode || !pressing || !fingers.size || step !== SQ) return;
+  const now = performance.now(); if (now - lastSend < 33) return; lastSend = now;
+  const f = fingers.get(primaryId) || fingers.values().next().value; if (!f || !f.tip || !f.dirL) return;
+  const q = a => a.toArray().map(v => +v.toFixed(3));
+  sock.emit('press', { c: q(f.tip), fd: q(f.dirL), d: q(f.rest), depth: +f.depth.toFixed(3), r: +f.r.toFixed(3), p: +pressure.toFixed(2) });
+}
+function recipe() {
+  const nz = []; Hmap.forEach((v, i) => { if (Math.abs(v) > .001) nz.push(i, +v.toFixed(3)); });
+  return { ptype, mode, presetKey, shapeKey, fillKey, fillColor, waxColor, waxTr, dips, layers, snd: sndKey, jellyOn, jellyCol, thermoOn, heatColor, darkCrack, mix: [...mixSel], thick, seed,
+    outline: shapeKey === 'outline' ? Array.from(outline, v => +v.toFixed(3)) : null, H: nz,
+    paint: mode === 'diy' ? strokeCv.toDataURL('image/png') : null, photo: mode === 'diy' && photo ? photo.src.toDataURL('image/png') : null };
+}
+function applyRecipe(r) {
+  applyingNet = true;
+  ptype = r.ptype || 'burst'; syncType(); mode = r.mode; presetKey = r.presetKey; shapeKey = r.shapeKey; fillKey = r.fillKey; fillColor = r.fillColor; waxColor = r.waxColor; waxTr = r.waxTr; dips = r.dips; layers = r.layers || []; setSnd(r.snd); jellyOn = !!r.jellyOn; jellyCol = r.jellyCol || jellyCol; smears = [];
+  thermoOn = r.thermoOn; heatColor = r.heatColor; darkCrack = r.darkCrack; thick = r.thick; mixSel.clear(); r.mix.forEach(m => mixSel.add(m));
+  if (r.outline) { outline = Float32Array.from(r.outline); outlineMean = outline.reduce((a, b) => a + b, 0) / NB; }
+  Hmap.fill(0); for (let i = 0; i < r.H.length; i += 2) Hmap[r.H[i]] = r.H[i + 1];
+  sctx.clearRect(0, 0, PW, PH); labelOn = false;
+  pet.rotation.set(0, 0, 0); newRound(r.seed); setStep(SQ); syncType();
+  if (mode === 'preset') { presetDecor(presetKey); applyLook(); resetBody(); } else clearDecor();
+  $('#desc').textContent = mode === 'preset' ? PRESETS[presetKey].desc : '朋友做的捏捏';
+  $$('[data-preset]').forEach(x => x.classList.toggle('sel', x.dataset.preset === (mode === 'preset' ? presetKey : 'diy')));
+  photo = null;
+  if (r.photo) { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); usePhotoCanvas(c, true); }; im.src = r.photo; }
+  if (r.paint) { const im = new Image(); im.onload = () => { sctx.drawImage(im, 0, 0); composePaint(); }; im.src = r.paint; }
+  applyingNet = false;
+}
+function applyEvent(ev, d) {
+  applyingNet = true;
+  if (ev === 'crack' && cellState[d.ci] === 0) crackCell(d.ci, d.p, true);
+  if (ev === 'chip' && cellState[d.ci] !== 2) { cellState[d.ci] = 1; chipCell(d.ci, false, true); }
+  if (ev === 'pearl') { const m = mixItems[d.i]; if (m && !m.crushed) crushPearl(m, new THREE.Vector3(...d.d), true); }
+  applyingNet = false;
+}
+function remoteOf(id) {
+  if (!remotes.has(id)) {
+    const marker = new THREE.Mesh(new THREE.TorusGeometry(.07, .018, 8, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: PEER_C[(remotes.size + 1) % 4] }));
+    marker.visible = false; pet.add(marker);
+    remotes.set(id, { press: { on: false, dir: new THREE.Vector3(0, 0, 1), depth: 0, r: .4, p: 0 }, marker });
+  }
+  return remotes.get(id);
+}
+function netStatus() { $('#netst').textContent = roomCode ? `房間 ${roomCode} · ${peerN} 人 · ${ping}ms` : ''; }
+function loadIO() {
+  return new Promise((ok, no) => { if (window.io) return ok(); const sc = document.createElement('script'); sc.src = '/socket.io/socket.io.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); setTimeout(no, 4000); });
+}
+async function connect() {
+  if (sock) return true;
+  try { await loadIO(); } catch (e) { $('#netMsg').textContent = '這個預覽頁不能連到伺服器。請用部署好的網址（例如 Render），或在電腦上執行 npm start。'; return false; }
+  sock = io({ transports: ['websocket', 'polling'] });
+  sock.on('press', d => {
+    const r = remoteOf(d.id); r.press.on = true; r.press.dir.set(...d.d).normalize(); r.press.depth = d.depth; r.press.r = d.r; r.press.p = d.p; r.seen = performance.now();
+    if (d.c && d.fd) { if (!r.finger) r.finger = { c: new THREE.Vector3(), dir: new THREE.Vector3(), r: d.r }; r.finger.c.set(...d.c); r.finger.dir.set(...d.fd).normalize(); r.finger.r = d.r; }
+  });
+  sock.on('release', d => { const r = remotes.get(d.id); if (r) r.press.on = false; });
+  ['crack', 'chip', 'pearl'].forEach(ev => sock.on(ev, d => applyEvent(ev, d)));
+  sock.on('recipe', r => applyRecipe(r));
+  sock.on('peers', d => { peerN = d.n; for (const id of [...remotes.keys()]) if (!d.ids.includes(id)) { const r = remotes.get(id); pet.remove(r.marker); remotes.delete(id); } netStatus(); });
+  sock.on('disconnect', () => { $('#netMsg').textContent = '連線中斷，重新連線中…'; });
+  sock.on('connect', () => { if (roomCode) sock.emit('join', roomCode, res => { if (!res.error) { applyRecipe(res.recipe); res.events.forEach(([ev, d]) => applyEvent(ev, d)); } }); });
+  setInterval(() => { if (!sock.connected) return; const t = performance.now(); sock.emit('ping2', () => { ping = Math.round(performance.now() - t); netStatus(); }); }, 2000);
+  // 手指訊號 1 秒沒更新就當作放開（避免對方斷線時卡住）
+  setInterval(() => { const now = performance.now(); for (const r of remotes.values()) if (r.press.on && now - (r.seen || 0) > 1000) r.press.on = false; }, 500);
+  return true;
+}
+function shareRecipe() { if (sock && roomCode && step === SQ) sock.emit('recipe', recipe()); }
+function showRoom(code) {
+  roomCode = code; const link = location.origin + location.pathname + '?room=' + code;
+  $('#netMsg').textContent = `房號 ${code}，把連結傳給朋友：${link}`; $('#copyLink').hidden = false; $('#copyLink').onclick = () => { navigator.clipboard.writeText(link).then(() => $('#copyLink').textContent = '已複製', () => {}); };
+  netStatus();
+}
+$('#netBtn').onclick = () => { $('#net').hidden = !$('#net').hidden; $('#tune').hidden = true; };
+$('#tuneBtn').onclick = () => { $('#tune').hidden = !$('#tune').hidden; $('#net').hidden = true; };
+const tuneText = () => `手感設定（${fillKey}）：` + Object.entries(TUNE).map(([k, v]) => `${k}=${v.toFixed(2)}`).join(' ');
+$$('[data-t]').forEach(el => el.oninput = () => { TUNE[el.dataset.t] = el.value / 100; $('#tuneOut').textContent = tuneText(); });
+$('#tuneCopy').onclick = () => { const t = tuneText(); $('#tuneOut').textContent = t; navigator.clipboard.writeText(t).then(() => $('#tuneCopy').textContent = '已複製', () => $('#tuneCopy').textContent = '請截圖下方文字'); };
+$('#tuneReset').onclick = () => { Object.assign(TUNE, TUNE_DEF); $$('[data-t]').forEach(el => el.value = Math.round(TUNE[el.dataset.t] * 100)); $('#tuneOut').textContent = tuneText(); };
+$('#mkRoom').onclick = async () => { if (!await connect()) return; sock.emit('create', recipe(), res => showRoom(res.code)); };
+async function joinCode(code) {
+  if (!/^\d{4}$/.test(code)) { $('#netMsg').textContent = '房號是 4 位數字'; return; }
+  if (!await connect()) return;
+  sock.emit('join', code, res => {
+    if (res.error) { $('#netMsg').textContent = res.error; return; }
+    showRoom(code); applyRecipe(res.recipe); res.events.forEach(([ev, d]) => applyEvent(ev, d));
+  });
+}
+$('#joinRoom').onclick = () => joinCode($('#roomIn').value.trim());
+
+loadPreset('butter'); resize(); requestAnimationFrame(loop);
+{ const q = new URLSearchParams(location.search).get('room'); if (q) { $('#net').hidden = false; $('#roomIn').value = q; joinCode(q); } }
+
+/* ================= 展示牆 =================
+   有伺服器（npm start / Render）：大家的作品存在伺服器上，有人放上新作品，所有開著展示牆的人會即時看到（Socket.IO 廣播）
+   沒有伺服器（預覽頁）：存在這台裝置的瀏覽器裡 */
+const WALL = { online: null, items: [], liked: new Set(JSON.parse((() => { try { return localStorage.getItem('sqLiked') || '[]'; } catch (e) { return '[]'; } })())), mine: (() => { try { return JSON.parse(localStorage.getItem('sqMine') || '{}'); } catch (e) { return {}; } })() };
+const esc = t => String(t || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lsGet = () => { try { return JSON.parse(localStorage.getItem('sqWall') || '[]'); } catch (e) { return []; } };
+const lsSet = a => { localStorage.setItem('sqWall', JSON.stringify(a)); };
+const saveMeta = () => { try { localStorage.setItem('sqLiked', JSON.stringify([...WALL.liked])); localStorage.setItem('sqMine', JSON.stringify(WALL.mine)); } catch (e) {} };
+async function wallDetect() {
+  if (WALL.online !== null) return WALL.online;
+  try { if (!/^https?:/.test(location.protocol)) throw 0; const r = await fetch('/api/wall', { cache: 'no-store' }); if (!r.ok) throw 0; WALL.items = await r.json(); WALL.online = true; }
+  catch (e) { WALL.online = false; }
+  return WALL.online;
+}
+async function wallLoad() {
+  if (await wallDetect()) { const r = await fetch('/api/wall', { cache: 'no-store' }); WALL.items = await r.json(); }
+  else WALL.items = lsGet().map(({ recipe, ...m }) => m);
+}
+function wallRender() {
+  $('#wallSrc').textContent = WALL.online ? '大家的作品・即時更新' : '這台裝置上的作品（部署到伺服器後就會變成大家共用）';
+  const g = $('#wallGrid');
+  if (!WALL.items.length) { g.innerHTML = '<div class="empty">還沒有作品～<br>做好一顆捏捏後，按「🖼 放上展示牆」</div>'; return; }
+  g.innerHTML = WALL.items.map(it => `<div class="card" data-id="${esc(it.id)}" role="button" tabindex="0">
+    <img src="${esc(it.thumb)}" alt="${esc(it.name)}" loading="lazy">${WALL.mine[it.id] ? `<button class="del" data-del="${esc(it.id)}" aria-label="刪除">✕</button>` : ''}
+    <b>${esc(it.name)}</b><span><em>${esc(it.by || '匿名')}</em><button class="like${WALL.liked.has(it.id) ? ' on' : ''}" data-like="${esc(it.id)}">♥ ${it.likes || 0}</button></span></div>`).join('');
+}
+async function wallOpen() {
+  audio(); $('#wall').hidden = false; $('#wallForm').hidden = true; $('#wallGrid').hidden = false; $('#wallGrid').innerHTML = '<div class="empty">載入中…</div>';
+  await wallLoad(); wallRender();
+  if (WALL.online && await connect()) wallLive();
+}
+let wallLiveOn = false;
+function wallLive() {
+  if (wallLiveOn || !sock) return; wallLiveOn = true;
+  sock.on('wall:new', m => { if (!WALL.items.some(x => x.id === m.id)) { WALL.items.unshift(m); if (!$('#wall').hidden && $('#wallForm').hidden) wallRender(); } });
+  sock.on('wall:like', d => { const it = WALL.items.find(x => x.id === d.id); if (it) { it.likes = d.likes; if (!$('#wall').hidden && $('#wallForm').hidden) wallRender(); } });
+  sock.on('wall:del', d => { WALL.items = WALL.items.filter(x => x.id !== d.id); if (!$('#wall').hidden && $('#wallForm').hidden) wallRender(); });
+}
+async function wallGetRecipe(id) {
+  if (WALL.online) { const r = await fetch('/api/wall/' + encodeURIComponent(id)); if (!r.ok) throw 0; return (await r.json()).recipe; }
+  return (lsGet().find(x => x.id === id) || {}).recipe;
+}
+$('#wallGrid').addEventListener('click', async e => {
+  const lk = e.target.closest('[data-like]'), del = e.target.closest('[data-del]'), card = e.target.closest('.card');
+  if (lk) { e.stopPropagation(); const id = lk.dataset.like; if (WALL.liked.has(id)) return; WALL.liked.add(id); saveMeta(); clack();
+    const it = WALL.items.find(x => x.id === id); if (it) it.likes = (it.likes || 0) + 1;
+    if (WALL.online) fetch('/api/wall/' + encodeURIComponent(id) + '/like', { method: 'POST' }).catch(() => {});
+    else { const a = lsGet(); const x = a.find(y => y.id === id); if (x) { x.likes = it.likes; try { lsSet(a); } catch (err) {} } }
+    wallRender(); return; }
+  if (del) { e.stopPropagation(); const id = del.dataset.del;
+    if (WALL.online) await fetch('/api/wall/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: WALL.mine[id] }) }).catch(() => {});
+    else try { lsSet(lsGet().filter(x => x.id !== id)); } catch (err) {}
+    delete WALL.mine[id]; saveMeta(); WALL.items = WALL.items.filter(x => x.id !== id); wallRender(); return; }
+  if (card) { try { const r = await wallGetRecipe(card.dataset.id); if (!r) return; $('#wall').hidden = true; applyingNet = false; applyRecipe(r); applyingNet = false; shareRecipe();
+      $('#hint').textContent = `展示牆上的「${WALL.items.find(x => x.id === card.dataset.id)?.name || ''}」，捏捏看！`; } catch (err) { $('#wallGrid').insertAdjacentHTML('afterbegin', '<div class="empty">讀取失敗，再試一次</div>'); } }
+});
+// 截一張縮圖：重畫一次再讀畫面，裁成正方形
+function snapThumb() {
+  renderer.render(scene, camera);
+  const src = renderer.domElement, w = src.width, h = src.height, side = Math.min(w, h * .8), c = document.createElement('canvas'); c.width = c.height = 260;
+  const g = c.getContext('2d'); const bg = g.createRadialGradient(130, 110, 10, 130, 130, 190); bg.addColorStop(0, '#2b2430'); bg.addColorStop(1, '#141017'); g.fillStyle = bg; g.fillRect(0, 0, 260, 260);
+  g.drawImage(src, (w - side) / 2, h * .42 - side / 2, side, side, 0, 0, 260, 260);
+  return c.toDataURL('image/jpeg', .82);
+}
+$('#wallPost').onclick = async () => {
+  audio(); const th = snapThumb(); $('#wall').hidden = false; $('#wallGrid').hidden = true; $('#wallForm').hidden = false;
+  $('#wallThumb').src = th; $('#wallThumb').dataset.src = th; $('#wallMsg').textContent = '';
+  try { $('#wallBy').value = localStorage.getItem('sqBy') || ''; } catch (e) {}
+  $('#wallName').value = mode === 'preset' ? $('[data-preset].sel')?.textContent.trim() || '' : ''; $('#wallName').focus();
+  await wallDetect();
+};
+$('#wallSend').onclick = async () => {
+  const name = $('#wallName').value.trim() || '沒有名字的捏捏', by = $('#wallBy').value.trim();
+  try { localStorage.setItem('sqBy', by); } catch (e) {}
+  const item = { name, by, thumb: $('#wallThumb').dataset.src, recipe: recipe() };
+  $('#wallSend').disabled = true; $('#wallMsg').textContent = '上傳中…';
+  try {
+    if (WALL.online) {
+      const r = await fetch('/api/wall', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(item) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || '上傳失敗'); WALL.mine[j.id] = j.key;
+    } else {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), a = lsGet();
+      a.unshift({ id, t: Date.now(), likes: 0, ...item }); a.length = Math.min(a.length, 40); lsSet(a); WALL.mine[id] = 1;
+    }
+    saveMeta(); clack(); $('#wallForm').hidden = true; $('#wallGrid').hidden = false; await wallLoad(); wallRender();
+    if (WALL.online && await connect()) wallLive();
+  } catch (e) { $('#wallMsg').textContent = /quota/i.test(e.name + e.message) ? '這台裝置的空間滿了，先刪掉幾個舊作品' : (e.message || '上傳失敗，再試一次'); }
+  $('#wallSend').disabled = false;
+};
+$('#wallCancel').onclick = () => { $('#wall').hidden = true; };
+$('#wallClose').onclick = () => { $('#wall').hidden = true; };
+$('#wallBtn').onclick = wallOpen;
+}
+</script>
+<div class="wall" id="wall" hidden>
+  <header><h2>🖼 展示牆</h2><small id="wallSrc"></small><button id="wallClose" aria-label="關閉">✕</button></header>
+  <div class="grid" id="wallGrid"></div>
+  <div class="post" id="wallForm" hidden>
+    <img id="wallThumb" alt="作品縮圖">
+    <input id="wallName" maxlength="20" placeholder="作品名稱（例如：草莓麻糬熊）">
+    <input id="wallBy" maxlength="12" placeholder="你的暱稱">
+    <div class="row"><button class="go" id="wallSend">放上去</button><button id="wallCancel">取消</button></div>
+    <small id="wallMsg" style="opacity:.7"></small>
+  </div>
+</div>
+</body>
+</html>
