@@ -409,8 +409,8 @@ const PB = {
   slow:  { match: .007, damp: .6,  edge: .85, vol: .8,  visc: .055, r: .2,  grab: .1,  g: 0,  smooth: .08, maxD: .72 },
   mochi: { match: .012, damp: .7,  edge: .26, vol: .85, visc: 1,    r: .3,  grab: .7,  g: 10, smooth: .22, maxD: .5 },
   clay:  { match: 0, damp: .45, edge: .5, vol: .8, plast: 1, visc: 1, r: .26, grab: .6, g: 0, smooth: .1, maxD: .65 },
-  jball: { match: .022, damp: .8, edge: .5, vol: .93, visc: .55, r: .34, grab: .85, g: .4, smooth: .28, maxD: .5 }, // 果凍包球：比較硬一點、可以拉長
-  gel:   { match: .006, damp: .72, edge: .3, vol: .9, visc: .22, r: .3, grab: .75, g: .8, smooth: .2, maxD: .62 },
+  jball: { match: .027, damp: .8, edge: .56, vol: .93, visc: .6, r: .34, grab: .85, g: .35, smooth: .28, maxD: .46 }, // 果凍包球：比較硬一點、可以拉長
+  gel:   { match: .009, damp: .74, edge: .36, vol: .9, visc: .27, r: .3, grab: .75, g: .7, smooth: .2, maxD: .57 },
   jelly: { match: .03,  damp: .88, edge: .6,  vol: .9,  visc: 1,    r: .26, grab: .5,  g: 0,  smooth: .12, maxD: .55 }
 };
 function bodyVolume(A) { let v = 0; for (let f = 0; f < BF; f++) { const a = IDX[f * 3] * 3, b = IDX[f * 3 + 1] * 3, c = IDX[f * 3 + 2] * 3;
