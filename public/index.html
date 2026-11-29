@@ -220,12 +220,12 @@ const SHAPES = {
 const PRESETS = {
   eggs: { shape: 'ball', fill: 'gel', fc: '#b5d43c', mix: ['cream', 'confetti'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '綠色果凍裡有三顆奶油球：對準一顆按住，壓到撐不住就破掉、白色湧出來；再揉，把整顆填滿' },
   ice: { shape: 'jball', fill: 'jcore', fc: '#f7f7f3', mix: ['snow'], wax: '#ffffff', tr: .25, dips: 1, dark: true, snd: 'thick', jelly: '#3fc1c6', type: 'burst', desc: '透明果凍裡包著一顆白色脆皮球：捏到白球外殼裂出細紋、碎開，白色的球和碎殼被揉進果凍裡變成大理石紋' },
-  butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#fff6d6', mix: [], wax: '#f6a9cb', tr: .15, dips: 1, type: 'reuse', label: 'BUTTER', desc: '可回收：兩指轉動＝擰轉，殼越捏越細，最後碎屑整個掉光；掉光就按「回收重沾」' },
-  melon: { shape: 'melon', snd: 'sandy', fill: 'clay', fc: '#ffe7a3', mix: [], wax: '#fff3d2', tr: .05, dips: 2, drip: false, skin: 'melon', chip: '#e9b057', type: 'burst', desc: '捏爆型：裡面是黏土，剝下來的酥皮會黏上去，越揉越混成一團' },
-  apple: { shape: 'apple', snd: 'glass', fill: 'clay', fc: '#f6efc4', mix: [], wax: '#d8f7b0', tr: .06, dips: 2, drip: false, skin: 'apple', chip: '#7cc544', desc: '青蘋果：上面有梗和葉子，捏下去裂出白色的紋' },
-  lemon: { shape: 'lemon', snd: 'glass', fill: 'clay', fc: '#fff6c8', mix: [], wax: '#ffc800', tr: .1, dips: 2, desc: '檸檬蠟殼，按下去白色裂紋一圈圈散開' },
-  mango: { shape: 'mango', snd: 'crisp', fill: 'clay', fc: '#ffe3a0', mix: [], wax: '#ff6a00', tr: .2, dips: 2, thermo: '#ffe95c', desc: '變溫蠟：按住的地方會變色發亮，放開慢慢變回來' },
-  choco: { shape: 'choco', snd: 'thick', fill: 'clay', mix: [], wax: '#5a3420', tr: 0, dips: 2, dark: true, desc: '巧克力殼剝掉，碎片跟綠色黏土揉成一團' }
+  butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#f5d36a', mix: [], wax: '#f6a9cb', tr: .15, dips: 1, type: 'reuse', label: 'BUTTER', desc: '可回收：兩指轉動＝擰轉，殼越捏越細，最後碎屑整個掉光；掉光就按「回收重沾」' },
+  melon: { shape: 'melon', snd: 'sandy', fill: 'clay', fc: '#efd29a', mix: [], wax: '#fff3d2', tr: .05, dips: 2, drip: false, skin: 'melon', chip: '#e9b057', type: 'burst', desc: '捏爆型：裡面是黏土，剝下來的酥皮會黏上去，越揉越混成一團' },
+  apple: { shape: 'apple', snd: 'glass', fill: 'clay', fc: '#ecebb0', mix: [], wax: '#d8f7b0', tr: .06, dips: 2, drip: false, skin: 'apple', chip: '#7cc544', desc: '青蘋果：上面有梗和葉子，捏下去裂出白色的紋' },
+  lemon: { shape: 'lemon', snd: 'glass', fill: 'clay', fc: '#f8d82a', mix: [], wax: '#ffc800', tr: .1, dips: 2, desc: '檸檬蠟殼，按下去白色裂紋一圈圈散開' },
+  mango: { shape: 'mango', snd: 'crisp', fill: 'clay', fc: '#ff9408', mix: [], wax: '#ff6a00', tr: .2, dips: 2, thermo: '#ffe95c', desc: '變溫蠟：按住的地方會變色發亮，放開慢慢變回來' },
+  choco: { shape: 'choco', snd: 'thick', fill: 'clay', fc: '#bfe6cf', mix: [], wax: '#5a3420', tr: 0, dips: 2, dark: true, desc: '薄荷巧克力：巧克力殼剝掉，碎片跟薄荷綠的內餡揉成一團' }
 };
 // 內餡：用真的食物顏色（捏捏內餡通常是奶霧、粉嫩、帶一點灰的食物色，不會是螢光色）
 const FILL_PAL = [['#fffaf0', '牛奶'], ['#fff1d6', '奶油'], ['#f6deb0', '麵包'], ['#ffe7a3', '卡士達'], ['#ffc94d', '芒果'], ['#f7c3b0', '蜜桃'],
@@ -669,8 +669,26 @@ function composeShellArt() { // 蠟的貼圖＝白底（不改變蠟色）＋照
   if (photo) g.drawImage(photoShellCv, 0, 0); shellArtTex.needsUpdate = true; waxPaintTex.needsUpdate = true;
 }
 let photo = null; // { cv: 去背後的照片（透明＝外面）, cx, cy, k: 1 像素＝幾個 3D 單位, avg }
+// 範例內餡的質感：照真的食物畫一點紋路（畫在內餡貼圖上，跟顏色疊在一起）
+function presetFlesh(g, k) {
+  const W = PW, H = PH, R2 = mulberry32(31);
+  if (k === 'lemon') { // 果肉一瓣一瓣：從兩極放射的瓣線＋小果粒
+    g.strokeStyle = 'rgba(255,255,235,.55)'; g.lineWidth = 3; for (let i = 0; i < 10; i++) { const x = i / 10 * W; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${R2() < .5 ? '255,245,150' : '235,190,20'},.5)`; g.beginPath(); g.ellipse(R2() * W, R2() * H, 5 + R2() * 4, 2 + R2() * 2, R2() * 3, 0, 7); g.fill(); }
+  } else if (k === 'mango') { // 芒果纖維：細長、往同一個方向
+    for (let i = 0; i < 700; i++) { const x = R2() * W, y = R2() * H; g.strokeStyle = `rgba(${R2() < .5 ? '255,200,60' : '230,110,0'},.35)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30 + R2() * 40, y + (R2() - .5) * 8); g.stroke(); }
+  } else if (k === 'melon') { // 麵包組織：大小不一的氣孔
+    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(180,130,60,${.12 + R2() * .18})`; g.beginPath(); g.ellipse(R2() * W, R2() * H, 1.5 + R2() * 4, 1 + R2() * 2.5, R2() * 3, 0, 7); g.fill(); }
+  } else if (k === 'apple') { // 果肉的細小顆粒＋一點偏綠的維管束
+    for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${R2() < .7 ? '255,255,230' : '190,205,120'},.35)`; g.fillRect(R2() * W, R2() * H, 2, 2); }
+  } else if (k === 'butter') { // 奶油：被刮過的淡淡紋路
+    for (let i = 0; i < 40; i++) { const y = R2() * H; g.strokeStyle = 'rgba(255,248,215,.18)'; g.lineWidth = 3 + R2() * 4; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 64) g.lineTo(x, y + Math.sin(x * .02 + i) * 6); g.stroke(); }
+  } else if (k === 'choco') { // 薄荷巧克力：裡面也有巧克力碎
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${70 + R2() * 30 | 0},40,25,.9)`; g.beginPath(); const x = R2() * W, y = R2() * H, r = 2 + R2() * 5; g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x + r * .3, y + r); g.lineTo(x - r, y + r * .4); g.fill(); }
+  }
+}
 function composePaint() { pctx.fillStyle = fillKey === 'gel' ? '#' + new THREE.Color(fillColor).lerp(new THREE.Color(0xffffff), (mode === 'preset' ? PRESETS[presetKey].mix.includes('cream') : mixSel.has('cream')) ? .4 : .7).getHexString() : fillColor; // 透明果凍：顏色主要靠厚度吸收，表面淡一點裡面的白色才看得出來
-  pctx.fillRect(0, 0, PW, PH); if (photo) pctx.drawImage(photoCv, 0, 0); pctx.drawImage(strokeCv, 0, 0); paintTex.needsUpdate = true; }
+  pctx.fillRect(0, 0, PW, PH); if (mode === 'preset' && presetKey && fillKey !== 'gel') presetFlesh(pctx, presetKey); if (photo) pctx.drawImage(photoCv, 0, 0); pctx.drawImage(strokeCv, 0, 0); paintTex.needsUpdate = true; }
 const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .7, clearcoat: .4, transparent: true });
 // 內餡表面：細小顆粒 + 微微凹凸，讓凹痕的光影看得出來（全平滑的表面，凹下去也看不到）
 const coreU = { uClearF: { value: 0 } }; // 1 = 透明果凍：不要顆粒和凹凸
