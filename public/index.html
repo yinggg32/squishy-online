@@ -149,7 +149,7 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
     <div class="row"><span class="lbl" style="min-width:0">慢回彈、麻糬＝可回收；黏土＝捏爆；果凍包脆球＝壓到破、漏氣、揉成大理石紋；果凍奶油球＝裡面幾顆奶油球一顆顆壓破</span></div>
     <div class="row" id="fillPalRow"><span class="lbl">內餡色</span><div class="pal" id="fillPal"></div></div>
     <div class="row"><span class="lbl">加料</span>
-      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow">雪花亮片</button><button data-mix="heart">愛心亮片</button><button data-mix="gold">金箔</button><button data-mix="crystal">水晶珠</button><button data-mix="marsh">棉花糖</button><button data-mix="fruit">果粒</button><button data-mix="fizzc">跳跳糖</button><button data-mix="cream">奶油球</button></div>
+      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow">雪花亮片</button><button data-mix="heart">愛心亮片</button><button data-mix="gold">金箔</button><button data-mix="crystal">水晶珠</button><button data-mix="marsh">棉花糖</button><button data-mix="fruit">果粒</button><button data-mix="fizzc">跳跳糖</button><button data-mix="cream" hidden>奶油球</button></div>
     <div class="row"><span class="lbl">畫筆</span><div class="pal" id="paintPal"></div><button id="eraser">🧽 橡皮擦</button><button id="paintUndo" disabled>↶</button></div>
     <div class="row"><span class="lbl">粗細</span><input type="range" id="psize" min="4" max="40" value="12" aria-label="畫筆粗細"><button id="clearPaint">清除</button><button id="back2">上一步</button><button class="go" id="to4">下一步</button></div>
   </div>
@@ -1423,7 +1423,7 @@ $$('[data-preset]').forEach(b => b.addEventListener('click', () => {
   audio(); $$('[data-preset]').forEach(x => x.classList.toggle('sel', x === b));
   const k = b.dataset.preset;
   if (k === 'diy') {
-    mode = 'diy'; drawnThick = null; dips = 0; layers = []; jellyOn = ['jcore'].includes($('[data-fill].sel').dataset.fill); smears = []; setSnd($('[data-snd].sel').dataset.snd); ptype = $('[data-fill].sel').dataset.fill === 'clay' ? 'burst' : 'reuse'; syncType(); thermoOn = $('#thermo').classList.contains('sel'); darkCrack = $('#darkc').classList.contains('sel'); waxTr = $('#wtr').value / 100; if (waxColor === PRESETS[presetKey].wax) waxColor = '#f7a8b8';
+    mode = 'diy'; drawnThick = null; $('[data-mix=cream]').hidden = $('[data-fill].sel').dataset.fill !== 'gel'; if ($('[data-fill].sel').dataset.fill !== 'gel') mixSel.delete('cream'); dips = 0; layers = []; jellyOn = ['jcore'].includes($('[data-fill].sel').dataset.fill); smears = []; setSnd($('[data-snd].sel').dataset.snd); ptype = $('[data-fill].sel').dataset.fill === 'clay' ? 'burst' : 'reuse'; syncType(); thermoOn = $('#thermo').classList.contains('sel'); darkCrack = $('#darkc').classList.contains('sel'); waxTr = $('#wtr').value / 100; if (waxColor === PRESETS[presetKey].wax) waxColor = '#f7a8b8';
     fillKey = $('[data-fill].sel').dataset.fill; fillColor = FILLS[fillKey].color; buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL);
     photo = null; clearDecor(); $('#photoPreset').classList.remove('sel'); Hmap.fill(0); sctx.clearRect(0, 0, PW, PH); pet.rotation.set(0, 0, 0);
     $$('[data-shape]').forEach(x => x.classList.remove('sel')); setOutline(OUTLINES.circle());
@@ -1765,7 +1765,7 @@ pick('fill', v => { fillKey = v; if (v !== 'clay' && v !== 'jcore' && v !== 'gel
   jellyOn = v === 'jcore'; $('#jellyRow').hidden = !(v === 'jcore' || v === 'gel'); $('#fillPalRow').hidden = v === 'gel'; $('#jshapeRow').hidden = !(v === 'jcore' || v === 'gel');
   if (v === 'jcore' || v === 'gel') { // 預設：用第 1 步畫的形狀，只是鼓成立體；想換球形、方形再自己選
     if (shapeKey === 'outline') { if (!$('[data-js=flat]').classList.contains('sel')) setJShape('outline'); } else $$('[data-js]').forEach(b => b.classList.toggle('sel', b.dataset.js === shapeKey)); } else if (drawnThick !== null) { shapeKey = 'outline'; thick = drawnThick; drawnThick = null; } $('#to4').textContent = v === 'jcore' || v === 'gel' ? '開始捏！' : '下一步：沾蠟'; if (v === 'jcore' || v === 'gel') buildPal($('#jellyPal'), () => jellyCol, setJelly, JELLY_PAL);
-  if (v === 'gel') mixSel.add('cream'); else mixSel.delete('cream'); $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix)));
+  if (v === 'gel') mixSel.add('cream'); else mixSel.delete('cream'); $('[data-mix=cream]').hidden = v !== 'gel'; // 奶油球只放在看得到的透明果凍裡 $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix)));
   ptype = v === 'shake' || v === 'mochi' ? 'reuse' : 'burst'; syncType(); fillColor = v === 'gel' ? jellyCol : FILLS[v].color; resetBody(); buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL); applyLook(); buildMix(); });
 $('#sym').onclick = () => { sym = !sym; $('#sym').classList.toggle('sel', sym); };
 $('#resetShape').onclick = () => { Hmap.fill(0); dirty = true; };
