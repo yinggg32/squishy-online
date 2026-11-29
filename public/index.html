@@ -106,7 +106,7 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
 </div>
 <div class="panel">
   <div class="presets">
-    <button data-preset="butter"><i class="dot" style="background:#f6a9cb"></i>黃油條</button>
+    <button data-preset="butter"><i class="dot" style="background:#f6a9cb"></i>奶油條</button>
     <button data-preset="melon"><i class="dot" style="background:#f2cf63"></i>菠蘿包</button>
     <button data-preset="apple"><i class="dot" style="background:#62c23a"></i>青蘋果</button>
     <button data-preset="lemon"><i class="dot" style="background:#ffd21f"></i>檸檬</button>
@@ -1398,8 +1398,8 @@ function presetDecor(k) {
   if (k === 'choco') chocoGrooves(); if (k === 'melon') melonGrid();
   const P = PRESETS[k]; if (P.label) paintLabel(P.label); if (P.skin) paintSkin(P.skin); if (k === 'apple') addAppleDecor();
 }
-// 黃油條上的字：畫在內餡的貼圖上，透過半透明蠟殼看得到
-// 印在蠟殼外面（像真的黃油條包裝上的字）
+// 奶油條上的字：畫在內餡的貼圖上，透過半透明蠟殼看得到
+// 印在蠟殼外面（像真的奶油條包裝上的字）
 const labelCv = document.createElement('canvas'); labelCv.width = 1024; labelCv.height = 512;
 const labelTex = new THREE.CanvasTexture(labelCv); labelTex.colorSpace = THREE.SRGBColorSpace;
 let labelOn = false;
