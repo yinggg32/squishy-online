@@ -149,7 +149,7 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
     <div class="row"><span class="lbl" style="min-width:0">慢回彈、麻糬＝可回收；黏土＝捏爆；果凍包脆球＝壓到破、漏氣、揉成大理石紋；果凍奶油球＝裡面幾顆奶油球一顆顆壓破</span></div>
     <div class="row" id="fillPalRow"><span class="lbl">內餡色</span><div class="pal" id="fillPal"></div></div>
     <div class="row"><span class="lbl">加料</span>
-      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow">雪花亮片</button></div>
+      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow">雪花亮片</button><button data-mix="heart">愛心亮片</button><button data-mix="gold">金箔</button><button data-mix="crystal">水晶珠</button><button data-mix="marsh">棉花糖</button><button data-mix="fruit">果粒</button><button data-mix="fizzc">跳跳糖</button><button data-mix="cream">奶油球</button></div>
     <div class="row"><span class="lbl">畫筆</span><div class="pal" id="paintPal"></div><button id="eraser">🧽 橡皮擦</button><button id="paintUndo" disabled>↶</button></div>
     <div class="row"><span class="lbl">粗細</span><input type="range" id="psize" min="4" max="40" value="12" aria-label="畫筆粗細"><button id="clearPaint">清除</button><button id="back2">上一步</button><button class="go" id="to4">下一步</button></div>
   </div>
@@ -231,7 +231,7 @@ const FILL_PAL = [['#fffaf0', '牛奶'], ['#fff1d6', '奶油'], ['#f6deb0', '麵
   ['#f6b8c6', '草莓牛奶'], ['#e98fa6', '覆盆子'], ['#cdb4dc', '芋泥'], ['#a9a3d6', '藍莓優格'], ['#c3d79a', '抹茶拿鐵'], ['#9fbf6a', '開心果'],
   ['#e2b07a', '焦糖'], ['#a87452', '奶茶'], ['#6b4430', '巧克力'], ['#4b4643', '黑芝麻']];
 const PALETTE = ['#ffffff', '#f7a8b8', '#ff5c7a', '#ffb066', '#ffd95a', '#fff1c9', '#b8e986', '#5fbf3a', '#9ee6c4', '#7ad3ff', '#4f7ee8', '#c9b6f2', '#9b6bd6', '#8d5b3e', '#2b2330'];
-const MIXN = { block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3 };
+const MIXN = { block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3, heart: 60, gold: 45, crystal: 14, marsh: 10, fruit: 16, fizzc: 220 };
 const MAXC = 64, SQ = 5;
 
 /* ================= 種子亂數（連線同步用） ================= */
@@ -814,6 +814,19 @@ const BLOCK_C = [0xe8423f, 0xffc928, 0x3d7bea, 0x3dbb6a, 0xffffff], BEAD_C = [0x
 let mixItems = [];
 // 星星、雪花亮片
 const creamGeo = new THREE.SphereGeometry(.34, 32, 24);
+// 更多配料
+const heartGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(0, -.045); sh.bezierCurveTo(-.075, .0, -.05, .06, 0, .03); sh.bezierCurveTo(.05, .06, .075, 0, 0, -.045); return new THREE.ExtrudeGeometry(sh, { depth: .004, bevelEnabled: false, curveSegments: 8 }); })();
+const heartMat = [0xff7aa8, 0xffd36e, 0xc9a7ff].map(c => new THREE.MeshPhysicalMaterial({ color: c, metalness: .75, roughness: .2, iridescence: .6, emissive: c, emissiveIntensity: .12, side: THREE.DoubleSide }));
+const goldGeo = (() => { const g = new THREE.PlaneGeometry(.13, .1, 4, 3), a = g.attributes.position; const rr = mulberry32(9); for (let i = 0; i < a.count; i++) a.setZ(i, (rr() - .5) * .025); g.computeVertexNormals(); return g; })();
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xffcf5a, metalness: 1, roughness: .28, emissive: 0x6a4a00, emissiveIntensity: .25, side: THREE.DoubleSide });
+const crystalGeo = new THREE.OctahedronGeometry(.1, 0);
+const crystalMat = [0xbfe9ff, 0xffd1f0, 0xe0ffd8, 0xffffff].map(c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .02, clearcoat: 1, metalness: .1, transparent: true, opacity: .62, iridescence: .5, flatShading: true }));
+const marshGeo = new THREE.CylinderGeometry(.1, .1, .13, 18);
+const marshMat = [0xfffaf3, 0xffd9e4, 0xd9f1ff].map(c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .9, sheen: 1, sheenColor: new THREE.Color(0xffffff) }));
+const fruitGeo = new THREE.BoxGeometry(.12, .12, .12);
+const fruitMat = [0xff5b6e, 0xffb13d, 0x8bd45a, 0x9b6ad6, 0xffe25a].map(c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .15, clearcoat: 1, transparent: true, opacity: .8 }));
+const fizzGeo = new THREE.IcosahedronGeometry(.026, 0);
+const fizzMat = [0xff6fa4, 0x6fd0ff, 0xffe066, 0x9ae66e].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: .4, emissive: c, emissiveIntensity: .2, flatShading: true }));
 const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xfffdf2, roughness: .35, clearcoat: .8, clearcoatRoughness: .2, sheen: .8, sheenColor: new THREE.Color(0xfff6d8), emissive: 0x8a8678 }); // 稍微自己發亮：隔著有顏色的果凍看還是白白的
 const starGeo = (() => { const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 + Math.PI / 2, r = k % 2 ? .016 : .04; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(sh, { depth: .004, bevelEnabled: false }); })();
 const flakeGeo = (() => { const gs = []; for (let k = 0; k < 3; k++) { const b = new THREE.BoxGeometry(.075, .008, .003); b.rotateZ(k * Math.PI / 3); gs.push(b); } return mergeVertices(BufferGeometryUtils_merge(gs)); })();
@@ -906,7 +919,7 @@ function buildMix() {
     }
     if (kind === 'core') { buildCore(r2); continue; }
     for (let i = 0; i < MIXN[kind]; i++) {
-      const dir = randUnit(r2), r = kind === 'snow' ? (jellyOn ? 1.04 + JT * .85 * r2() : .6 + .33 * r2()) : inside ? .25 + .65 * Math.cbrt(r2()) : .94 + .04 * r2();
+      const dir = randUnit(r2), r = kind === 'gold' || kind === 'heart' ? (jellyOn ? 1.04 + JT * .85 * r2() : inside ? .4 + .52 * r2() : .95 + .03 * r2()) : (kind === 'marsh' || kind === 'fruit' || kind === 'crystal') && !inside ? (fillKey === 'gel' ? .55 + .3 * r2() : .95 + .03 * r2()) : kind === 'snow' ? (jellyOn ? 1.04 + JT * .85 * r2() : .6 + .33 * r2()) : inside ? .25 + .65 * Math.cbrt(r2()) : .94 + .04 * r2();
       let o;
       if (kind === 'block') {
         const mat = new THREE.MeshStandardMaterial({ color: BLOCK_C[i % 5], roughness: .35 });
@@ -916,6 +929,12 @@ function buildMix() {
       else if (kind === 'pearl') o = new THREE.Mesh(pearlGeo, new THREE.MeshPhysicalMaterial({ color: 0xfff8f0, roughness: .2, metalness: .25, clearcoat: 1, iridescence: .7 }));
       else if (kind === 'snow') o = new THREE.Mesh(i % 3 ? starGeo : flakeGeo, snowMat[i % 3]);
       else if (kind === 'cream') o = new THREE.Mesh(creamGeo, creamMat);
+      else if (kind === 'heart') o = new THREE.Mesh(heartGeo, heartMat[i % 3]);
+      else if (kind === 'gold') o = new THREE.Mesh(goldGeo, goldMat);
+      else if (kind === 'crystal') o = new THREE.Mesh(crystalGeo, crystalMat[i % 4]);
+      else if (kind === 'marsh') o = new THREE.Mesh(marshGeo, marshMat[i % 3]);
+      else if (kind === 'fruit') o = new THREE.Mesh(fruitGeo, fruitMat[i % 5]);
+      else if (kind === 'fizzc') o = new THREE.Mesh(fizzGeo, fizzMat[i % 4]);
       else o = new THREE.Mesh(confGeo, new THREE.MeshStandardMaterial({ color: BEAD_C[i % 5], metalness: .8, roughness: .2, side: THREE.DoubleSide }));
       o.rotation.set(r2() * 6, r2() * 6, r2() * 6);
       if (kind === 'cream') { const D = [[-.55, .42, .25], [.6, .3, .25], [.02, -.6, .25]][i]; dir.set(...D).normalize();
@@ -1758,7 +1777,7 @@ $$('[data-mix]').forEach(b => b.addEventListener('click', () => {
   audio(); const k = b.dataset.mix;
   if (mixSel.has(k)) mixSel.delete(k); else mixSel.add(k);
   b.classList.toggle('sel', mixSel.has(k)); buildMix();
-  if (mixSel.has(k)) ({ block: clack, pop: popBead, pearl: tok, confetti: tok, snow: tok, core: () => iceSnd(.12) })[k]();
+  if (mixSel.has(k)) ({ block: clack, pop: popBead, pearl: tok, confetti: tok, snow: tok, heart: tok, gold: tok, cream: plop, marsh: plop, fruit: plop, crystal: () => { if (AC) { const [g] = grainSet('glass'); playBuf(g[0], AC.currentTime, .5, 1.7); } }, fizzc: () => { for (let i = 0; i < 6; i++) crunchTick(.3); }, core: () => iceSnd(.12) })[k]();
 }));
 $('#to3').onclick = () => { bakePhoto(); setStep(3); };
 $('#back1').onclick = () => { if (photo && PE) openPhotoEdit(); else setStep(1); };
@@ -2111,7 +2130,14 @@ function update(dt) {
   stepLeaks(dt); stepCore(dt); if (jellyOn || fillKey === 'gel') { drawSmear(); mixT -= dt; if (mixDirty && mixT <= 0) { bakeMix(); mixDirty = false; mixT = .2; } }
   for (const m of mixItems) {
     surf(m.dir, m.r, m.o.position);
-    if (m.kind === 'confetti' || m.kind === 'snow') m.o.rotation.y += m.spin * dt;
+    if (m.kind === 'confetti' || m.kind === 'snow' || m.kind === 'heart' || m.kind === 'gold') m.o.rotation.y += m.spin * dt;
+    if ((m.kind === 'marsh' || m.kind === 'fruit' || m.kind === 'crystal' || m.kind === 'fizzc') && step === SQ) {
+      let near = 0; for (const pr of allPresses()) near = Math.max(near, Math.max(0, pr.dir.dot(m.dir) - .82) / .18 * (pr.p ?? pressure));
+      if (m.kind === 'marsh') { m.sq = (m.sq || 0) + ((near * .55) - (m.sq || 0)) * (1 - Math.exp(-dt * (near > (m.sq || 0) ? 10 : 2.5))); m.o.scale.set(1 + m.sq * .5, 1 - m.sq, 1 + m.sq * .5); } // 棉花糖被壓扁，放開慢慢膨回來
+      if (m.kind === 'fruit') { m.sq = (m.sq || 0) + ((near * .3) - (m.sq || 0)) * (1 - Math.exp(-dt * 12)); m.o.scale.set(1 + m.sq * .4, 1 - m.sq, 1 + m.sq * .4); if (near > .5 && R() < dt * 3) squish(AC ? AC.currentTime : 0, .05, 500, 200, .05, 4); } // 果粒：Q 彈、有一點水聲
+      if (m.kind === 'crystal' && near > .35 && !m.clink) { m.clink = true; if (AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .5, 1.6 + R() * .4); } } else if (m.kind === 'crystal' && near < .1) m.clink = false; // 水晶珠互相碰到：叮
+      if (m.kind === 'fizzc' && near > .2) { m.o.position.addScaledVector(randUnit(R), .006 * near); if (R() < dt * 9 * near && AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .12 + .2 * near, 1.8 + R() * .8); } } // 跳跳糖：一直劈哩啪啦
+    }
     if (m.kind === 'cream') { // 果凍裡的奶油球：按住會被壓扁，撐不住就「喀」一聲破掉、漏氣，白色湧出來
       if (m.alive && step === SQ) { let push = 0; const rb = .34 * (m.o.userData.base || 1);
         // 用手指尖到球心的距離判斷（扁的形狀從正面按也按得到裡面的球）
