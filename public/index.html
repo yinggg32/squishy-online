@@ -173,7 +173,7 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
     </div>
     <div id="net" hidden>
       <div class="row"><button class="go" id="mkRoom">開一個房間</button><input id="roomIn" inputmode="numeric" maxlength="4" placeholder="房號" aria-label="房號"><button id="joinRoom">加入</button></div>
-      <div class="row"><span class="lbl" id="netMsg">開房間後，把連結傳給朋友，兩個人就能同時捏同一顆。</span><button id="copyLink" hidden>複製連結</button></div>
+      <div class="row"><span class="lbl" id="netMsg">開房間後，把連結傳給朋友，兩個人就能同時捏同一顆。</span><button id="copyLink" hidden>複製連結</button><button id="leaveRoom" hidden>🚪 離開房間</button></div>
     </div>
   </div>
 </div>
@@ -2361,8 +2361,20 @@ function shareRecipe() { if (sock && roomCode && step === SQ) sock.emit('recipe'
 function showRoom(code) {
   roomCode = code; const link = location.origin + location.pathname + '?room=' + code;
   $('#netMsg').textContent = `房號 ${code}，把連結傳給朋友：${link}`; $('#copyLink').hidden = false; $('#copyLink').onclick = () => { navigator.clipboard.writeText(link).then(() => $('#copyLink').textContent = '已複製', () => {}); };
+  $('#leaveRoom').hidden = false; $('#mkRoom').hidden = $('#joinRoom').hidden = $('#roomIn').hidden = true;
   netStatus();
 }
+// 離開房間：通知伺服器、清掉朋友的手指，變回自己一個人捏（這顆捏捏留著繼續玩）
+function leaveRoom() {
+  if (sock && roomCode) sock.emit('leave');
+  roomCode = null; peerN = 1;
+  for (const r of remotes.values()) pet.remove(r.marker); remotes.clear();
+  history.replaceState(null, '', location.pathname);
+  $('#netMsg').textContent = '已離開房間，現在是自己一個人捏。'; $('#copyLink').hidden = $('#leaveRoom').hidden = true; $('#copyLink').textContent = '複製連結';
+  $('#mkRoom').hidden = $('#joinRoom').hidden = $('#roomIn').hidden = false; $('#roomIn').value = '';
+  netStatus(); clack();
+}
+$('#leaveRoom').onclick = leaveRoom;
 $('#netBtn').onclick = () => { $('#net').hidden = !$('#net').hidden; $('#tune').hidden = true; };
 $('#tuneBtn').onclick = () => { $('#tune').hidden = !$('#tune').hidden; $('#net').hidden = true; };
 const tuneText = () => `手感設定（${fillKey}）：` + Object.entries(TUNE).map(([k, v]) => `${k}=${v.toFixed(2)}`).join(' ');

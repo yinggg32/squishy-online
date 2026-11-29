@@ -92,6 +92,13 @@ function newCode() {
   do { code = String(Math.floor(1000 + Math.random() * 9000)); } while (rooms.has(code));
   return code;
 }
+function emptyCheck(code) {
+  const left = io.sockets.adapter.rooms.get(code);
+  if (!left || left.size === 0) {
+    const room = rooms.get(code);
+    if (room) { clearTimeout(room.timer); room.timer = setTimeout(() => { rooms.delete(code); console.log(`[${code}] 沒人了，關房`); }, 10 * 60 * 1000); }
+  }
+}
 function broadcastPeers(code) {
   const ids = [...(io.sockets.adapter.rooms.get(code) || [])];
   io.to(code).emit('peers', { n: ids.length, ids });
@@ -99,8 +106,9 @@ function broadcastPeers(code) {
 
 io.on('connection', socket => {
   // 開房：帶著自己現在這顆捏捏的配方
+  const leaveOld = () => { const old = socket.data.room; if (old) { socket.leave(old); socket.data.room = null; broadcastPeers(old); emptyCheck(old); } };
   socket.on('create', (recipe, cb) => {
-    const code = newCode();
+    leaveOld(); const code = newCode();
     rooms.set(code, { recipe, events: [], timer: null });
     socket.join(code); socket.data.room = code;
     cb && cb({ code });
@@ -113,7 +121,7 @@ io.on('connection', socket => {
     const room = rooms.get(code);
     if (!room) return cb && cb({ error: '找不到這個房間，確認一下房號？' });
     if (room.timer) { clearTimeout(room.timer); room.timer = null; }
-    socket.join(code); socket.data.room = code;
+    if (socket.data.room !== code) leaveOld(); socket.join(code); socket.data.room = code;
     cb && cb({ recipe: room.recipe, events: room.events });
     broadcastPeers(code);
     console.log(`[${code}] 有人加入`);
@@ -141,14 +149,15 @@ io.on('connection', socket => {
 
   socket.on('ping2', cb => cb && cb());
 
+  // 離開房間（不用斷線）：退出房間、通知其他人人數變了；沒人了就 10 分鐘後關房
+  socket.on('leave', () => {
+    const code = socket.data.room; if (!code) return;
+    socket.leave(code); socket.data.room = null; broadcastPeers(code); emptyCheck(code);
+  });
+
   socket.on('disconnect', () => {
     const code = socket.data.room; if (!code) return;
-    broadcastPeers(code);
-    const left = io.sockets.adapter.rooms.get(code);
-    if (!left || left.size === 0) {
-      const room = rooms.get(code);
-      if (room) room.timer = setTimeout(() => { rooms.delete(code); console.log(`[${code}] 沒人了，關房`); }, 10 * 60 * 1000);
-    }
+    broadcastPeers(code); emptyCheck(code);
   });
 });
 
