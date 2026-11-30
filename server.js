@@ -135,7 +135,7 @@ io.on('connection', socket => {
   });
 
   // 按壓：高頻、只轉送不保存
-  socket.on('press', d => { if (socket.data.room) socket.to(socket.data.room).emit('press', { ...d, id: socket.id }); });
+  socket.on('press', d => { if (socket.data.room) socket.to(socket.data.room).volatile.emit('press', { ...d, id: socket.id }); });
   socket.on('release', () => { if (socket.data.room) socket.to(socket.data.room).emit('release', { id: socket.id }); });
 
   // 碎裂事件：轉送 + 保存（讓晚加入的人也看到一樣的裂痕）

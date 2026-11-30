@@ -2017,8 +2017,12 @@ function updateDip(dt) {
   }
   if (t >= 1) { dipT = -1; pet.position.y = 0; bowl.visible = false; shadow.visible = true; setStep(step === SQ ? SQ : 4); }
 }
-let crispNow = 1, worn = false;
+let crispNow = 1, worn = false; const _rt = new THREE.Vector3();
 function update(dt) {
+  for (const r of remotes.values()) if (r.finger && r.ft && r.press.on) {
+    const lead = Math.min(.12, (performance.now() - r.ftT) / 1000 + .05); // 往前預測最多 0.12 秒
+    _rt.copy(r.ft).addScaledVector(r.fv, lead); r.finger.c.lerp(_rt, 1 - Math.exp(-dt * 22));
+  }
   const F = FILLS[fillKey];
   if (dripGrow < 1) { dripGrow = Math.min(1, dripGrow + dt / 1.6); buildWax(); dirty = true; if (step === SQ) syncBody(); } // 剛沾完：蠟慢慢往下流
   // 可回收的脆度：整顆殼平均還剩多少沒被捏細；捏細的地方就不再脆
@@ -2294,7 +2298,7 @@ function netTick() {
   const now = performance.now(); if (now - lastSend < 33) return; lastSend = now;
   const f = fingers.get(primaryId) || fingers.values().next().value; if (!f || !f.tip || !f.dirL) return;
   const q = a => a.toArray().map(v => +v.toFixed(3));
-  sock.emit('press', { c: q(f.tip), fd: q(f.dirL), d: q(f.rest), depth: +f.depth.toFixed(3), r: +f.r.toFixed(3), p: +pressure.toFixed(2) });
+  sock.volatile.emit('press', { c: q(f.tip), fd: q(f.dirL), d: q(f.rest), depth: +f.depth.toFixed(3), r: +f.r.toFixed(3), p: +pressure.toFixed(2) });
 }
 function recipe() {
   const nz = []; Hmap.forEach((v, i) => { if (Math.abs(v) > .001) nz.push(i, +v.toFixed(3)); });
@@ -2344,9 +2348,18 @@ async function connect() {
   sock = io({ transports: ['websocket', 'polling'] });
   sock.on('press', d => {
     const r = remoteOf(d.id); r.press.on = true; r.press.dir.set(...d.d).normalize(); r.press.depth = d.depth; r.press.r = d.r; r.press.p = d.p; r.seen = performance.now();
-    if (d.c && d.fd) { if (!r.finger) r.finger = { c: new THREE.Vector3(), dir: new THREE.Vector3(), r: d.r }; r.finger.c.set(...d.c); r.finger.dir.set(...d.fd).normalize(); r.finger.r = d.r; }
+    if (d.c && d.fd) {
+      // 朋友的手指：收到的是「目標位置」，每一幀滑過去，並照移動速度往前預測一點，網路慢也不會一格一格跳
+      const now = performance.now(), fresh = !r.finger || !r.wasOn;
+      if (!r.finger) r.finger = { c: new THREE.Vector3(), dir: new THREE.Vector3(), r: d.r };
+      if (!r.ft) { r.ft = new THREE.Vector3(); r.fv = new THREE.Vector3(); r.ftT = now; }
+      const nt = new THREE.Vector3(...d.c), gap = Math.max(16, now - r.ftT) / 1000;
+      if (fresh) { r.fv.set(0, 0, 0); r.finger.c.copy(nt); } else r.fv.copy(nt).sub(r.ft).divideScalar(gap).clampLength(0, 6);
+      r.ft.copy(nt); r.ftT = now; r.finger.dir.set(...d.fd).normalize(); r.finger.r = d.r;
+    }
+    r.wasOn = true;
   });
-  sock.on('release', d => { const r = remotes.get(d.id); if (r) r.press.on = false; });
+  sock.on('release', d => { const r = remotes.get(d.id); if (r) { r.press.on = false; r.wasOn = false; } });
   ['crack', 'chip', 'pearl'].forEach(ev => sock.on(ev, d => applyEvent(ev, d)));
   sock.on('recipe', r => applyRecipe(r));
   sock.on('peers', d => { peerN = d.n; for (const id of [...remotes.keys()]) if (!d.ids.includes(id)) { const r = remotes.get(id); pet.remove(r.marker); remotes.delete(id); } netStatus(); });
