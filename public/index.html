@@ -115,7 +115,7 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
     <button data-preset="daifuku"><i class="dot" style="background:radial-gradient(circle at 40% 40%,#fff 40%,#ffc2d4 60%)"></i>草莓大福</button>
     <button data-preset="pudding"><i class="dot" style="background:linear-gradient(#b8641e 35%,#f7d675 36%)"></i>焦糖布丁</button>
     <button data-preset="macaron"><i class="dot" style="background:linear-gradient(#b9a7ff 35%,#fff0f6 36% 64%,#b9a7ff 65%)"></i>馬卡龍</button>
-    <button data-preset="bubble"><i class="dot" style="background:radial-gradient(circle at 40% 40%,#fffdf2 20%,#c98a5a 24%)"></i>奶茶果凍</button>
+    <button data-preset="bubble"><i class="dot" style="background:radial-gradient(circle at 50% 75%,#2a150b 22%,#c79a6e 26%)"></i>珍珠奶茶</button>
     <button data-preset="eggs"><i class="dot" style="background:radial-gradient(circle at 35% 40%,#fffdf2 18%,#b5d43c 22%,#b5d43c 60%)"></i>三顆奶油蛋</button>
     <button data-preset="ice"><i class="dot" style="background:radial-gradient(circle,#fff 35%,#3fc1c6 62%)"></i>果凍脆球</button>
     <button data-preset="diy"><i class="dot" style="background:conic-gradient(#f7a8b8,#fff1c9,#b8ecd4,#ffc58a,#f7a8b8)"></i>自己做</button>
@@ -153,7 +153,8 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
     <div class="row"><span class="lbl" style="min-width:0">慢回彈、麻糬＝可回收；黏土＝捏爆；果凍包脆球＝壓到破、漏氣、揉成大理石紋；果凍奶油球＝裡面幾顆奶油球一顆顆壓破</span></div>
     <div class="row" id="fillPalRow"><span class="lbl">內餡色</span><div class="pal" id="fillPal"></div></div>
     <div class="row"><span class="lbl">加料</span>
-      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow" hidden>雪花亮片</button><button data-mix="heart" hidden>愛心亮片</button><button data-mix="gold" hidden>金箔</button><button data-mix="crystal">水晶珠</button><button data-mix="marsh">棉花糖</button><button data-mix="fruit">果粒</button><button data-mix="fizzc">跳跳糖</button><button data-mix="cream" hidden>奶油球</button></div>
+      <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow" hidden>雪花亮片</button><button data-mix="heart" hidden>愛心亮片</button><button data-mix="gold" hidden>金箔</button><button data-mix="crystal">水晶珠</button><button data-mix="marsh">棉花糖</button><button data-mix="fruit">果粒</button><button data-mix="fizzc">跳跳糖</button><button data-mix="cream" hidden>奶油球</button><button data-mix="juice">爆汁</button></div>
+    <div class="row" id="juiceRow" hidden><span class="lbl">果汁</span><div class="pal"><button class="sw sel" data-jc="mix" style="background:conic-gradient(#e8203a 0 25%,#7b2fbf 0 50%,#ff8a00 0 75%,#5cc23a 0)" title="綜合"></button><button class="sw" data-jc="#e8203a" style="background:#e8203a" title="草莓"></button><button class="sw" data-jc="#7b2fbf" style="background:#7b2fbf" title="葡萄"></button><button class="sw" data-jc="#ff8a00" style="background:#ff8a00" title="柳橙"></button><button class="sw" data-jc="#5cc23a" style="background:#5cc23a" title="青蘋果"></button></div></div>
     <div class="row"><span class="lbl">畫筆</span><div class="pal" id="paintPal"></div><button id="eraser">🧽 橡皮擦</button><button id="paintUndo" disabled>↶</button></div>
     <div class="row"><span class="lbl">粗細</span><input type="range" id="psize" min="4" max="40" value="12" aria-label="畫筆粗細"><button id="clearPaint">清除</button><button id="back2">上一步</button><button class="go" id="to4">下一步</button></div>
   </div>
@@ -208,6 +209,7 @@ const FILLS = {
 };
 const SHAPES = {
   ball: { scale: [1, 1, 1], taper: 0, lean: 0 },
+  cup: { scale: [.86, 1.08, .86], taper: -.16, lean: 0, superq: [1, 1, 1, 5] },
   jball: { scale: [.62, .62, .62], taper: 0, lean: 0 },
   egg: { scale: [.88, 1.16, .88], taper: .13, lean: 0 },
   mango: { scale: [.95, 1.12, .82], taper: .1, lean: .08 },
@@ -228,7 +230,7 @@ const PRESETS = {
   daifuku: { shape: 'daifuku', snd: 'crisp', fill: 'mochi', fc: '#fff8f4', mix: ['berry'], wax: '#ffffff', tr: .8, dips: 1, drip: false, type: 'reuse', desc: '草莓大福：白麻糬頂上一顆草莓，對準草莓按住，壓到爆汁，紅色果汁在麻糬上暈開' },
   pudding: { shape: 'pudding', snd: 'thick', fill: 'clay', fc: '#f7d675', mix: [], wax: '#ffffff', tr: .75, dips: 1, drip: false, skin: 'pudding', chip: '#e9b24a', type: 'burst', desc: '焦糖布丁：焦糖殼剝開，裡面是蛋黃色的布丁黏土' },
   macaron: { shape: 'macaron', snd: 'sandy', fill: 'shake', fc: '#fff0f6', mix: ['heart'], wax: '#ffffff', tr: .2, dips: 2, drip: false, skin: 'macaron', chip: '#c4b4ff', type: 'reuse', desc: '馬卡龍：薰衣草色的酥殼，沙沙地碎掉，裡面是奶霜色的慢回彈' },
-  bubble: { shape: 'ball', fill: 'gel', fc: '#c98a5a', mix: ['cream', 'crystal'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '奶茶果凍：茶色果凍裡有奶油球和水晶珠，壓破奶油球就像奶茶加奶' },
+  bubble: { shape: 'cup', fill: 'gel', fc: '#c79a6e', mix: ['boba', 'cream', 'straw'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '珍珠奶茶：奶茶色果凍杯，杯底沉著黑糖珍珠、插著吸管；壓破奶油球就像奶茶加奶，珍珠捏起來 QQ 的' },
   eggs: { shape: 'ball', fill: 'gel', fc: '#b5d43c', mix: ['cream', 'confetti'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '綠色果凍裡有三顆奶油球：對準一顆按住，壓到撐不住就破掉、白色湧出來；再揉，把整顆填滿' },
   ice: { shape: 'jball', fill: 'jcore', fc: '#f7f7f3', mix: ['snow'], wax: '#ffffff', tr: .25, dips: 1, dark: true, snd: 'thick', jelly: '#3fc1c6', type: 'burst', desc: '透明果凍裡包著一顆白色脆皮球：捏到白球外殼裂出細紋、碎開，白色的球和碎殼被揉進果凍裡變成大理石紋' },
   butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#f5d36a', mix: [], wax: '#ffffff', tr: .74, dips: 1, type: 'reuse', bodyLabel: 'BUTTER', desc: '黃色奶油條外面包一層白色薄脆：捏下去薄脆碎裂、慢慢掉光，掉光就按「回收重沾」' },
@@ -244,7 +246,7 @@ const FILL_PAL = [['#fffaf0', '牛奶'], ['#fff1d6', '奶油'], ['#f6deb0', '麵
   ['#e2b07a', '焦糖'], ['#a87452', '奶茶'], ['#6b4430', '巧克力'], ['#4b4643', '黑芝麻']];
 const PALETTE = ['#ffffff', '#f7a8b8', '#ff5c7a', '#ffb066', '#ffd95a', '#fff1c9', '#b8e986', '#5fbf3a', '#9ee6c4', '#7ad3ff', '#4f7ee8', '#c9b6f2', '#9b6bd6', '#8d5b3e', '#2b2330'];
 const CLEAR_ONLY = ['snow', 'heart', 'gold']; // 浮在裡面的亮片：只有透明果凍看得到
-const MIXN = { berry: 1, block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3, heart: 60, gold: 45, crystal: 14, marsh: 10, fruit: 16, fizzc: 220 };
+const MIXN = { juice: 3, boba: 18, straw: 1, berry: 1, block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3, heart: 60, gold: 45, crystal: 14, marsh: 10, fruit: 16, fizzc: 220 };
 const MAXC = 64, SQ = 5;
 
 /* ================= 種子亂數（連線同步用） ================= */
@@ -672,6 +674,7 @@ const paintTex = new THREE.CanvasTexture(paintCv); paintTex.colorSpace = THREE.S
 const photoCv = document.createElement('canvas'); photoCv.width = PW; photoCv.height = PH;
 const shellArtCv = document.createElement('canvas'); shellArtCv.width = PW; shellArtCv.height = PH;
 const photoShellCv = document.createElement('canvas'); photoShellCv.width = PW; photoShellCv.height = PH; // 照片印在蠟上的那份
+const juiceCv = document.createElement('canvas'); juiceCv.width = 1024; juiceCv.height = 512; const jctx = juiceCv.getContext('2d'); // 爆汁：內餡上暈開，也從薄脆滲出來
 const waxPaintCv = document.createElement('canvas'); waxPaintCv.width = PW; waxPaintCv.height = PH; const wpx = waxPaintCv.getContext('2d'); // 沾完蠟後畫在蠟上的
 let waxPainted = false, waxPaintAt = 0; // 在第幾層蠟上畫的：之後再沾的蠟會蓋在圖上面
 const shellArtTex = new THREE.CanvasTexture(shellArtCv); shellArtTex.colorSpace = THREE.SRGBColorSpace;
@@ -742,6 +745,7 @@ let NC = 48;
 const U = { uSeeds: { value: cellSeeds }, uState: { value: cellState }, uN: { value: NC }, uSeam: { value: .03 }, uTr: { value: 0 }, uBump: { value: .22 }, uWhite: { value: 0 }, uPit: { value: new THREE.Color(0) }, uDark: { value: 0 }, uThermo: { value: 0 }, uHeat: { value: heatTex }, uHeatCol: { value: new THREE.Color(0xffe95c) }, uCrk: { value: crkTex }, uFine: { value: 0 }, uLay: { value: [new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1)] }, uNL: { value: 1 }, uLine: { value: new THREE.Color(1, 1, 1) } };
 const waxPaintTex = new THREE.CanvasTexture(waxPaintCv); waxPaintTex.colorSpace = THREE.SRGBColorSpace; waxPaintTex.wrapS = THREE.RepeatWrapping; waxPaintTex.generateMipmaps = false; waxPaintTex.minFilter = THREE.LinearFilter;
 U.uWaxP = { value: waxPaintTex }; U.uWaxOn = { value: 0 };
+const juiceTex = new THREE.CanvasTexture(juiceCv); juiceTex.colorSpace = THREE.SRGBColorSpace; juiceTex.wrapS = THREE.RepeatWrapping; juiceTex.generateMipmaps = false; juiceTex.minFilter = THREE.LinearFilter; U.uJuice = { value: juiceTex };
 const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .38, clearcoat: .35, clearcoatRoughness: .25, ior: 1.44, thickness: .6, sheen: .35, sheenRoughness: .5, sheenColor: new THREE.Color(0xffffff), attenuationDistance: .8 });
 const crackShader = Uo => sh => {
   Object.assign(sh.uniforms, Uo);
@@ -813,9 +817,10 @@ float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   .replace('#include <map_fragment>', '#ifdef USE_MAP\n  { vec3 md = normalize(vDir); diffuseColor *= texture2D(map, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5)); }\n#endif' + (Uo.uWaxP ? `
   float waxPA = 0.0;
   { vec3 md = normalize(vDir); vec4 wp = texture2D(uWaxP, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5));
-    waxPA = wp.a * uWaxOn; diffuseColor.rgb = mix(diffuseColor.rgb, wp.rgb, waxPA); }` : ''))
+    waxPA = wp.a * uWaxOn; diffuseColor.rgb = mix(diffuseColor.rgb, wp.rgb, waxPA);
+    vec4 jp = texture2D(uJuice, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5)); float ja = min(1.0, jp.a * 1.4) * .8; diffuseColor.rgb = mix(diffuseColor.rgb, jp.rgb, ja); waxPA = max(waxPA, ja); }` : ''))
   .replace('#include <transmission_fragment>', Uo.uWaxP ? THREE.ShaderChunk.transmission_fragment.replace('material.transmission = transmission;', 'material.transmission = transmission * (1.0 - waxPA);') : '#include <transmission_fragment>');
-  if (Uo.uWaxP) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uWaxP; uniform float uWaxOn;');
+  if (Uo.uWaxP) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uWaxP; uniform float uWaxOn; uniform sampler2D uJuice;');
 };
 shellMat.onBeforeCompile = crackShader(U);
 const shell = new THREE.Mesh(shellGeo, shellMat); pet.add(shell);
@@ -861,6 +866,10 @@ const BLOCK_C = [0xe8423f, 0xffc928, 0x3d7bea, 0x3dbb6a, 0xffffff], BEAD_C = [0x
 let mixItems = [];
 // 星星、雪花亮片
 const creamGeo = new THREE.SphereGeometry(.34, 32, 24);
+const sacGeo = new THREE.SphereGeometry(.17, 24, 16); // 藏在內餡裡的爆汁球
+const bobaGeo = new THREE.SphereGeometry(.105, 18, 12), bobaMat = new THREE.MeshPhysicalMaterial({ color: 0x24120a, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, sheen: .4, sheenColor: new THREE.Color(0x6b3a1e) }); // 黑糖珍珠
+function makeStraw() { const g = new THREE.Group(), m = new THREE.MeshPhysicalMaterial({ color: 0xff7fa8, roughness: .2, clearcoat: 1, transparent: true, opacity: .92, side: THREE.DoubleSide });
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, 1.6, 24, 1, true), m); g.add(c); const rim = new THREE.Mesh(new THREE.TorusGeometry(.085, .012, 8, 24), m); rim.rotation.x = Math.PI / 2; rim.position.y = .8; g.add(rim); return g; }
 // 草莓：尖尖的心形旋轉體＋表面的籽＋綠色蒂頭
 function makeBerry() {
   const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, y = -.36 + .7 * t; pts.push(new THREE.Vector2(Math.max(.001, .3 * Math.sin(Math.PI * Math.pow(t, .75)) * (1 - .25 * t)), y)); }
@@ -874,9 +883,9 @@ function makeBerry() {
   const o = new THREE.Group(); o.add(body, leaves); o.userData.body = body; return o;
 }
 // 草莓爆汁：在內餡上一圈一圈暈開的紅色果汁
-const juiceCv = document.createElement('canvas'); juiceCv.width = 1024; juiceCv.height = 512; const jctx = juiceCv.getContext('2d');
 const juices = [];
-function juiceBurst(dir) { juices.push({ dir: dir.clone(), t: 0, seed: R() * 99 }); squish(AC ? AC.currentTime : 0, .3, 200, 900, .3, 5); setTimeout(() => squish(AC ? AC.currentTime : 0, .12, 600, 1600, .12, 9), 90); buzz([30, 30, 60]); }
+let juiceCol = 'mix'; const JUICE_C = ['#e8203a', '#7b2fbf', '#ff8a00', '#5cc23a'];
+function juiceBurst(dir, col = '#e01e3c') { const c = new THREE.Color(col); juices.push({ dir: dir.clone(), t: 0, seed: R() * 99, c: [c.r, c.g, c.b].map(v => Math.round(v * 255)) }); squish(AC ? AC.currentTime : 0, .3, 200, 900, .3, 5); setTimeout(() => squish(AC ? AC.currentTime : 0, .12, 600, 1600, .12, 9), 90); buzz([30, 30, 60]); }
 function stepJuice(dt) {
   if (!juices.length) return;
   for (let i = juices.length - 1; i >= 0; i--) {
@@ -884,9 +893,9 @@ function stepJuice(dt) {
     const u = ((Math.atan2(J.dir.z, -J.dir.x) / (2 * Math.PI)) % 1 + 1) % 1, v = 1 - Math.acos(Math.max(-1, Math.min(1, J.dir.y))) / Math.PI;
     const cx = u * 1024, cy = (1 - v) * 512, rr = mulberry32(Math.floor(J.seed * 1000 + J.t * 30));
     for (let n = 0; n < 6; n++) { const a = rr() * 6.283, d = (40 + 170 * k) * Math.sqrt(rr()), r = 10 + 26 * (1 - k) + rr() * 12;
-      const x = cx + Math.cos(a) * d * 1.6, y = cy + Math.sin(a) * d * .7; jctx.fillStyle = `rgba(${200 + rr() * 40 | 0},${20 + rr() * 30 | 0},${45 + rr() * 30 | 0},${.34 * (1 - k * .5)})`;
+      const x = cx + Math.cos(a) * d * 1.6, y = cy + Math.sin(a) * d * .7; const J0 = J.c, jt = rr() * 40 - 20; jctx.fillStyle = `rgba(${Math.max(0, Math.min(255, J0[0] + jt)) | 0},${Math.max(0, Math.min(255, J0[1] + jt)) | 0},${Math.max(0, Math.min(255, J0[2] + jt)) | 0},${.34 * (1 - k * .5)})`;
       jctx.beginPath(); jctx.ellipse(((x % 1024) + 1024) % 1024, Math.max(0, Math.min(511, y)), r * 1.5, r, a, 0, 7); jctx.fill(); }
-    composePaint(); if (J.t > 1.3) juices.splice(i, 1);
+    composePaint(); juiceTex.needsUpdate = true; if (J.t > 1.3) juices.splice(i, 1);
   }
 }
 // 更多配料
@@ -1005,6 +1014,9 @@ function buildMix() {
       else if (kind === 'snow') o = new THREE.Mesh(i % 3 ? starGeo : flakeGeo, snowMat[i % 3]);
       else if (kind === 'cream') o = new THREE.Mesh(creamGeo, creamMat);
       else if (kind === 'berry') o = makeBerry();
+      else if (kind === 'juice') { const col = juiceCol === 'mix' ? JUICE_C[i % 4] : juiceCol; o = new THREE.Mesh(sacGeo, new THREE.MeshPhysicalMaterial({ color: col, roughness: .1, clearcoat: 1, transparent: true, opacity: .85 })); o.userData.col = col; }
+      else if (kind === 'boba') o = new THREE.Mesh(bobaGeo, bobaMat);
+      else if (kind === 'straw') o = makeStraw();
       else if (kind === 'heart') o = new THREE.Mesh(heartGeo, heartMat[i % 3]);
       else if (kind === 'gold') o = new THREE.Mesh(goldGeo, goldMat);
       else if (kind === 'crystal') o = new THREE.Mesh(crystalGeo, crystalMat[i % 4]);
@@ -1016,7 +1028,10 @@ function buildMix() {
       if (kind === 'cream') { const D = [[-.55, .42, .25], [.6, .3, .25], [.02, -.6, .25]][i]; dir.set(...D).normalize();
         const thin = radiusScale(0, 0, 1), sc = Math.max(.42, Math.min(1, thin * .62 / .34)); o.scale.setScalar(sc); o.userData.base = sc; }
       if (kind === 'berry') { dir.set(.12, 1, .35).normalize(); o.userData.base = 1; } // 草莓從大福頂上露出半顆
-      mixGroup.add(o); mixItems.push({ o, dir, r: kind === 'cream' ? .45 : kind === 'berry' ? 1.02 : r, kind, alive: true, spin: (r2() - .5) * 2, stress: 0, pop: 0 });
+      if (kind === 'juice') { const D = [[0, .15, 1], [-.65, .35, .65], [.62, -.35, .65]][i]; dir.set(...D).normalize(); o.userData.base = 1; } // 爆汁球藏在正面附近，按得到
+      if (kind === 'boba') { dir.y = -.45 - .55 * Math.abs(dir.y); dir.normalize(); } // 珍珠沉在杯底
+      if (kind === 'straw') { dir.set(.22, 1, .12).normalize(); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(.32, 1, .2).normalize()); }
+      mixGroup.add(o); mixItems.push({ o, dir, r: kind === 'cream' ? .45 : kind === 'berry' ? 1.02 : kind === 'juice' ? .62 : kind === 'straw' ? .68 : kind === 'boba' ? .5 + .38 * r2() : r, kind, alive: true, spin: (r2() - .5) * 2, stress: 0, pop: 0 });
     }
   }
 }
@@ -1473,7 +1488,7 @@ function paintLabel(txt) {
   labelTex.needsUpdate = true; labelOn = true;
 }
 function newRound(fixedSeed) {
-  smears = []; MIXJ.fill(0); mixDirty = true; leaks.length = 0; juices.length = 0; jctx.clearRect(0, 0, 1024, 512); worn = false; $('#recycle').classList.remove('pulse'); clearDebris(); CRK.fill(0); CRU.fill(0); crkData.fill(0); crkTex.needsUpdate = true; twist = 0; HEAT.fill(0); heatData.fill(0); heatTex.needsUpdate = true;
+  smears = []; MIXJ.fill(0); mixDirty = true; leaks.length = 0; juices.length = 0; jctx.clearRect(0, 0, 1024, 512); juiceTex.needsUpdate = true; worn = false; $('#recycle').classList.remove('pulse'); clearDebris(); CRK.fill(0); CRU.fill(0); crkData.fill(0); crkTex.needsUpdate = true; twist = 0; HEAT.fill(0); heatData.fill(0); heatTex.needsUpdate = true;
   seed = fixedSeed ?? ((R() * 1e6) | 0); rng = mulberry32(seed);
   $('#sd').textContent = '#' + seed;
   dents = []; active = null; pressing = false; pressure = 0; crackAcc = chipAcc = 0;
@@ -1498,7 +1513,7 @@ function setStep(n) {
   pet.visible = n !== 1;
   $('#stepbar').hidden = mode !== 'diy';
   $$('#stepbar span').forEach((s, i) => s.classList.toggle('on', i + 1 === n));
-  $('#hint').textContent = n === SQ && jellyOn ? '按住壓扁、兩指往外拉長：撐到極限，裡面的球「喀」一聲破掉漏氣；再揉，把整顆填滿白色' : n === SQ && mixItems.some(m => m.kind === 'cream') ? '對準一顆奶油球按住，壓到破掉；再揉破掉的地方，把整顆填滿' : HINTS[n];
+  $('#hint').textContent = n === SQ && jellyOn ? '按住壓扁、兩指往外拉長：撐到極限，裡面的球「喀」一聲破掉漏氣；再揉，把整顆填滿白色' : n === SQ && mixItems.some(m => m.kind === 'juice') ? '裡面藏了爆汁球：用力按住正面、左上、右下，壓到「噗」一聲果汁暈開' : n === SQ && mixItems.some(m => m.kind === 'cream') ? '對準一顆奶油球按住，壓到破掉；再揉破掉的地方，把整顆填滿' : HINTS[n];
   $('#dip').textContent = `沾一次蠟（${dips}/3）`; $('#dip').disabled = dips >= 3 || dipT >= 0; $('#to5').disabled = (dips < 1 && fillKey !== 'gel') || dipT >= 0;
 }
 function buildPal(el, get, set, pal = PALETTE) {
@@ -1523,7 +1538,7 @@ $$('[data-preset]').forEach(b => b.addEventListener('click', () => {
   audio(); $$('[data-preset]').forEach(x => x.classList.toggle('sel', x === b));
   const k = b.dataset.preset;
   if (k === 'diy') {
-    mode = 'diy'; drawnThick = null; clearWaxPaint(); $('[data-mix=cream]').hidden = $('[data-fill].sel').dataset.fill !== 'gel'; if ($('[data-fill].sel').dataset.fill !== 'gel') mixSel.delete('cream'); { const cf = ['gel', 'jcore'].includes($('[data-fill].sel').dataset.fill); for (const k of CLEAR_ONLY) { $(`[data-mix=${k}]`).hidden = !cf; if (!cf) mixSel.delete(k); } } dips = 0; layers = []; jellyOn = ['jcore'].includes($('[data-fill].sel').dataset.fill); smears = []; setSnd($('[data-snd].sel').dataset.snd); ptype = $('[data-fill].sel').dataset.fill === 'clay' ? 'burst' : 'reuse'; syncType(); thermoOn = $('#thermo').classList.contains('sel'); darkCrack = $('#darkc').classList.contains('sel'); waxTr = $('#wtr').value / 100; if (waxColor === PRESETS[presetKey].wax) waxColor = '#f7a8b8';
+    mode = 'diy'; drawnThick = null; clearWaxPaint(); $('[data-mix=cream]').hidden = $('[data-fill].sel').dataset.fill !== 'gel'; if ($('[data-fill].sel').dataset.fill !== 'gel') mixSel.delete('cream'); { const cf = ['gel', 'jcore'].includes($('[data-fill].sel').dataset.fill); for (const k of CLEAR_ONLY) { $(`[data-mix=${k}]`).hidden = !cf; if (!cf) mixSel.delete(k); } $('[data-mix=juice]').hidden = cf; if (cf) mixSel.delete('juice'); $('#juiceRow').hidden = !mixSel.has('juice'); } dips = 0; layers = []; jellyOn = ['jcore'].includes($('[data-fill].sel').dataset.fill); smears = []; setSnd($('[data-snd].sel').dataset.snd); ptype = $('[data-fill].sel').dataset.fill === 'clay' ? 'burst' : 'reuse'; syncType(); thermoOn = $('#thermo').classList.contains('sel'); darkCrack = $('#darkc').classList.contains('sel'); waxTr = $('#wtr').value / 100; if (waxColor === PRESETS[presetKey].wax) waxColor = '#f7a8b8';
     fillKey = $('[data-fill].sel').dataset.fill; fillColor = FILLS[fillKey].color; buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL);
     photo = null; clearDecor(); $('#photoPreset').classList.remove('sel'); Hmap.fill(0); sctx.clearRect(0, 0, PW, PH); pet.rotation.set(0, 0, 0);
     $$('[data-shape]').forEach(x => x.classList.remove('sel')); setOutline(OUTLINES.circle());
@@ -1866,7 +1881,7 @@ pick('fill', v => { fillKey = v; if (v !== 'clay' && v !== 'jcore' && v !== 'gel
   if (v === 'jcore' || v === 'gel') { // 預設：用第 1 步畫的形狀，只是鼓成立體；想換球形、方形再自己選
     if (shapeKey === 'outline') { if (!$('[data-js=flat]').classList.contains('sel')) setJShape('outline'); } else $$('[data-js]').forEach(b => b.classList.toggle('sel', b.dataset.js === shapeKey)); } else if (drawnThick !== null) { shapeKey = 'outline'; thick = drawnThick; drawnThick = null; } $('#to4').textContent = v === 'jcore' || v === 'gel' ? '開始捏！' : '下一步：沾蠟'; if (v === 'jcore' || v === 'gel') buildPal($('#jellyPal'), () => jellyCol, setJelly, JELLY_PAL);
   if (v === 'gel') mixSel.add('cream'); else mixSel.delete('cream'); $('[data-mix=cream]').hidden = v !== 'gel'; // 奶油球只放在看得到的透明果凍裡
-  const clearF = v === 'gel' || v === 'jcore'; for (const k of CLEAR_ONLY) { $(`[data-mix=${k}]`).hidden = !clearF; if (!clearF) mixSel.delete(k); } $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix))); $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix)));
+  const clearF = v === 'gel' || v === 'jcore'; for (const k of CLEAR_ONLY) { $(`[data-mix=${k}]`).hidden = !clearF; if (!clearF) mixSel.delete(k); } $('[data-mix=juice]').hidden = clearF; if (clearF) mixSel.delete('juice'); $('#juiceRow').hidden = !mixSel.has('juice'); // 爆汁：果凍版不要 $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix))); $$('[data-mix]').forEach(b => b.classList.toggle('sel', mixSel.has(b.dataset.mix)));
   ptype = v === 'shake' || v === 'mochi' ? 'reuse' : 'burst'; syncType(); fillColor = v === 'gel' ? jellyCol : FILLS[v].color; resetBody(); buildPal($('#fillPal'), () => fillColor, c => { fillColor = c; composePaint(); }, FILL_PAL); applyLook(); buildMix(); });
 $('#sym').onclick = () => { sym = !sym; $('#sym').classList.toggle('sel', sym); };
 $('#resetShape').onclick = () => { Hmap.fill(0); dirty = true; };
@@ -1877,9 +1892,10 @@ $('#darkc').onclick = () => { darkCrack = !darkCrack; $('#darkc').classList.togg
 $$('[data-mix]').forEach(b => b.addEventListener('click', () => {
   audio(); const k = b.dataset.mix;
   if (mixSel.has(k)) mixSel.delete(k); else mixSel.add(k);
-  b.classList.toggle('sel', mixSel.has(k)); buildMix();
-  if (mixSel.has(k)) ({ block: clack, pop: popBead, pearl: tok, confetti: tok, snow: tok, heart: tok, gold: tok, cream: plop, marsh: plop, fruit: plop, crystal: () => { if (AC) { const [g] = grainSet('glass'); playBuf(g[0], AC.currentTime, .5, 1.7); } }, fizzc: () => { for (let i = 0; i < 6; i++) crunchTick(.3); }, core: () => iceSnd(.12) })[k]();
+  b.classList.toggle('sel', mixSel.has(k)); $('#juiceRow').hidden = !mixSel.has('juice'); buildMix();
+  if (mixSel.has(k)) ({ block: clack, pop: popBead, pearl: tok, confetti: tok, snow: tok, heart: tok, gold: tok, cream: plop, juice: plop, marsh: plop, fruit: plop, crystal: () => { if (AC) { const [g] = grainSet('glass'); playBuf(g[0], AC.currentTime, .5, 1.7); } }, fizzc: () => { for (let i = 0; i < 6; i++) crunchTick(.3); }, core: () => iceSnd(.12) })[k]();
 }));
+$$('[data-jc]').forEach(b => b.onclick = () => { juiceCol = b.dataset.jc; $$('[data-jc]').forEach(x => x.classList.toggle('sel', x === b)); buildMix(); plop(); });
 $('#to3').onclick = () => { bakePhoto(); setStep(3); };
 $('#back1').onclick = () => { if (photo && PE) openPhotoEdit(); else setStep(1); };
 $('#back2').onclick = () => setStep(2);
@@ -2252,14 +2268,15 @@ function update(dt) {
   for (const m of mixItems) {
     surf(m.dir, m.r, m.o.position);
     if (m.kind === 'confetti' || m.kind === 'snow' || m.kind === 'heart' || m.kind === 'gold') m.o.rotation.y += m.spin * dt;
-    if ((m.kind === 'marsh' || m.kind === 'fruit' || m.kind === 'crystal' || m.kind === 'fizzc') && step === SQ) {
+    if ((m.kind === 'marsh' || m.kind === 'fruit' || m.kind === 'boba' || m.kind === 'crystal' || m.kind === 'fizzc') && step === SQ) {
       let near = 0; for (const pr of allPresses()) near = Math.max(near, Math.max(0, pr.dir.dot(m.dir) - .82) / .18 * (pr.p ?? pressure));
       if (m.kind === 'marsh') { m.sq = (m.sq || 0) + ((near * .55) - (m.sq || 0)) * (1 - Math.exp(-dt * (near > (m.sq || 0) ? 10 : 2.5))); m.o.scale.set(1 + m.sq * .5, 1 - m.sq, 1 + m.sq * .5); } // 棉花糖被壓扁，放開慢慢膨回來
+      if (m.kind === 'boba') { m.sq = (m.sq || 0) + ((near * .35) - (m.sq || 0)) * (1 - Math.exp(-dt * 9)); m.o.scale.set(1 + m.sq * .45, 1 - m.sq, 1 + m.sq * .45); } // 珍珠 QQ 的
       if (m.kind === 'fruit') { m.sq = (m.sq || 0) + ((near * .3) - (m.sq || 0)) * (1 - Math.exp(-dt * 12)); m.o.scale.set(1 + m.sq * .4, 1 - m.sq, 1 + m.sq * .4); if (near > .5 && R() < dt * 1) squish(AC ? AC.currentTime : 0, .05, 500, 200, .05, 4); } // 果粒：Q 彈、有一點水聲
       if (m.kind === 'crystal' && near > .35 && !m.clink) { m.clink = true; if (AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .5, 1.6 + R() * .4); } } else if (m.kind === 'crystal' && near < .1) m.clink = false; // 水晶珠互相碰到：叮
       if (m.kind === 'fizzc' && near > .2) { m.o.position.addScaledVector(randUnit(R), .006 * near); if (R() < dt * 9 * near && AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .12 + .2 * near, 1.8 + R() * .8); } } // 跳跳糖：一直劈哩啪啦
     }
-    if (m.kind === 'cream' || m.kind === 'berry') { // 果凍裡的奶油球／大福裡的草莓：按住會被壓扁，撐不住就「喀」一聲破掉、漏氣，白色湧出來
+    if (m.kind === 'cream' || m.kind === 'berry' || m.kind === 'juice') { // 果凍裡的奶油球／大福裡的草莓：按住會被壓扁，撐不住就「喀」一聲破掉、漏氣，白色湧出來
       if (m.alive && step === SQ) { let push = 0; const rb = .34 * (m.o.userData.base || 1);
         // 用手指尖到球心的距離判斷（扁的形狀從正面按也按得到裡面的球）
         const tips = []; for (const f of fingers.values()) if (f.tip) tips.push([f.tip, f.r || .3, pressure]); for (const r of remotes.values()) if (r.press.on && r.finger) tips.push([r.finger.c, r.finger.r || .3, r.press.p ?? .6]);
@@ -2267,7 +2284,8 @@ function update(dt) {
         for (const pr of allPresses()) { const v = pr.dir.dot(m.dir); if (v > .78) push = Math.max(push, (v - .78) / .22 * (pr.p ?? pressure)); }
         m.stress = push > .05 ? m.stress + dt * push * 1.4 : Math.max(0, m.stress - dt * .6);
         const b0 = m.o.userData.base || 1; m.o.scale.set(b0 * (1 + .18 * m.stress), b0 * (1 - .25 * m.stress), b0 * (1 + .18 * m.stress)); m.o.lookAt(0, 0, 0);
-        if (m.stress >= 1) { m.alive = false; if (m.kind === 'berry') juiceBurst(m.dir); else { crackle(1); buzz([25, 20, 45]); setTimeout(() => startLeak(m.dir, 1.2), 260); } } }
+        if (m.stress >= 1) { m.alive = false; if (m.kind === 'berry') juiceBurst(m.dir); else if (m.kind === 'juice') { juiceBurst(m.dir, m.o.userData.col); m.o.visible = false; } else { crackle(1); buzz([25, 20, 45]); setTimeout(() => startLeak(m.dir, 1.2), 260); } } }
+      else if (!m.alive && m.kind === 'juice') {}
       else if (!m.alive && m.kind === 'berry') { m.pop = Math.min(1, m.pop + dt * 3); const k = m.pop; m.o.scale.set(1 + .55 * k, 1 - .62 * k, 1 + .55 * k); } // 草莓被壓扁，留著一坨
       else if (!m.alive) { m.pop = Math.min(1, m.pop + dt * 1.6); const k = (1 - m.pop) * (m.o.userData.base || 1); m.o.scale.set(1.3 * (1 + m.pop) * k + .001, .5 * k + .001, 1.3 * (1 + m.pop) * k + .001); if (m.pop >= 1) m.o.visible = false; }
     }
