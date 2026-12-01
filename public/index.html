@@ -2233,6 +2233,10 @@ function update(dt) {
       }
       else chipAcc = Math.max(0, chipAcc - dt);
     }
+    // 朋友在捏：不傳聲音檔，只傳按壓事件，這邊用一樣的合成器自己發出聲音（比較小聲）
+    if (step === SQ && remotes.size) for (const r of remotes.values()) { if (!r.press.on) continue; const p = r.press.p ?? .5;
+      r.gooT = (r.gooT ?? .1) - dt * (1 + p * 1.5); if (r.gooT <= 0) { goo(p * .7); r.gooT = (fillKey === 'shake' ? .8 : .45) + R() * .3; }
+      if (mixItems.some(m => m.kind === 'block' || m.kind === 'pearl')) { r.tokT = (r.tokT ?? .2) - dt * p; if (r.tokT <= 0) { mixItems.some(m => m.kind === 'block') ? clack() : tok(); r.tokT = .2 + R() * .3; } } }
     if (onCore && step === SQ) {
       gooT -= dt * (1 + pressure * 1.5 + moveAcc * .03);
       if (gooT <= 0) { goo(pressure); gooT = (fillKey === 'shake' ? .8 : .45) + R() * .3; }
