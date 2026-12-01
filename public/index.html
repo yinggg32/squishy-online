@@ -220,7 +220,7 @@ const SHAPES = {
 const PRESETS = {
   eggs: { shape: 'ball', fill: 'gel', fc: '#b5d43c', mix: ['cream', 'confetti'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '綠色果凍裡有三顆奶油球：對準一顆按住，壓到撐不住就破掉、白色湧出來；再揉，把整顆填滿' },
   ice: { shape: 'jball', fill: 'jcore', fc: '#f7f7f3', mix: ['snow'], wax: '#ffffff', tr: .25, dips: 1, dark: true, snd: 'thick', jelly: '#3fc1c6', type: 'burst', desc: '透明果凍裡包著一顆白色脆皮球：捏到白球外殼裂出細紋、碎開，白色的球和碎殼被揉進果凍裡變成大理石紋' },
-  butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#f5d36a', mix: [], wax: '#f6a9cb', tr: .15, dips: 1, type: 'reuse', label: 'BUTTER', desc: '可回收：兩指轉動＝擰轉，殼越捏越細，最後碎屑整個掉光；掉光就按「回收重沾」' },
+  butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#f5d36a', mix: [], wax: '#ffffff', tr: .74, dips: 1, type: 'reuse', bodyLabel: 'BUTTER', desc: '黃色奶油條外面包一層白色薄脆：捏下去薄脆碎裂、慢慢掉光，掉光就按「回收重沾」' },
   melon: { shape: 'melon', snd: 'sandy', fill: 'clay', fc: '#efd29a', mix: [], wax: '#fff3d2', tr: .05, dips: 2, drip: false, skin: 'melon', chip: '#e9b057', type: 'burst', desc: '捏爆型：裡面是黏土，剝下來的酥皮會黏上去，越揉越混成一團' },
   apple: { shape: 'apple', snd: 'glass', fill: 'clay', fc: '#ecebb0', mix: [], wax: '#d8f7b0', tr: .06, dips: 2, drip: false, skin: 'apple', chip: '#7cc544', desc: '青蘋果：上面有梗和葉子，捏下去裂出白色的紋' },
   lemon: { shape: 'lemon', snd: 'glass', fill: 'clay', fc: '#f8d82a', mix: [], wax: '#ffc800', tr: .1, dips: 2, desc: '檸檬蠟殼，按下去白色裂紋一圈圈散開' },
@@ -688,7 +688,7 @@ function presetFlesh(g, k) {
   }
 }
 function composePaint() { pctx.fillStyle = fillKey === 'gel' ? '#' + new THREE.Color(fillColor).lerp(new THREE.Color(0xffffff), (mode === 'preset' ? PRESETS[presetKey].mix.includes('cream') : mixSel.has('cream')) ? .4 : .7).getHexString() : fillColor; // 透明果凍：顏色主要靠厚度吸收，表面淡一點裡面的白色才看得出來
-  pctx.fillRect(0, 0, PW, PH); if (mode === 'preset' && presetKey && fillKey !== 'gel') presetFlesh(pctx, presetKey); if (photo) pctx.drawImage(photoCv, 0, 0); pctx.drawImage(strokeCv, 0, 0); paintTex.needsUpdate = true; }
+  pctx.fillRect(0, 0, PW, PH); if (mode === 'preset' && presetKey && fillKey !== 'gel') { presetFlesh(pctx, presetKey); if (PRESETS[presetKey].bodyLabel) { pctx.save(); pctx.scale(PW / 1024, PH / 512); labelText(pctx, PRESETS[presetKey].bodyLabel); pctx.restore(); } } if (photo) pctx.drawImage(photoCv, 0, 0); pctx.drawImage(strokeCv, 0, 0); paintTex.needsUpdate = true; }
 const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .7, clearcoat: .4, transparent: true });
 // 內餡表面：細小顆粒 + 微微凹凸，讓凹痕的光影看得出來（全平滑的表面，凹下去也看不到）
 const coreU = { uClearF: { value: 0 } }; // 1 = 透明果凍：不要顆粒和凹凸
@@ -1403,6 +1403,11 @@ function presetDecor(k) {
 const labelCv = document.createElement('canvas'); labelCv.width = 1024; labelCv.height = 512;
 const labelTex = new THREE.CanvasTexture(labelCv); labelTex.colorSpace = THREE.SRGBColorSpace;
 let labelOn = false;
+function labelText(g, txt) { // 字樣：藍色 BUTTER＋小字，畫在正面
+  g.save(); g.fillStyle = '#3d6fd8'; g.font = '900 70px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.translate(1024 * .25, 512 * .5); g.scale(.62, 1); g.fillText(txt, 0, 0);
+  g.font = '700 26px system-ui, sans-serif'; g.fillText('4 oz.  SALTED', 0, 52); g.restore();
+}
 function paintLabel(txt) {
   const g = labelCv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 512);
   g.save(); g.fillStyle = '#3d6fd8'; g.font = '900 70px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
