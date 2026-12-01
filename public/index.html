@@ -230,7 +230,7 @@ const PRESETS = {
   daifuku: { shape: 'daifuku', snd: 'crisp', fill: 'mochi', fc: '#fff8f4', mix: ['berry'], wax: '#ffffff', tr: .8, dips: 1, drip: false, type: 'reuse', desc: '草莓大福：白麻糬頂上一顆草莓，對準草莓按住，壓到爆汁，紅色果汁在麻糬上暈開' },
   pudding: { shape: 'pudding', snd: 'thick', fill: 'clay', fc: '#f7d675', mix: [], wax: '#ffffff', tr: .75, dips: 1, drip: false, skin: 'pudding', chip: '#e9b24a', type: 'burst', desc: '焦糖布丁：焦糖殼剝開，裡面是蛋黃色的布丁黏土' },
   macaron: { shape: 'macaron', snd: 'sandy', fill: 'shake', fc: '#fff0f6', mix: ['heart'], wax: '#ffffff', tr: .2, dips: 2, drip: false, skin: 'macaron', chip: '#c4b4ff', type: 'reuse', desc: '馬卡龍：薰衣草色的酥殼，沙沙地碎掉，裡面是奶霜色的慢回彈' },
-  bubble: { shape: 'cup', fill: 'gel', fc: '#c79a6e', mix: ['boba', 'cream', 'straw'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '珍珠奶茶：奶茶色果凍杯，杯底沉著黑糖珍珠、插著吸管；壓破奶油球就像奶茶加奶，珍珠捏起來 QQ 的' },
+  bubble: { shape: 'cup', fill: 'gel', fc: '#c79a6e', mix: ['boba', 'straw'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', type: 'reuse', desc: '珍珠奶茶：奶茶色果凍杯，杯底沉著一顆顆黑糖珍珠；隔著果凍按珍珠，QQ 的被擠開、壓扁又彈回來' },
   eggs: { shape: 'ball', fill: 'gel', fc: '#b5d43c', mix: ['cream', 'confetti'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', desc: '綠色果凍裡有三顆奶油球：對準一顆按住，壓到撐不住就破掉、白色湧出來；再揉，把整顆填滿' },
   ice: { shape: 'jball', fill: 'jcore', fc: '#f7f7f3', mix: ['snow'], wax: '#ffffff', tr: .25, dips: 1, dark: true, snd: 'thick', jelly: '#3fc1c6', type: 'burst', desc: '透明果凍裡包著一顆白色脆皮球：捏到白球外殼裂出細紋、碎開，白色的球和碎殼被揉進果凍裡變成大理石紋' },
   butter: { shape: 'butter', snd: 'crisp', fill: 'shake', fc: '#f5d36a', mix: [], wax: '#ffffff', tr: .74, dips: 1, type: 'reuse', bodyLabel: 'BUTTER', desc: '黃色奶油條外面包一層白色薄脆：捏下去薄脆碎裂、慢慢掉光，掉光就按「回收重沾」' },
@@ -246,7 +246,7 @@ const FILL_PAL = [['#fffaf0', '牛奶'], ['#fff1d6', '奶油'], ['#f6deb0', '麵
   ['#e2b07a', '焦糖'], ['#a87452', '奶茶'], ['#6b4430', '巧克力'], ['#4b4643', '黑芝麻']];
 const PALETTE = ['#ffffff', '#f7a8b8', '#ff5c7a', '#ffb066', '#ffd95a', '#fff1c9', '#b8e986', '#5fbf3a', '#9ee6c4', '#7ad3ff', '#4f7ee8', '#c9b6f2', '#9b6bd6', '#8d5b3e', '#2b2330'];
 const CLEAR_ONLY = ['snow', 'heart', 'gold']; // 浮在裡面的亮片：只有透明果凍看得到
-const MIXN = { juice: 3, boba: 18, straw: 1, berry: 1, block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3, heart: 60, gold: 45, crystal: 14, marsh: 10, fruit: 16, fizzc: 220 };
+const MIXN = { juice: 3, boba: 20, straw: 1, berry: 1, block: 9, pop: 14, pearl: 16, confetti: 150, snow: 90, cream: 3, heart: 60, gold: 45, crystal: 14, marsh: 10, fruit: 16, fizzc: 220 };
 const MAXC = 64, SQ = 5;
 
 /* ================= 種子亂數（連線同步用） ================= */
@@ -674,7 +674,7 @@ const paintTex = new THREE.CanvasTexture(paintCv); paintTex.colorSpace = THREE.S
 const photoCv = document.createElement('canvas'); photoCv.width = PW; photoCv.height = PH;
 const shellArtCv = document.createElement('canvas'); shellArtCv.width = PW; shellArtCv.height = PH;
 const photoShellCv = document.createElement('canvas'); photoShellCv.width = PW; photoShellCv.height = PH; // 照片印在蠟上的那份
-const juiceCv = document.createElement('canvas'); juiceCv.width = 1024; juiceCv.height = 512; const jctx = juiceCv.getContext('2d'); // 爆汁：內餡上暈開，也從薄脆滲出來
+const juiceCv = document.createElement('canvas'); juiceCv.width = 512; juiceCv.height = 256; const jctx = juiceCv.getContext('2d'); // 爆汁：內餡上暈開，也從薄脆滲出來
 const waxPaintCv = document.createElement('canvas'); waxPaintCv.width = PW; waxPaintCv.height = PH; const wpx = waxPaintCv.getContext('2d'); // 沾完蠟後畫在蠟上的
 let waxPainted = false, waxPaintAt = 0; // 在第幾層蠟上畫的：之後再沾的蠟會蓋在圖上面
 const shellArtTex = new THREE.CanvasTexture(shellArtCv); shellArtTex.colorSpace = THREE.SRGBColorSpace;
@@ -815,12 +815,12 @@ float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(crackGlow * (.18 + .8 * uTr)) + uHeatCol * heatV * .22 * uThermo;')
   // 貼圖用方向逐像素算座標（不用 uv）：uv 在接縫的三角形會把整張圖擠成一條
   .replace('#include <map_fragment>', '#ifdef USE_MAP\n  { vec3 md = normalize(vDir); diffuseColor *= texture2D(map, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5)); }\n#endif' + (Uo.uWaxP ? `
-  float waxPA = 0.0;
+  float waxPA = 0.0, juiceA = 0.0;
   { vec3 md = normalize(vDir); vec4 wp = texture2D(uWaxP, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5));
     waxPA = wp.a * uWaxOn; diffuseColor.rgb = mix(diffuseColor.rgb, wp.rgb, waxPA);
-    vec4 jp = texture2D(uJuice, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5)); float ja = min(1.0, jp.a * 1.4) * .8; diffuseColor.rgb = mix(diffuseColor.rgb, jp.rgb, ja); waxPA = max(waxPA, ja); }` : ''))
+    vec4 jp = texture2D(uJuice, vec2(fract(.5 - atan(md.z, md.x) / 6.2831853), atan(md.y, length(md.xz)) / 3.14159265 + .5)); float ja = min(1.0, jp.a * 1.4) * .8; diffuseColor.rgb = mix(diffuseColor.rgb, jp.rgb, ja); waxPA = max(waxPA, ja); juiceA = ja; }` : ''))
   .replace('#include <transmission_fragment>', Uo.uWaxP ? THREE.ShaderChunk.transmission_fragment.replace('material.transmission = transmission;', 'material.transmission = transmission * (1.0 - waxPA);') : '#include <transmission_fragment>');
-  if (Uo.uWaxP) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uWaxP; uniform float uWaxOn; uniform sampler2D uJuice;');
+  if (Uo.uWaxP) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uWaxP; uniform float uWaxOn; uniform sampler2D uJuice;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .04, juiceA);'); // 果汁的地方濕亮亮的
 };
 shellMat.onBeforeCompile = crackShader(U);
 const shell = new THREE.Mesh(shellGeo, shellMat); pet.add(shell);
@@ -867,7 +867,7 @@ let mixItems = [];
 // 星星、雪花亮片
 const creamGeo = new THREE.SphereGeometry(.34, 32, 24);
 const sacGeo = new THREE.SphereGeometry(.17, 24, 16); // 藏在內餡裡的爆汁球
-const bobaGeo = new THREE.SphereGeometry(.105, 18, 12), bobaMat = new THREE.MeshPhysicalMaterial({ color: 0x24120a, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, sheen: .4, sheenColor: new THREE.Color(0x6b3a1e) }); // 黑糖珍珠
+const bobaGeo = new THREE.SphereGeometry(.13, 20, 14), bobaMat = new THREE.MeshPhysicalMaterial({ color: 0x24120a, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, sheen: .4, sheenColor: new THREE.Color(0x6b3a1e) }); // 黑糖珍珠
 function makeStraw() { const g = new THREE.Group(), m = new THREE.MeshPhysicalMaterial({ color: 0xff7fa8, roughness: .2, clearcoat: 1, transparent: true, opacity: .92, side: THREE.DoubleSide });
   const c = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, 1.6, 24, 1, true), m); g.add(c); const rim = new THREE.Mesh(new THREE.TorusGeometry(.085, .012, 8, 24), m); rim.rotation.x = Math.PI / 2; rim.position.y = .8; g.add(rim); return g; }
 // 草莓：尖尖的心形旋轉體＋表面的籽＋綠色蒂頭
@@ -885,18 +885,63 @@ function makeBerry() {
 // 草莓爆汁：在內餡上一圈一圈暈開的紅色果汁
 const juices = [];
 let juiceCol = 'mix'; const JUICE_C = ['#e8203a', '#7b2fbf', '#ff8a00', '#5cc23a'];
-function juiceBurst(dir, col = '#e01e3c') { const c = new THREE.Color(col); juices.push({ dir: dir.clone(), t: 0, seed: R() * 99, c: [c.r, c.g, c.b].map(v => Math.round(v * 255)) }); squish(AC ? AC.currentTime : 0, .3, 200, 900, .3, 5); setTimeout(() => squish(AC ? AC.currentTime : 0, .12, 600, 1600, .12, 9), 90); buzz([30, 30, 60]); }
-function stepJuice(dt) {
-  if (!juices.length) return;
-  for (let i = juices.length - 1; i >= 0; i--) {
-    const J = juices[i]; J.t += dt; const k = Math.min(1, J.t / 1.2);
-    const u = ((Math.atan2(J.dir.z, -J.dir.x) / (2 * Math.PI)) % 1 + 1) % 1, v = 1 - Math.acos(Math.max(-1, Math.min(1, J.dir.y))) / Math.PI;
-    const cx = u * 1024, cy = (1 - v) * 512, rr = mulberry32(Math.floor(J.seed * 1000 + J.t * 30));
-    for (let n = 0; n < 6; n++) { const a = rr() * 6.283, d = (40 + 170 * k) * Math.sqrt(rr()), r = 10 + 26 * (1 - k) + rr() * 12;
-      const x = cx + Math.cos(a) * d * 1.6, y = cy + Math.sin(a) * d * .7; const J0 = J.c, jt = rr() * 40 - 20; jctx.fillStyle = `rgba(${Math.max(0, Math.min(255, J0[0] + jt)) | 0},${Math.max(0, Math.min(255, J0[1] + jt)) | 0},${Math.max(0, Math.min(255, J0[2] + jt)) | 0},${.34 * (1 - k * .5)})`;
-      jctx.beginPath(); jctx.ellipse(((x % 1024) + 1024) % 1024, Math.max(0, Math.min(511, y)), r * 1.5, r, a, 0, 7); jctx.fill(); }
-    composePaint(); juiceTex.needsUpdate = true; if (J.t > 1.3) juices.splice(i, 1);
+function juiceBurst(dir, col = '#e01e3c') {
+  const c = new THREE.Color(col), rr = mulberry32(R() * 1e9 | 0);
+  const J = { dir: dir.clone(), t: 0, seed: rr() * 99, size: .8 + rr() * .4, c: [c.r, c.g, c.b].map(v => Math.round(v * 255)), drips: [], dots: [] };
+  for (let n = 0, N = 3 + (rr() * 3 | 0); n < N; n++) J.drips.push({ x: (rr() - .5) * 1.3, len: 60 + rr() * 150, w: 5 + rr() * 7, d: rr() * .5 });
+  for (let n = 0; n < 14; n++) J.dots.push({ a: rr() * 6.283, d: 1.15 + rr() * .9, r: 2 + rr() * 7, t: .1 + rr() * .4 });
+  juices.push(J);
+  // 噴出來的果汁小水珠
+  const mat = new THREE.MeshPhysicalMaterial({ color: col, roughness: .05, clearcoat: 1, transparent: true, opacity: .9 }), p0 = surf(dir, 1.02);
+  for (let n = 0; n < 28; n++) { const o = new THREE.Mesh(jdropGeo, mat); o.position.copy(p0); o.scale.setScalar(.5 + rr() * 1.2);
+    const v = dir.clone().multiplyScalar(1 + rr() * 1.8).addScaledVector(randUnit(rr), .9); v.y += .8; jdrops.push({ o, v, life: .6 + rr() * .6 }); mixGroup.add(o); }
+  const t = AC ? AC.currentTime : 0; squish(t, .4, 140, 620, .28, 4); squish(t + .02, .18, 900, 2400, .1, 6); // 噗滋
+  for (let n = 0; n < 6; n++) setTimeout(() => AC && squish(AC.currentTime, .04 + R() * .05, 1400 + R() * 1600, 500, .035, 10), 250 + n * 160 + R() * 120); // 滴答
+  buzz([20, 15, 60, 30, 25]);
+}
+const jdropGeo = new THREE.SphereGeometry(.035, 10, 8), jdrops = [], tmpV = new THREE.Vector3();
+// 果汁畫在「方向」上（不是直接畫在經緯圖上）：每個像素換回球面方向，量它跟爆點的角距離，頂端、側邊都不會變形或被切掉
+const JW = 512, JH = 256, JDIR = new Float32Array(JW * JH * 3), jimg = jctx.createImageData(JW, JH);
+for (let r = 0; r < JH; r++) for (let c = 0; c < JW; c++) { const th = (r + .5) / JH * Math.PI, ph = (c + .5) / JW * Math.PI * 2, sn = Math.sin(th), o = (r * JW + c) * 3; JDIR[o] = -sn * Math.cos(ph); JDIR[o + 1] = Math.cos(th); JDIR[o + 2] = sn * Math.sin(ph); }
+const toJ = d => { const u = ((Math.atan2(d.z, -d.x) / (2 * Math.PI)) % 1 + 1) % 1, th = Math.acos(Math.max(-1, Math.min(1, d.y))); return [u * JW, th / Math.PI * JH]; };
+function drawJuices() {
+  const px = jimg.data; px.fill(0);
+  for (const J of juices) {
+    const k = 1 - (1 - Math.min(1, J.t / .9)) ** 3, rho = (.16 + .3 * k) * J.size, s0 = J.seed, [r, g, b] = J.c, D = J.dir;
+    if (!J.e1) { const dn = new THREE.Vector3(0, -1, 0).addScaledVector(D, D.y); if (dn.lengthSq() < 1e-4) dn.set(1, 0, 0).addScaledVector(D, -D.x); J.e1 = dn.normalize(); J.e2 = new THREE.Vector3().crossVectors(D, J.e1).normalize();
+      J.dotD = J.dots.map(P => new THREE.Vector3().copy(D).applyAxisAngle(J.e1.clone().applyAxisAngle(D, P.a).cross(D).normalize(), rho * 0 + P.d * .38 * J.size)); }
+    const edge = th => rho * (1 + .24 * Math.sin(3 * th + s0) + .13 * Math.sin(7 * th + 2 * s0) + .06 * Math.sin(13 * th + 3 * s0)) * (1 + .3 * k * Math.max(0, Math.cos(th)));
+    const cmax = Math.cos(Math.min(3, rho * 2.4)), e1 = J.e1, e2 = J.e2;
+    for (let i = 0, n = JW * JH; i < n; i++) {
+      const o = i * 3, x = JDIR[o], y = JDIR[o + 1], z = JDIR[o + 2], dt = x * D.x + y * D.y + z * D.z; if (dt < cmax) continue;
+      const ang = Math.acos(Math.min(1, dt)), th = Math.atan2(x * e2.x + y * e2.y + z * e2.z, x * e1.x + y * e1.y + z * e1.z), f = ang / edge(th);
+      let al = 0, dk = 0;
+      if (f < 1) { al = f < .6 ? .55 + .2 * f : .67 + .28 * Math.min(1, (f - .6) / .3); dk = Math.max(0, (f - .7) / .3); al *= Math.min(1, (1 - f) * 25 + .3); }
+      for (let q = 0; q < J.dotD.length; q++) { const P = J.dots[q]; if (J.t < P.t) continue; const v = J.dotD[q], dd = x * v.x + y * v.y + z * v.z; if (dd > Math.cos(P.r * .006)) { al = Math.max(al, .85); dk = 1; } }
+      if (al <= 0) continue;
+      const q4 = i * 4, sh = 1 - .45 * dk, a0 = px[q4 + 3] / 255, A = al + a0 * (1 - al);
+      px[q4] = (r * sh * al + px[q4] * a0 * (1 - al)) / A; px[q4 + 1] = (g * sh * al + px[q4 + 1] * a0 * (1 - al)) / A; px[q4 + 2] = (b * sh * al + px[q4 + 2] * a0 * (1 - al)) / A; px[q4 + 3] = A * 255;
+    }
   }
+  jctx.clearRect(0, 0, juiceCv.width, juiceCv.height); jctx.putImageData(jimg, 0, 0);
+  // 往下流的果汁：從果汁攤的下緣沿著經線一路往下
+  for (const J of juices) {
+    const k = 1 - (1 - Math.min(1, J.t / .9)) ** 3, rho = (.16 + .3 * k) * J.size, [r, g, b] = J.c, dl = Math.max(0, Math.min(1, (J.t - .25) / 1.6)) ** .8;
+    for (const Dp of J.drips) { const L = Dp.len * .5 * Math.max(0, dl - Dp.d * .4) * J.size; if (L < 1) continue;
+      const st = J.dir.clone().applyAxisAngle(J.e2, rho * .95 * (1 - Dp.x * Dp.x * .5)).applyAxisAngle(J.dir, Dp.x * .9); const [cx, cy] = toJ(st);
+      for (const off of [-JW, 0, JW]) { const X = cx + off; if (X < -10 || X > JW + 10) continue;
+        jctx.strokeStyle = `rgba(${r},${g},${b},.85)`; jctx.lineCap = 'round';
+        for (let q = 0; q < 5; q++) { jctx.lineWidth = Dp.w * .5 * (1 - q * .1); jctx.beginPath(); jctx.moveTo(X + Math.sin(q + J.seed) * .7, cy - 2 + L * q / 5); jctx.lineTo(X + Math.sin(q + 1 + J.seed) * .7, cy - 2 + L * (q + 1) / 5); jctx.stroke(); }
+        jctx.fillStyle = `rgba(${r * .55 | 0},${g * .55 | 0},${b * .55 | 0},.92)`; jctx.beginPath(); jctx.ellipse(X, cy - 2 + L, Dp.w * .38, Dp.w * .5, 0, 0, 7); jctx.fill(); } }
+  }
+}
+function stepJuice(dt) {
+  for (let i = jdrops.length - 1; i >= 0; i--) { const d = jdrops[i]; d.v.y -= 6 * dt; d.o.position.addScaledVector(d.v, dt); d.life -= dt; if (d.life < .25) d.o.scale.multiplyScalar(.9);
+    if (d.life <= 0) { mixGroup.remove(d.o); jdrops.splice(i, 1); } }
+  if (!juices.some(J => J.t < 2.2)) return;
+  for (const J of juices) J.t += dt;
+  drawJuices();
+  composePaint(); juiceTex.needsUpdate = true;
 }
 // 更多配料
 const heartGeo = (() => { const sh = new THREE.Shape(); sh.moveTo(0, -.045); sh.bezierCurveTo(-.075, .0, -.05, .06, 0, .03); sh.bezierCurveTo(.05, .06, .075, 0, 0, -.045); return new THREE.ExtrudeGeometry(sh, { depth: .004, bevelEnabled: false, curveSegments: 8 }); })();
@@ -1488,7 +1533,7 @@ function paintLabel(txt) {
   labelTex.needsUpdate = true; labelOn = true;
 }
 function newRound(fixedSeed) {
-  smears = []; MIXJ.fill(0); mixDirty = true; leaks.length = 0; juices.length = 0; jctx.clearRect(0, 0, 1024, 512); juiceTex.needsUpdate = true; worn = false; $('#recycle').classList.remove('pulse'); clearDebris(); CRK.fill(0); CRU.fill(0); crkData.fill(0); crkTex.needsUpdate = true; twist = 0; HEAT.fill(0); heatData.fill(0); heatTex.needsUpdate = true;
+  smears = []; MIXJ.fill(0); mixDirty = true; leaks.length = 0; juices.length = 0; for (const d of jdrops) mixGroup.remove(d.o); jdrops.length = 0; jctx.clearRect(0, 0, 512, 256); juiceTex.needsUpdate = true; worn = false; $('#recycle').classList.remove('pulse'); clearDebris(); CRK.fill(0); CRU.fill(0); crkData.fill(0); crkTex.needsUpdate = true; twist = 0; HEAT.fill(0); heatData.fill(0); heatTex.needsUpdate = true;
   seed = fixedSeed ?? ((R() * 1e6) | 0); rng = mulberry32(seed);
   $('#sd').textContent = '#' + seed;
   dents = []; active = null; pressing = false; pressure = 0; crackAcc = chipAcc = 0;
@@ -2271,7 +2316,14 @@ function update(dt) {
     if ((m.kind === 'marsh' || m.kind === 'fruit' || m.kind === 'boba' || m.kind === 'crystal' || m.kind === 'fizzc') && step === SQ) {
       let near = 0; for (const pr of allPresses()) near = Math.max(near, Math.max(0, pr.dir.dot(m.dir) - .82) / .18 * (pr.p ?? pressure));
       if (m.kind === 'marsh') { m.sq = (m.sq || 0) + ((near * .55) - (m.sq || 0)) * (1 - Math.exp(-dt * (near > (m.sq || 0) ? 10 : 2.5))); m.o.scale.set(1 + m.sq * .5, 1 - m.sq, 1 + m.sq * .5); } // 棉花糖被壓扁，放開慢慢膨回來
-      if (m.kind === 'boba') { m.sq = (m.sq || 0) + ((near * .35) - (m.sq || 0)) * (1 - Math.exp(-dt * 9)); m.o.scale.set(1 + m.sq * .45, 1 - m.sq, 1 + m.sq * .45); } // 珍珠 QQ 的
+      if (m.kind === 'boba') { // 珍珠 QQ：被壓扁、擠開，放開會彈兩下才停（彈簧＋阻尼）
+        let nb = 0; const tips = []; for (const f of fingers.values()) if (f.tip) tips.push([f.tip, f.r || .3, pressure]); for (const r of remotes.values()) if (r.press.on && r.finger) tips.push([r.finger.c, r.finger.r || .3, r.press.p ?? .6]);
+        const away = new THREE.Vector3(); for (const [tp, fr, pp] of tips) { const d = tp.distanceTo(m.o.position), reach = fr + .45; if (d < reach) { const w = (1 - d / reach) * (.5 + pp); nb = Math.max(nb, w); away.addScaledVector(tmpV.subVectors(m.o.position, tp).normalize(), w); } }
+        nb = Math.max(nb, near * .7); const tgt = Math.min(.55, nb * .5);
+        m.sv = (m.sv || 0) + ((tgt - (m.sq || 0)) * 220 - (m.sv || 0) * 9) * dt; m.sq = (m.sq || 0) + m.sv * dt;
+        m.off = m.off || new THREE.Vector3(), m.ov = m.ov || new THREE.Vector3(); m.ov.addScaledVector(away.multiplyScalar(.16).sub(m.off), 160 * dt).multiplyScalar(Math.exp(-8 * dt)); m.off.addScaledVector(m.ov, dt);
+        m.o.position.add(m.off); const q = m.sq; m.o.scale.set(1 + q * .5, Math.max(.35, 1 - q), 1 + q * .5);
+        if (q > .3 && !m.qq) { m.qq = true; if (AC) squish(AC.currentTime, .06, 260 + R() * 120, 160, .07, 5); } else if (q < .1) m.qq = false; }
       if (m.kind === 'fruit') { m.sq = (m.sq || 0) + ((near * .3) - (m.sq || 0)) * (1 - Math.exp(-dt * 12)); m.o.scale.set(1 + m.sq * .4, 1 - m.sq, 1 + m.sq * .4); if (near > .5 && R() < dt * 1) squish(AC ? AC.currentTime : 0, .05, 500, 200, .05, 4); } // 果粒：Q 彈、有一點水聲
       if (m.kind === 'crystal' && near > .35 && !m.clink) { m.clink = true; if (AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .5, 1.6 + R() * .4); } } else if (m.kind === 'crystal' && near < .1) m.clink = false; // 水晶珠互相碰到：叮
       if (m.kind === 'fizzc' && near > .2) { m.o.position.addScaledVector(randUnit(R), .006 * near); if (R() < dt * 9 * near && AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .12 + .2 * near, 1.8 + R() * .8); } } // 跳跳糖：一直劈哩啪啦
