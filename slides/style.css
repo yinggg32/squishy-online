@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
+:root { --pink: #ff7aa8; --pink2: #ffd3e4; --ink: #4a2c3a; --cream: #fffaf3; --mint: #7fd6b5; --yolk: #ffd36b; }
+.slidev-layout { background: radial-gradient(circle at 90% 0%, #ffe3ef 0, transparent 40%), radial-gradient(circle at 0% 100%, #fff1cf 0, transparent 45%), var(--cream); color: var(--ink); font-family: 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif; }
+.slidev-layout h1 { font-weight: 900; color: var(--ink); letter-spacing: .02em; }
+.slidev-layout h1::after { content: ''; display: block; width: 64px; height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--pink), var(--yolk)); margin-top: 10px; }
+.slidev-layout h2, .slidev-layout h3 { color: #b0557d; font-weight: 700; }
+.slidev-layout strong { color: #d2457a; }
+.card { background: #fff; border-radius: 20px; padding: 16px 20px; box-shadow: 0 8px 24px #c9799d22; border: 2px solid #ffe3ef; }
+.tag { display: inline-block; padding: 2px 12px; border-radius: 99px; background: var(--pink2); color: #b0557d; font-size: .8rem; font-weight: 700; margin: 2px; }
+.big { font-size: 3.2rem; font-weight: 900; line-height: 1.1; }
+.muted { opacity: .6; }
+table { font-size: .82rem; } th { color: #b0557d; }
+.slidev-layout code { background: #ffeef5; color: #b0557d; border-radius: 6px; }
