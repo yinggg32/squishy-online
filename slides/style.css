@@ -9,5 +9,20 @@
 .tag { display: inline-block; padding: 2px 12px; border-radius: 99px; background: var(--pink2); color: #b0557d; font-size: .8rem; font-weight: 700; margin: 2px; }
 .big { font-size: 3.2rem; font-weight: 900; line-height: 1.1; }
 .muted { opacity: .6; }
-table { font-size: .82rem; } th { color: #b0557d; }
+th { color: #b0557d; }
 .slidev-layout code { background: #ffeef5; color: #b0557d; border-radius: 6px; }
+.slidev-layout { font-size: 1.22rem; }
+.slidev-layout li { line-height: 1.6; }
+.diff { padding: 12px 18px; }
+.diff .dt { font-weight: 900; font-size: 1.15rem; color: #b0557d; }
+.diff .dd { font-size: 1.05rem; margin-top: 4px; line-height: 1.45; }
+table { font-size: 1rem !important; }
+.tag { font-size: 1rem; padding: 3px 14px; }
+.arch .col { display: flex; flex-direction: column; gap: 8px; min-width: 190px; }
+.arch .ah { font-weight: 900; color: #b0557d; margin-bottom: 2px; }
+.arch .box { background: #fff4f8; border: 2px solid #ffd3e4; border-radius: 12px; padding: 6px 10px; text-align: center; font-weight: 700; line-height: 1.25; }
+.arch .box small { font-weight: 500; opacity: .75; }
+.arch .arrow { white-space: nowrap; text-align: center; font-size: .9rem; color: #7a5566; }
+.arch .arrow b { color: #d2457a; }
+.arch .arrow span { display: block; font-size: 2rem; line-height: 1; color: #ff7aa8; }
+.arch .ws span { color: #4aa88a; }

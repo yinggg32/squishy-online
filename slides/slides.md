@@ -17,7 +17,7 @@ fonts:
   <div class="text-xl mt-4 muted" v-motion :initial="{ x: -60, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 300 } }">
     把「只能捏一顆」的網頁，變成能自己做、跟朋友一起捏的捏捏工坊
   </div>
-  <div class="mt-10 text-sm muted">報告人：Yeh ｜ 2026 / 12 / 07</div>
+  <div class="mt-10 text-lg muted">報告人：Yeh ｜ 2026 / 12 / 07</div>
 </div>
 
 <div class="abs-br m-10 flex gap-3">
@@ -36,11 +36,11 @@ layout: default
 
 # 大綱
 
-<div class="grid grid-cols-3 gap-4 mt-8">
-  <div v-for="(t, i) in ['動機：脆皮捏捏是什麼', '原網站與參考對象', '我們改良了什麼', '功能展示', '系統架構', '網路傳輸設計', '環保優點', '開發困難與解法', '使用技術與工具']" :key="i"
+<div class="grid grid-cols-5 gap-4 mt-10">
+  <div v-for="(t, i) in ['動機：脆皮捏捏是什麼', '原網站與參考對象', '改良了什麼', '功能展示', '系統架構', '網路傳輸設計', '環保優點', '開發困難與解法', 'Claude 給我的啟發', '使用技術與工具']" :key="i"
        class="card" v-click="i + 1">
     <div class="text-3xl font-black" style="color: var(--pink)">{{ String(i + 1).padStart(2, '0') }}</div>
-    <div class="mt-1 font-bold">{{ t }}</div>
+    <div class="mt-1 font-bold text-lg">{{ t }}</div>
   </div>
 </div>
 
@@ -80,7 +80,7 @@ layout: default
 <div class="grid grid-cols-5 gap-8 mt-6 items-center">
 <div class="col-span-3">
   <Ph icon="🖥️" label="Paki Paki Squeeze 截圖／錄影" h="300px" />
-  <div class="text-xs muted mt-2">https://ugstudio.ooo/shota-cooking/paki/</div>
+  <div class="text-sm muted mt-2">https://ugstudio.ooo/shota-cooking/paki/</div>
 </div>
 <div class="col-span-2">
 
@@ -105,23 +105,23 @@ layout: default
 <div class="grid grid-cols-3 gap-5 mt-8">
   <div v-click="1" v-motion :initial="{ y: 40, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
     <Ph icon="📱" label="參考 App 1" h="230px" />
-    <div class="mt-2 text-sm"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
+    <div class="mt-2 text-base"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
   </div>
   <div v-click="2">
     <Ph icon="📱" label="參考 App 2" h="230px" />
-    <div class="mt-2 text-sm"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
+    <div class="mt-2 text-base"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
   </div>
   <div v-click="3">
     <Ph icon="🌐" label="參考網頁 3" h="230px" />
-    <div class="mt-2 text-sm"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
+    <div class="mt-2 text-base"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
   </div>
 </div>
 
-<div v-click="4" class="mt-6 card text-sm">💡 我們從這些參考裡學到：＿＿＿＿（例如：裂紋的樣子、操作方式、分享的流程）</div>
+<div v-click="4" class="mt-6 card text-base">💡 從這些參考學到：＿＿＿＿（例如：裂紋的樣子、操作方式、分享的流程）</div>
 
 ---
 
-# 我們改良了什麼
+# 改良了什麼
 
 | | Paki Paki Squeeze | **脆皮捏捏工坊** |
 |---|---|---|
@@ -155,16 +155,16 @@ layout: center
   <div v-for="(s, i) in [['✏️','畫形狀','直接畫輪廓，或選圓形、愛心、貓咪…'],['🫳','拉一拉','手指拉表面，捏出凹凸'],['🎨','彩繪','選內餡、加料、在表面畫圖'],['🕯️','沾蠟','每沾一次疊一層顏色，還能在蠟上畫'],['🤏','捏','裂開、剝落、爆汁，可回收或捏爆']]" :key="i"
        class="card flex-1 text-center" v-click="i + 1">
     <div class="text-4xl">{{ s[0] }}</div>
-    <div class="text-xs muted mt-1">STEP {{ i + 1 }}</div>
+    <div class="text-sm muted mt-1">STEP {{ i + 1 }}</div>
     <div class="font-black text-lg">{{ s[1] }}</div>
-    <div class="text-xs mt-2">{{ s[2] }}</div>
+    <div class="text-base mt-2">{{ s[2] }}</div>
   </div>
 </div>
 
 <div class="flex gap-6 mt-8 justify-center" v-click="6">
-  <img src="/img/ui_diy3.png" class="h-44 rounded-xl shadow-lg" />
-  <img src="/img/diy_juice.png" class="h-44 rounded-xl shadow-lg" />
-  <Ph icon="🎬" label="自己做的操作錄影" h="176px" class="w-64" />
+  <img src="/img/ui_diy3.png" class="h-36 rounded-xl shadow-lg" />
+  <img src="/img/diy_juice.png" class="h-36 rounded-xl shadow-lg" />
+  <Ph icon="🎬" label="自己做的操作錄影" h="144px" class="w-64" />
 </div>
 
 ---
@@ -257,37 +257,41 @@ layout: center
 
 # 系統架構
 
-```mermaid {scale: 0.62}
-flowchart LR
-  subgraph C[瀏覽器（手機／電腦）]
-    T[Three.js<br/>3D 捏捏＋軟體物理]
-    A[Web Audio<br/>即時合成聲音]
-    V[Canvas<br/>彩繪、照片去背]
-  end
-  subgraph S[Render 雲端主機（Node.js）]
-    E[Express<br/>網頁＋REST API]
-    IO[Socket.IO<br/>即時房間]
-    DB[(PostgreSQL<br/>展示牆作品)]
-  end
-  C -- HTTPS：GET/POST /api/wall --> E
-  C <-- WebSocket：一起捏、即時更新 --> IO
-  E --> DB
-  E -. 新作品／按讚 .-> IO
-```
+<div class="flex items-center gap-3 mt-6 arch">
+  <div class="card col" v-click="1">
+    <div class="ah">📱 瀏覽器（手機／電腦）</div>
+    <div class="box">Three.js<br/><small>3D 捏捏＋軟體物理</small></div>
+    <div class="box">Web Audio<br/><small>即時合成聲音</small></div>
+    <div class="box">Canvas<br/><small>彩繪、照片去背</small></div>
+  </div>
+  <div class="flex flex-col gap-10" v-click="2">
+    <div class="arrow">HTTPS（REST）<br/><b>GET / POST /api/wall</b><span>⟶</span></div>
+    <div class="arrow ws">WebSocket（Socket.IO）<br/><b>一起捏、即時更新</b><span>⟷</span></div>
+  </div>
+  <div class="card col" v-click="3">
+    <div class="ah">☁️ Render 雲端主機（Node.js）</div>
+    <div class="box">Express<br/><small>網頁＋REST API</small></div>
+    <div class="box">Socket.IO<br/><small>即時房間、廣播</small></div>
+  </div>
+  <div class="arrow" v-click="4">存作品<span>⟶</span></div>
+  <div class="card col" v-click="4">
+    <div class="ah">🗄️ 資料庫</div>
+    <div class="box">PostgreSQL<br/><small>展示牆作品</small></div>
+  </div>
+</div>
 
 <div class="flex gap-2 justify-center mt-2">
-  <span class="tag" v-click>前端：純 HTML＋JS，一個檔案</span>
-  <span class="tag" v-click>後端：Express＋Socket.IO</span>
-  <span class="tag" v-click>資料庫：PostgreSQL（沒設定時退回 JSON 檔）</span>
-  <span class="tag" v-click>部署：GitHub → Render 自動部署</span>
+  <span class="tag" v-click="5">前端：純 HTML＋JS，一個檔案</span>
+  <span class="tag" v-click="5">後端：Express＋Socket.IO</span>
+  <span class="tag" v-click="6">資料庫：PostgreSQL（沒設定時退回 JSON 檔）</span>
+  <span class="tag" v-click="6">部署：GitHub → Render 自動部署</span>
 </div>
 
 ---
 
 # 網路傳輸設計（1）：一起捏
 
-<div class="grid grid-cols-2 gap-8 mt-4">
-<div>
+<div class="mt-6 text-xl">
 
 <v-clicks>
 
@@ -302,9 +306,14 @@ flowchart LR
 </v-clicks>
 
 </div>
-<div>
 
-```mermaid {scale: 0.5}
+---
+
+# 一起捏：資料怎麼傳
+
+<div class="flex justify-center seq">
+
+```mermaid {scale: 0.63}
 sequenceDiagram
   participant A as 手機 A
   participant S as 伺服器
@@ -321,7 +330,6 @@ sequenceDiagram
   S->>B: crack
 ```
 
-</div>
 </div>
 
 ---
@@ -352,26 +360,78 @@ sequenceDiagram
 </div>
 </div>
 
-<div v-click class="card mt-4 text-sm">🤔 為什麼兩種都用？　<b>REST</b> 適合「要存下來」的資料（作品）；<b>WebSocket</b> 適合「一直在變、要即時」的資料（手指位置）。</div>
+<div v-click class="card mt-4 text-base">🤔 為什麼兩種都用？　<b>REST</b> 適合「要存下來」的資料（作品）；<b>WebSocket</b> 適合「一直在變、要即時」的資料（手指位置）。</div>
 
 ---
 
-# 開發困難與解法
+# 開發困難（1）：手感與聲音
 
-<div class="grid grid-cols-2 gap-4 mt-4 text-sm">
-  <div class="card" v-click><b>😵 捏起來不像真的</b><br/>一直對照實體影片調參數：果凍要先延伸再破、破了要「漏氣」、聲音要悶一點</div>
-  <div class="card" v-click><b>🧵 貼圖有一條接縫</b><br/>改成用「方向」逐像素算貼圖座標，不靠 UV</div>
-  <div class="card" v-click><b>🕯️ 透明的蠟把畫的圖洗掉</b><br/>改寫 shader：有畫的地方降低透明度，疊在蠟上</div>
-  <div class="card" v-click><b>💾 免費主機重開，展示牆就清空</b><br/>Render 的檔案不會保存 → 改存 PostgreSQL</div>
-  <div class="card" v-click><b>🐢 朋友手機一起捏會卡</b><br/>伺服器在美國約 200ms → 改用 volatile ＋ 平滑預測</div>
-  <div class="card" v-click><b>📱 手機畫面太擠</b><br/>另外做一套手機排版，按鈕可以橫向滑</div>
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">😵 捏起來不像真的</div><div class="dd">一格一格對照實體影片調參數：果凍要先延伸再破、破了要「漏氣」、太水潤就加阻尼</div></div>
+  <div class="card diff" v-click><div class="dt">🔍 看錯影片裡的內容</div><div class="dd">以為果凍裡是冰晶，重看影片才發現是白色脆球包在透明果凍裡，整個重做</div></div>
+  <div class="card diff" v-click><div class="dt">🔊 聲音太脆、水泡聲太多</div><div class="dd">改成悶悶的、壓著突然「喀」碎掉；黏黏的水泡聲降低頻率</div></div>
+  <div class="card diff" v-click><div class="dt">🧱 黏土捏完會彈回去</div><div class="dd">捏爆型應該捏到怎樣就怎樣 → 黏土每一幀都把現在的形狀當成新的原形</div></div>
+  <div class="card diff" v-click><div class="dt">🫧 奶油球捏不爆</div><div class="dd">扁的形狀從正面按，方向判斷不到 → 改用手指尖到球的距離</div></div>
+  <div class="card diff" v-click><div class="dt">🧋 珍珠一捏就爆</div><div class="dd">黑糖珍珠應該 QQ → 改成彈簧＋阻尼，被擠開、壓扁再彈回來，加小音效</div></div>
+</div>
+
+---
+
+# 開發困難（2）：外觀與繪圖
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">🧵 表面有一條鋸齒接縫</div><div class="dd">貼圖靠 UV 在接縫被擠成一條 → 改用「方向」逐像素算座標</div></div>
+  <div class="card diff" v-click><div class="dt">🕯️ 畫在蠟上的圖看不到又畫歪</div><div class="dd">透明蠟把顏色洗掉 → 改 shader 疊上去；畫的時候捏捏還在自轉 → 暫停自轉</div></div>
+  <div class="card diff" v-click><div class="dt">🎨 第二層蠟把第一層蓋掉</div><div class="dd">每沾一次記一層顏色，像真的一樣一層層疊上去</div></div>
+  <div class="card diff" v-click><div class="dt">🧈 BUTTER 字樣不見</div><div class="dd">蠟殼沒有 UV 座標 → 補上；後來改成字印在黃色本體上、外面包白色薄脆</div></div>
+  <div class="card diff" v-click><div class="dt">🌫️ 混合花紋變太白</div><div class="dd">新版顏色混太多 → 退回上一版的大理石紋</div></div>
+  <div class="card diff" v-click><div class="dt">🍮 布丁、馬卡龍醜，大福的紅色像血</div><div class="dd">布丁改上窄下寬＋焦糖往下流、馬卡龍加腰身裙邊、紅色改成粉紅草莓牛奶醬</div></div>
+</div>
+
+---
+
+# 開發困難（3）：照片、爆汁、規則、改壞
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">📸 照片去背效果很差</div><div class="dd">改用顏色分群找背景＋分水嶺切割，再加魔術棒、筆刷讓人自己修；也可以選不去背</div></div>
+  <div class="card diff" v-click><div class="dt">💦 爆汁不夠真</div><div class="dd">原本像蓋印章 → 改成在球面上算一攤果汁、噴出水珠、沿著表面往下流、濕亮亮</div></div>
+  <div class="card diff" v-click><div class="dt">🔀 類型規則一直改</div><div class="dd">捏爆型＝黏土；自己做的類型由內餡決定，範例才能自己選可回收／捏爆</div></div>
+  <div class="card diff" v-click><div class="dt">✨ 亮片放在看不到的地方</div><div class="dd">雪花、愛心亮片、奶油球只在透明果凍裡才出現；爆汁只給非果凍</div></div>
+  <div class="card diff" v-click><div class="dt">💥 改一個地方整頁壞掉</div><div class="dd">變數重複宣告、註解吃掉括號 → 每次改完都用 Playwright 自動跑過所有範例</div></div>
+  <div class="card diff" v-click><div class="dt">🧭 參數太多不知道怎麼調</div><div class="dd">每次只改一個地方，截圖前後對照再決定</div></div>
+</div>
+
+---
+
+# 開發困難（4）：網路與部署
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">🔑 推不上 GitHub</div><div class="dd">Claude 的 GitHub App 沒有新 repo 的權限 → 到設定裡授權</div></div>
+  <div class="card diff" v-click><div class="dt">💾 展示牆作品會消失</div><div class="dd">Render 免費版重新部署、睡著重開檔案就不見 → 改存 PostgreSQL</div></div>
+  <div class="card diff" v-click><div class="dt">🐢 朋友手機一起捏會卡</div><div class="dd">伺服器在美國約 200ms → 用 volatile 只送最新位置，對方做平滑＋預測</div></div>
+  <div class="card diff" v-click><div class="dt">⏳ 免費資料庫 30 天到期</div><div class="dd">Render 的免費 PostgreSQL 會過期 → 報告後搬到永久免費的 Neon</div></div>
+  <div class="card diff" v-click><div class="dt">📱 手機畫面太擠</div><div class="dd">另外做一套手機排版，按鈕列可以橫向滑</div></div>
+  <div class="card diff" v-click><div class="dt">🚪 進了房間出不來</div><div class="dd">加「離開房間」按鈕，伺服器清掉房間裡的人</div></div>
+</div>
+
+---
+
+# Claude 給我的啟發
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">🧪 用物理做，不要做假動畫</div><div class="dd">軟體物理（PBD）讓每一次捏的形狀都不一樣，換內餡只要換參數</div></div>
+  <div class="card diff" v-click><div class="dt">🎵 聲音用合成的</div><div class="dd">不用錄音檔，聲音才能跟力道、蠟的層數、有沒有果凍連動</div></div>
+  <div class="card diff" v-click><div class="dt">🔌 REST 和 WebSocket 分工</div><div class="dd">要存下來的（作品）用 REST，一直在變的（手指）用 Socket.IO</div></div>
+  <div class="card diff" v-click><div class="dt">📦 網路塞住就丟掉舊的</div><div class="dd">volatile：手指位置只要最新的；晚進房間的人重播發生過的裂紋</div></div>
+  <div class="card diff" v-click><div class="dt">🗄️ 免費主機的坑</div><div class="dd">檔案會消失要用資料庫；免費資料庫會過期，要先想好搬家</div></div>
+  <div class="card diff" v-click><div class="dt">🤖 讓程式幫忙檢查</div><div class="dd">用 Playwright 自動截圖、跑過每一種範例，改壞馬上知道</div></div>
 </div>
 
 ---
 
 # 使用技術與工具
 
-<div class="grid grid-cols-3 gap-4 mt-6">
+<div class="grid grid-cols-3 gap-3 mt-3">
   <div class="card" v-click>
     <h3>🎨 前端</h3>
     <span class="tag">Three.js</span><span class="tag">WebGL Shader</span><span class="tag">Web Audio API</span><span class="tag">Canvas 2D</span><span class="tag">Socket.IO Client</span>
@@ -390,7 +450,7 @@ sequenceDiagram
   </div>
   <div class="card" v-click>
     <h3>🤖 AI 協作</h3>
-    <span class="tag">Claude</span><div class="text-xs mt-2">我負責：構想、對照實體影片找問題、決定手感；AI 協助寫程式與除錯</div>
+    <span class="tag">Claude</span><div class="text-sm mt-2">我負責構想、對照實體影片找問題、決定手感；Claude 協助寫程式與除錯</div>
   </div>
   <div class="card" v-click>
     <h3>📊 簡報</h3>
@@ -406,7 +466,7 @@ layout: center
 <div>
   <div class="big" v-motion :initial="{ x: -80, opacity: 0 }" :enter="{ x: 0, opacity: 1 }">現場示範 🤏</div>
   <div class="mt-6 text-lg">掃 QR，大家一起捏同一顆</div>
-  <div class="mt-2 text-sm muted">squishy-online.onrender.com</div>
+  <div class="mt-2 text-base muted">squishy-online.onrender.com</div>
   <v-clicks>
 
   1. 範例：奶油條 → 果凍脆球 → 珍珠奶茶
