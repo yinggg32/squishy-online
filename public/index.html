@@ -154,7 +154,7 @@ button.pulse{animation:pl 1s ease-in-out infinite}@keyframes pl{50%{transform:sc
     <div class="row" id="fillPalRow"><span class="lbl">內餡色</span><div class="pal" id="fillPal"></div></div>
     <div class="row"><span class="lbl">加料</span>
       <button data-mix="block">積木</button><button data-mix="pop">爆珠</button><button data-mix="pearl">珍珠</button><button data-mix="confetti">亮片</button><button data-mix="snow" hidden>雪花亮片</button><button data-mix="heart" hidden>愛心亮片</button><button data-mix="gold" hidden>金箔</button><button data-mix="crystal">水晶珠</button><button data-mix="marsh">棉花糖</button><button data-mix="fruit">果粒</button><button data-mix="fizzc">跳跳糖</button><button data-mix="cream" hidden>奶油球</button><button data-mix="juice">爆汁</button></div>
-    <div class="row" id="juiceRow" hidden><span class="lbl">果汁</span><div class="pal"><button class="sw sel" data-jc="mix" style="background:conic-gradient(#e8203a 0 25%,#7b2fbf 0 50%,#ff8a00 0 75%,#5cc23a 0)" title="綜合"></button><button class="sw" data-jc="#e8203a" style="background:#e8203a" title="草莓"></button><button class="sw" data-jc="#7b2fbf" style="background:#7b2fbf" title="葡萄"></button><button class="sw" data-jc="#ff8a00" style="background:#ff8a00" title="柳橙"></button><button class="sw" data-jc="#5cc23a" style="background:#5cc23a" title="青蘋果"></button></div></div>
+    <div class="row" id="juiceRow" hidden><span class="lbl">果汁</span><div class="pal"><button class="sw sel" data-jc="mix" style="background:conic-gradient(#ff8fb4 0 25%,#a87be0 0 50%,#ffa630 0 75%,#8fd86a 0)" title="綜合"></button><button class="sw" data-jc="#ff8fb4" style="background:#ff8fb4" title="草莓牛奶"></button><button class="sw" data-jc="#a87be0" style="background:#a87be0" title="葡萄"></button><button class="sw" data-jc="#ffa630" style="background:#ffa630" title="柳橙"></button><button class="sw" data-jc="#8fd86a" style="background:#8fd86a" title="青蘋果"></button></div></div>
     <div class="row"><span class="lbl">畫筆</span><div class="pal" id="paintPal"></div><button id="eraser">🧽 橡皮擦</button><button id="paintUndo" disabled>↶</button></div>
     <div class="row"><span class="lbl">粗細</span><input type="range" id="psize" min="4" max="40" value="12" aria-label="畫筆粗細"><button id="clearPaint">清除</button><button id="back2">上一步</button><button class="go" id="to4">下一步</button></div>
   </div>
@@ -227,7 +227,7 @@ const SHAPES = {
   macaron: { scale: [1, 1, 1], taper: 0, lean: 0, superq: [1.05, .56, 1.05, 2.6], waist: .1 }
 };
 const PRESETS = {
-  daifuku: { shape: 'daifuku', snd: 'crisp', fill: 'mochi', fc: '#fff8f4', mix: ['berry'], wax: '#ffffff', tr: .8, dips: 1, drip: false, type: 'reuse', desc: '草莓大福：白麻糬頂上一顆草莓，對準草莓按住，壓到爆汁，紅色果汁在麻糬上暈開' },
+  daifuku: { shape: 'daifuku', snd: 'crisp', fill: 'mochi', fc: '#fff8f4', mix: ['berry'], wax: '#ffffff', tr: .8, dips: 1, drip: false, type: 'reuse', desc: '草莓大福：白麻糬頂上一顆草莓，對準草莓按住，壓到爆出粉紅色的草莓牛奶醬，在麻糬上暈開、往下流' },
   pudding: { shape: 'pudding', snd: 'thick', fill: 'clay', fc: '#f7d675', mix: [], wax: '#ffffff', tr: .75, dips: 1, drip: false, skin: 'pudding', chip: '#e9b24a', type: 'burst', desc: '焦糖布丁：焦糖殼剝開，裡面是蛋黃色的布丁黏土' },
   macaron: { shape: 'macaron', snd: 'sandy', fill: 'shake', fc: '#fff0f6', mix: ['heart'], wax: '#ffffff', tr: .2, dips: 2, drip: false, skin: 'macaron', chip: '#c4b4ff', type: 'reuse', desc: '馬卡龍：薰衣草色的酥殼，沙沙地碎掉，裡面是奶霜色的慢回彈' },
   bubble: { shape: 'cup', fill: 'gel', fc: '#c79a6e', mix: ['boba', 'straw'], wax: '#ffffff', tr: .9, dips: 0, snd: 'thick', type: 'burst', type: 'reuse', desc: '珍珠奶茶：奶茶色果凍杯，杯底沉著一顆顆黑糖珍珠；隔著果凍按珍珠，QQ 的被擠開、壓扁又彈回來' },
@@ -884,8 +884,8 @@ function makeBerry() {
 }
 // 草莓爆汁：在內餡上一圈一圈暈開的紅色果汁
 const juices = [];
-let juiceCol = 'mix'; const JUICE_C = ['#e8203a', '#7b2fbf', '#ff8a00', '#5cc23a'];
-function juiceBurst(dir, col = '#e01e3c') {
+let juiceCol = 'mix'; const JUICE_C = ['#ff8fb4', '#a87be0', '#ffa630', '#8fd86a'];
+function juiceBurst(dir, col = '#ff8fb4') {
   const c = new THREE.Color(col), rr = mulberry32(R() * 1e9 | 0);
   const J = { dir: dir.clone(), t: 0, seed: rr() * 99, size: .8 + rr() * .4, c: [c.r, c.g, c.b].map(v => Math.round(v * 255)), drips: [], dots: [] };
   for (let n = 0, N = 3 + (rr() * 3 | 0); n < N; n++) J.drips.push({ x: (rr() - .5) * 1.3, len: 60 + rr() * 150, w: 5 + rr() * 7, d: rr() * .5 });
@@ -919,7 +919,7 @@ function drawJuices() {
       if (f < 1) { al = f < .6 ? .55 + .2 * f : .67 + .28 * Math.min(1, (f - .6) / .3); dk = Math.max(0, (f - .7) / .3); al *= Math.min(1, (1 - f) * 25 + .3); }
       for (let q = 0; q < J.dotD.length; q++) { const P = J.dots[q]; if (J.t < P.t) continue; const v = J.dotD[q], dd = x * v.x + y * v.y + z * v.z; if (dd > Math.cos(P.r * .006)) { al = Math.max(al, .85); dk = 1; } }
       if (al <= 0) continue;
-      const q4 = i * 4, sh = 1 - .45 * dk, a0 = px[q4 + 3] / 255, A = al + a0 * (1 - al);
+      const q4 = i * 4, sh = 1 - .18 * dk, a0 = px[q4 + 3] / 255, A = al + a0 * (1 - al);
       px[q4] = (r * sh * al + px[q4] * a0 * (1 - al)) / A; px[q4 + 1] = (g * sh * al + px[q4 + 1] * a0 * (1 - al)) / A; px[q4 + 2] = (b * sh * al + px[q4 + 2] * a0 * (1 - al)) / A; px[q4 + 3] = A * 255;
     }
   }
@@ -932,7 +932,7 @@ function drawJuices() {
       for (const off of [-JW, 0, JW]) { const X = cx + off; if (X < -10 || X > JW + 10) continue;
         jctx.strokeStyle = `rgba(${r},${g},${b},.85)`; jctx.lineCap = 'round';
         for (let q = 0; q < 5; q++) { jctx.lineWidth = Dp.w * .5 * (1 - q * .1); jctx.beginPath(); jctx.moveTo(X + Math.sin(q + J.seed) * .7, cy - 2 + L * q / 5); jctx.lineTo(X + Math.sin(q + 1 + J.seed) * .7, cy - 2 + L * (q + 1) / 5); jctx.stroke(); }
-        jctx.fillStyle = `rgba(${r * .55 | 0},${g * .55 | 0},${b * .55 | 0},.92)`; jctx.beginPath(); jctx.ellipse(X, cy - 2 + L, Dp.w * .38, Dp.w * .5, 0, 0, 7); jctx.fill(); } }
+        jctx.fillStyle = `rgba(${r * .85 | 0},${g * .85 | 0},${b * .85 | 0},.92)`; jctx.beginPath(); jctx.ellipse(X, cy - 2 + L, Dp.w * .38, Dp.w * .5, 0, 0, 7); jctx.fill(); } }
   }
 }
 function stepJuice(dt) {
@@ -1220,6 +1220,15 @@ function clack() { if (!AC) return; const t = AC.currentTime, out = AC.createGai
   [3100, 4700].forEach(f => { const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * (.9 + R() * .2); bp.Q.value = 12; bp.connect(out); burst(t, .5, .003, bp); }); }
 function tok() { if (!AC) return; const t = AC.currentTime, bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500 + R() * 500; bp.Q.value = 9; bp.connect(master); burst(t, .45, .004, bp); }
 function popBead() { if (!AC) return; const t = AC.currentTime; snap(t, .5); squish(t + .01, .15, 900, 300, .07, 3); }
+let bobaLast = 0;
+function bobaSnd(v = 1, up = false) { // 黑糖珍珠：QQ 的「啵」（往下滑的音高＋一點黏黏的咔）；彈回來是比較高、比較輕的「噗」
+  if (!AC) return; const t = AC.currentTime; if (t - bobaLast < .05) return; bobaLast = t;
+  const o = AC.createOscillator(), g = AC.createGain(), f0 = (up ? 420 : 260) * (.85 + R() * .3);
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (up ? 1.35 : .55), t + .09);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22 * v * (up ? .6 : 1), t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .13);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + .15);
+  squish(t, .05 * v, 700, 300, .04, 7);
+}
 function plop() { if (!AC) return; const t = AC.currentTime; squish(t, .25, 180, 900, .25, 6); squish(t + .12, .1, 300, 1200, .15, 8); }
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
@@ -2323,7 +2332,7 @@ function update(dt) {
         m.sv = (m.sv || 0) + ((tgt - (m.sq || 0)) * 220 - (m.sv || 0) * 9) * dt; m.sq = (m.sq || 0) + m.sv * dt;
         m.off = m.off || new THREE.Vector3(), m.ov = m.ov || new THREE.Vector3(); m.ov.addScaledVector(away.multiplyScalar(.16).sub(m.off), 160 * dt).multiplyScalar(Math.exp(-8 * dt)); m.off.addScaledVector(m.ov, dt);
         m.o.position.add(m.off); const q = m.sq; m.o.scale.set(1 + q * .5, Math.max(.35, 1 - q), 1 + q * .5);
-        if (q > .3 && !m.qq) { m.qq = true; if (AC) squish(AC.currentTime, .06, 260 + R() * 120, 160, .07, 5); } else if (q < .1) m.qq = false; }
+        if (q > .22 && !m.qq) { m.qq = true; bobaSnd(Math.min(1, .5 + q)); } else if (q < .08 && m.qq) { m.qq = false; bobaSnd(.6, true); } }
       if (m.kind === 'fruit') { m.sq = (m.sq || 0) + ((near * .3) - (m.sq || 0)) * (1 - Math.exp(-dt * 12)); m.o.scale.set(1 + m.sq * .4, 1 - m.sq, 1 + m.sq * .4); if (near > .5 && R() < dt * 1) squish(AC ? AC.currentTime : 0, .05, 500, 200, .05, 4); } // 果粒：Q 彈、有一點水聲
       if (m.kind === 'crystal' && near > .35 && !m.clink) { m.clink = true; if (AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .5, 1.6 + R() * .4); } } else if (m.kind === 'crystal' && near < .1) m.clink = false; // 水晶珠互相碰到：叮
       if (m.kind === 'fizzc' && near > .2) { m.o.position.addScaledVector(randUnit(R), .006 * near); if (R() < dt * 9 * near && AC) { const [g] = grainSet('glass'); playBuf(g[R() * g.length | 0], AC.currentTime, .12 + .2 * near, 1.8 + R() * .8); } } // 跳跳糖：一直劈哩啪啦
