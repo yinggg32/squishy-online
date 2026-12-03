@@ -49,8 +49,8 @@ layout: default
 
 # 動機：脆皮捏捏是什麼？
 
-<div class="grid grid-cols-2 gap-8 mt-6">
-<div>
+<div class="grid grid-cols-12 gap-6 mt-4">
+<div class="col-span-5">
 
 <v-clicks>
 
@@ -64,9 +64,10 @@ layout: default
 </v-clicks>
 
 </div>
-<div class="flex flex-col gap-3" v-motion :initial="{ x: 80, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 200 } }">
-  <Ph icon="🎬" label="實體脆皮捏捏影片 1（捏到裂開）" h="190px" />
-  <Ph icon="🎬" label="實體脆皮捏捏影片 2（果凍包脆球）" h="190px" />
+<div class="col-span-7 flex gap-3 items-start" v-motion :initial="{ x: 80, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 200 } }">
+  <video src="/media/real1.mp4" poster="/media/real1_poster.jpg" class="realv" autoplay muted loop playsinline controls />
+  <video src="/media/real2.mp4" poster="/media/real2_poster.jpg" class="realv" autoplay muted loop playsinline controls />
+  <video src="/media/real3.mp4" poster="/media/real3_poster.jpg" class="realv" autoplay muted loop playsinline controls />
 </div>
 </div>
 
@@ -163,20 +164,18 @@ layout: center
 
 # 自己做：五個步驟
 
-<div class="flex gap-3 mt-10">
+<div class="grid grid-cols-12 gap-6 mt-4 items-center">
+<div class="col-span-8 grid grid-cols-2 gap-3">
   <div v-for="(s, i) in [['✏️','畫形狀','直接畫輪廓，或選圓形、愛心、貓咪…'],['🫳','拉一拉','手指拉表面，捏出凹凸'],['🎨','彩繪','選內餡、加料、在表面畫圖'],['🕯️','沾蠟','每沾一次疊一層顏色，還能在蠟上畫'],['🤏','捏','裂開、剝落、爆汁，可回收或捏爆']]" :key="i"
-       class="card flex-1 text-center" v-click="i + 1">
-    <div class="text-4xl">{{ s[0] }}</div>
-    <div class="text-sm muted mt-1">STEP {{ i + 1 }}</div>
-    <div class="font-black text-lg">{{ s[1] }}</div>
-    <div class="text-base mt-2">{{ s[2] }}</div>
+       class="card flex items-center gap-3 py-2" v-click="i + 1">
+    <div class="text-3xl">{{ s[0] }}</div>
+    <div><div class="font-black text-lg">STEP {{ i + 1 }}　{{ s[1] }}</div><div class="text-base">{{ s[2] }}</div></div>
   </div>
 </div>
-
-<div class="flex gap-6 mt-8 justify-center" v-click="6">
-  <img src="/img/ui_diy3.png" class="h-36 rounded-xl shadow-lg" />
-  <img src="/img/diy_juice.png" class="h-36 rounded-xl shadow-lg" />
-  <Ph icon="🎬" label="自己做的操作錄影" h="144px" class="w-64" />
+<div class="col-span-4 flex flex-col items-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
+  <video src="/media/diy.mp4" poster="/media/diy_poster.jpg" class="phone" autoplay muted loop playsinline controls />
+  <div class="text-sm muted mt-1">示範：自己畫一隻百變怪（2.5 倍速）</div>
+</div>
 </div>
 
 ---
@@ -198,8 +197,9 @@ layout: center
 </v-clicks>
 
 </div>
-<div class="flex flex-col gap-3 items-center">
-  <Ph icon="🎬" label="捏碎的錄影（開聲音）" h="300px" class="w-full" />
+<div class="flex flex-col items-center">
+  <video src="/media/presets.mp4" poster="/media/presets_poster.jpg" class="phone" autoplay muted loop playsinline controls />
+  <div class="text-sm muted mt-1">範例捏捏（按 🔊 開聲音）</div>
 </div>
 </div>
 
@@ -207,26 +207,28 @@ layout: center
 
 # 照片變捏捏 ＆ 展示牆
 
-<div class="grid grid-cols-2 gap-8 mt-6">
-<div class="card" v-click>
+<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="card flex gap-4 items-center" v-click>
+  <video src="/media/photo.mp4" poster="/media/photo_poster.jpg" class="phone sm" autoplay muted loop playsinline controls />
+<div>
 
 ### 📸 照片變捏捏
 - 上傳照片 → 自動找出主體去背
 - 可以選要不要去背、用魔術棒／筆刷修邊
 - 照片直接貼成捏捏的表面
 
-<Ph icon="📸" label="照片變捏捏 示範截圖" h="150px" class="mt-3" />
-
 </div>
-<div class="card" v-click>
+</div>
+<div class="card flex gap-4 items-center" v-click>
+  <video src="/media/wall.mp4" poster="/media/wall_poster.jpg" class="phone sm" autoplay muted loop playsinline controls />
+<div>
 
 ### 🖼️ 展示牆
-- 做好的捏捏一鍵上傳，所有人都看得到
-- 可以按讚、點開來捏別人做的
-- 有新作品會**即時**跳出來（不用重新整理）
+- 做好的捏捏一鍵上傳，大家都看得到
+- 可以按讚、**點開來捏別人做的**
+- 有新作品會**即時**跳出來
 
-<Ph icon="🖼️" label="展示牆截圖" h="150px" class="mt-3" />
-
+</div>
 </div>
 </div>
 
@@ -314,11 +316,22 @@ layout: center
 - **裂開、剝落、壓爆**：用事件傳（`crack` / `chip` / `pearl`）
   - 伺服器會記下來，**晚進房間的人會重播**，兩邊看到的一樣
 - **配方同步**：形狀、內餡、顏色一起傳，兩邊是同一顆
+- **視角同步**：一方把捏捏轉到背面，另一方跟著轉；晚加入的人直接轉到最後的角度
 - **聲音**：不傳音檔，只傳事件；對方手機用同一套合成器自己發出聲音
 
 </v-clicks>
 
 </div>
+
+---
+
+# 一起捏：電腦 ＋ 手機同時捏同一顆
+
+<div class="flex justify-center mt-2" v-motion :initial="{ scale: .9, opacity: 0 }" :enter="{ scale: 1, opacity: 1 }">
+  <video src="/media/together.mp4" poster="/media/together_poster.jpg" class="wide" autoplay muted loop playsinline controls />
+</div>
+
+<div class="text-center text-base muted mt-2">左邊電腦捏、轉，右邊手機同步看到裂開、剝落、轉到背面（1.3 倍速）</div>
 
 ---
 
