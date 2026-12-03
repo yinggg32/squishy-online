@@ -234,7 +234,7 @@ layout: center
 
 ---
 
-# 🌱 優點：很環保
+# 🌱 優點：環保又安心
 
 <div class="grid grid-cols-2 gap-8 mt-6">
 <div>
@@ -246,6 +246,7 @@ layout: center
 - **捏爆型**捏一次就整顆報廢
 - 想試新口味只能一直買，還有**包材和運送**
 - 碎蠟、亮片掉到桌上、地上，清理也麻煩
+- **很臭**：常有刺鼻的化學味，也有媒體提出**甲醛等化學物質**的健康疑慮
 
 </v-clicks>
 </div>
@@ -258,13 +259,14 @@ layout: center
 - **無限次捏**：按「再來一顆」就是新的一顆
 - 先在網站上**試做、試口味**，真的喜歡再買，少買不需要的
 - 分享靠展示牆和連結，不用寄實體
+- **沒有味道、不碰化學材料**，小朋友玩也安心
 
 </v-clicks>
 </div>
 </div>
 
 <div v-click class="mt-6 card text-center font-bold" style="background: #eafaf3; border-color: #bfeedd; color: #2f7d62">
-  ♻️ 把「捏到碎掉」的樂趣留下來，把垃圾拿掉
+  ♻️ 把「捏到碎掉」的樂趣留下來，把垃圾和臭味拿掉
 </div>
 
 ---
