@@ -37,7 +37,7 @@ layout: default
 # 大綱
 
 <div class="grid grid-cols-5 gap-4 mt-10">
-  <div v-for="(t, i) in ['動機：脆皮捏捏是什麼', '原網站與參考對象', '改良了什麼', '功能展示', '系統架構', '網路傳輸設計', '環保優點', '開發困難與解法', 'Claude 給我的啟發', '使用技術與工具']" :key="i"
+  <div v-for="(t, i) in ['動機：脆皮捏捏是什麼', '原網站與參考 App', '改良了什麼', '功能展示', '系統架構', '網路傳輸設計', '環保優點', '開發困難與解法', 'Claude 給我的啟發', '使用技術與工具']" :key="i"
        class="card" v-click="i + 1">
     <div class="text-3xl font-black" style="color: var(--pink)">{{ String(i + 1).padStart(2, '0') }}</div>
     <div class="mt-1 font-bold text-lg">{{ t }}</div>
@@ -100,37 +100,46 @@ layout: default
 
 ---
 
-# 其他參考過的 App ／網頁
+# 參考 App：手機上的捏捏 App
 
-<div class="grid grid-cols-3 gap-5 mt-8">
-  <div v-click="1" v-motion :initial="{ y: 40, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
-    <Ph icon="📱" label="參考 App 1" h="230px" />
-    <div class="mt-2 text-base"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
+<div class="grid grid-cols-12 gap-6 mt-4 items-center">
+  <div class="col-span-3 flex justify-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
+    <video src="/media/ref_app.mp4" poster="/media/ref_app_poster.jpg" class="phone" autoplay muted loop playsinline controls />
   </div>
-  <div v-click="2">
-    <Ph icon="📱" label="參考 App 2" h="230px" />
-    <div class="mt-2 text-base"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
+  <div class="col-span-3 flex justify-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 150 } }">
+    <img src="/media/ref_app_shot.jpg" class="phone" />
   </div>
-  <div v-click="3">
-    <Ph icon="🌐" label="參考網頁 3" h="230px" />
-    <div class="mt-2 text-base"><b>名稱：</b>＿＿＿＿　<b>參考了：</b>＿＿＿＿</div>
-  </div>
+  <div class="col-span-6">
+
+<v-clicks>
+
+- 分成蠟球、Squishy、鍵帽等很多種虛擬捏捏
+- 雙指拉開、點一下就能敲裂，**裂紋很真實**
+- 自己做：**只能上傳照片**，而且是**付費功能**
+- 只能自己一個人玩，沒有跟朋友一起捏
+
+</v-clicks>
+
+<div v-click class="card mt-4 text-base">
+💡 學到：裂紋和碎片的表現、上傳照片的玩法<br/>
+✨ 我的不同：<b>從畫形狀到沾蠟的完整自己做、照片變捏捏都免費</b>，還能<b>開房間一起捏</b>
 </div>
 
-<div v-click="4" class="mt-6 card text-base">💡 從這些參考學到：＿＿＿＿（例如：裂紋的樣子、操作方式、分享的流程）</div>
+  </div>
+</div>
 
 ---
 
 # 改良了什麼
 
-| | Paki Paki Squeeze | **脆皮捏捏工坊** |
-|---|---|---|
-| 捏捏數量 | 1 顆 | <span v-mark.highlight.yellow="1">十幾種範例＋無限自己做</span> |
-| 自己做 | ✗ | <span v-mark.highlight.yellow="2">畫形狀 → 拉一拉 → 彩繪 → 沾蠟 → 捏</span> |
-| 內餡／類型 | 固定 | <span v-mark.highlight.yellow="3">5 種內餡、可回收／捏爆型、加料、爆汁</span> |
-| 照片 | ✗ | <span v-mark.highlight.yellow="4">上傳照片自動去背變捏捏</span> |
-| 多人 | ✗ | <span v-mark.highlight.yellow="5">開房間，兩支手機一起捏同一顆</span> |
-| 保存分享 | ✗ | <span v-mark.highlight.yellow="6">展示牆：上傳、按讚、刪除</span> |
+| | Paki Paki Squeeze | 參考 App | **脆皮捏捏工坊** |
+|---|---|---|---|
+| 捏捏數量 | 1 顆 | 很多款 | <span v-mark.highlight.yellow="1">十幾種範例＋無限自己做</span> |
+| 自己做 | ✗ | 只能上傳照片（付費） | <span v-mark.highlight.yellow="2">畫形狀 → 拉一拉 → 彩繪 → 沾蠟 → 捏（免費）</span> |
+| 內餡／類型 | 固定 | 依款式 | <span v-mark.highlight.yellow="3">5 種內餡、可回收／捏爆型、加料、爆汁</span> |
+| 照片 | ✗ | 付費 | <span v-mark.highlight.yellow="4">上傳照片自動去背，免費</span> |
+| 多人 | ✗ | ✗ | <span v-mark.highlight.yellow="5">開房間，兩支手機一起捏同一顆</span> |
+| 保存分享 | ✗ | 存在自己的收藏（My Wax Balls） | <span v-mark.highlight.yellow="6">展示牆：上傳、按讚、大家都看得到</span> |
 
 ---
 layout: center
