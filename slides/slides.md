@@ -18,7 +18,7 @@ fonts:
   <div class="text-xl mt-4 muted" v-motion :initial="{ x: -60, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 300 } }">
     把一個人玩的捏捏網頁，變成能完整自己做、跟朋友一起捏的捏捏工坊
   </div>
-  <div class="mt-10 text-lg muted">報告人：Yeh ｜ 2026 / 12 / 07</div>
+  <div class="mt-10 text-lg muted">報告人：411277029 葉采瑩 ｜ 2026 / 12 / 07</div>
 </div>
 
 <div class="abs-br m-10 flex gap-3">
