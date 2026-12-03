@@ -2443,6 +2443,7 @@ $('[data-preset=butter]').classList.add('sel');
 let sock = null, roomCode = null, lastSend = 0, ping = 0, peerN = 1, applyingNet = false;
 const PEER_C = [0x9be15d, 0xff6fa8, 0x6fc8ff, 0xffc24d];
 // 視角同步：轉的人送角度（最多每 50ms 一次），對方平滑轉過去
+const APP_VER = '12/03b'; // 兩支手機的版本要一樣才會同步視角
 let rotTgt = null, rotSentT = 0;
 function sendRot(force) { if (!sock || !roomCode || step !== SQ) return; const t = performance.now(); if (!force && t - rotSentT < 50) return; rotSentT = t;
   const d = { x: +pet.rotation.x.toFixed(3), y: +pet.rotation.y.toFixed(3) }; force ? sock.emit('rot', d) : sock.volatile.emit('rot', d); }
@@ -2528,7 +2529,7 @@ async function connect() {
 function shareRecipe() { if (sock && roomCode && step === SQ) sock.emit('recipe', recipe()); }
 function showRoom(code) {
   roomCode = code; const link = location.origin + location.pathname + '?room=' + code;
-  $('#netMsg').textContent = `房號 ${code}，把連結傳給朋友：${link}`; $('#copyLink').hidden = false; $('#copyLink').onclick = () => { navigator.clipboard.writeText(link).then(() => $('#copyLink').textContent = '已複製', () => {}); };
+  $('#netMsg').textContent = `房號 ${code}，把連結傳給朋友：${link}（版本 ${APP_VER}）`; $('#copyLink').hidden = false; $('#copyLink').onclick = () => { navigator.clipboard.writeText(link).then(() => $('#copyLink').textContent = '已複製', () => {}); };
   $('#leaveRoom').hidden = false; $('#mkRoom').hidden = $('#joinRoom').hidden = $('#roomIn').hidden = true;
   netStatus();
 }

@@ -7,7 +7,8 @@ const express = require('express');
 const { Server } = require('socket.io');
 
 const app = express();
-app.use(express.static(path.join(__dirname, 'public')));
+// 網頁不要被手機快取住，改版後重新整理就拿到新版
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: (res, f) => { if (f.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate'); } }));
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 4e6 }); // 配方裡可能有彩繪圖，放寬到 4MB
 
