@@ -15,7 +15,7 @@ fonts:
     脆皮捏捏工坊 <span class="inline-block animate-bounce">🫧</span>
   </div>
   <div class="text-xl mt-4 muted" v-motion :initial="{ x: -60, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 300 } }">
-    把「只能捏一顆」的網頁，變成能自己做、跟朋友一起捏的捏捏工坊
+    把一個人玩的捏捏網頁，變成能完整自己做、跟朋友一起捏的捏捏工坊
   </div>
   <div class="mt-10 text-lg muted">報告人：Yeh ｜ 2026 / 12 / 07</div>
 </div>
@@ -77,30 +77,33 @@ layout: default
 
 # 原網站：Paki Paki Squeeze
 
-<div class="grid grid-cols-5 gap-8 mt-6 items-center">
-<div class="col-span-3">
-  <Ph icon="🖥️" label="Paki Paki Squeeze 截圖／錄影" h="300px" />
-  <div class="text-sm muted mt-2">https://ugstudio.ooo/shota-cooking/paki/</div>
-</div>
-<div class="col-span-2">
+<div class="grid grid-cols-12 gap-6 mt-4 items-center">
+  <div class="col-span-3 flex flex-col items-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
+    <video src="/media/paki.mp4" poster="/media/paki_poster.jpg" class="phone" autoplay muted loop playsinline controls />
+  </div>
+  <div class="col-span-9">
 
-### 老師的要求：改良一個現有網頁 ＋ 要用到網路傳輸
+### 三步驟：選形狀 → 用手指畫 → 浸蠟，然後捏到碎
+<div class="text-sm muted">ugstudio.ooo/shota-cooking/paki</div>
 
 <v-clicks>
 
-- ✅ 捏起來有裂開的效果，很療癒
-- ❌ 只有一顆，不能自己做
-- ❌ 只能一個人玩、沒有任何網路功能
-- ❌ 捏完就沒了，不能保存、分享
+- ✅ 裂開、碎片噴出來的效果很療癒，捏完還會**評分**
+- ❌ 形狀只能選現成的，或**一筆畫成形**，畫完不能再捏塑
+- ❌ **裝飾很少**：幾種顏色和貼紙，蠟只有 4 色、只能沾一次
+- ❌ 只有一種內餡、一種捏法
+- ❌ 只能一個人玩，沒有任何網路功能
 
 </v-clicks>
 
-</div>
+<div v-click class="card mt-3 text-base">🎯 老師的要求：<b>改良一個現有網頁 ＋ 要用到網路傳輸</b> → 選它來改良</div>
+
+  </div>
 </div>
 
 ---
 
-# 參考 App：手機上的捏捏 App
+# 參考 App：Wax Cracking Squishy
 
 <div class="grid grid-cols-12 gap-6 mt-4 items-center">
   <div class="col-span-3 flex justify-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
@@ -132,14 +135,14 @@ layout: default
 
 # 改良了什麼
 
-| | Paki Paki Squeeze | 參考 App | **脆皮捏捏工坊** |
+| | Paki Paki Squeeze | Wax Cracking Squishy | **脆皮捏捏工坊** |
 |---|---|---|---|
-| 捏捏數量 | 1 顆 | 很多款 | <span v-mark.highlight.yellow="1">十幾種範例＋無限自己做</span> |
-| 自己做 | ✗ | 只能上傳照片（付費） | <span v-mark.highlight.yellow="2">畫形狀 → 拉一拉 → 彩繪 → 沾蠟 → 捏（免費）</span> |
+| 捏捏數量 | 每次自己做一顆 | 很多款 | <span v-mark.highlight.yellow="1">十幾種範例＋無限自己做</span> |
+| 自己做 | 選形狀／一筆畫、裝飾少 | 只能上傳照片（付費） | <span v-mark.highlight.yellow="2">畫完還能拉一拉捏塑、彩繪、蠟可多層疊色（免費）</span> |
 | 內餡／類型 | 固定 | 依款式 | <span v-mark.highlight.yellow="3">5 種內餡、可回收／捏爆型、加料、爆汁</span> |
 | 照片 | ✗ | 付費 | <span v-mark.highlight.yellow="4">上傳照片自動去背，免費</span> |
 | 多人 | ✗ | ✗ | <span v-mark.highlight.yellow="5">開房間，兩支手機一起捏同一顆</span> |
-| 保存分享 | ✗ | 存在自己的收藏（My Wax Balls） | <span v-mark.highlight.yellow="6">展示牆：上傳、按讚、大家都看得到</span> |
+| 保存分享 | 加入我的物品 | 存在自己的收藏（My Wax Balls） | <span v-mark.highlight.yellow="6">展示牆：上傳、按讚、大家都看得到</span> |
 
 ---
 layout: center
