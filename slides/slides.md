@@ -5,6 +5,7 @@ info: 網際網路應用 期末專題 — 改良 Paki Paki Squeeze
 transition: slide-left
 mdc: true
 routerMode: hash
+colorSchema: light
 fonts:
   provider: none
 ---
@@ -96,7 +97,6 @@ layout: default
 
 </v-clicks>
 
-<div v-click class="card mt-3 text-base">🎯 老師的要求：<b>改良一個現有網頁 ＋ 要用到網路傳輸</b> → 選它來改良</div>
 
   </div>
 </div>
@@ -475,20 +475,10 @@ sequenceDiagram
 layout: center
 ---
 
-<div class="grid grid-cols-2 gap-16 items-center">
-<div>
-  <div class="big" v-motion :initial="{ x: -80, opacity: 0 }" :enter="{ x: 0, opacity: 1 }">現場示範 🤏</div>
-  <div class="mt-6 text-lg">掃 QR，大家一起捏同一顆</div>
-  <div class="mt-2 text-base muted">squishy-online.onrender.com</div>
-  <v-clicks>
-
-  1. 範例：奶油條 → 果凍脆球 → 珍珠奶茶
-  2. 自己做一顆，放上展示牆
-  3. 開房間，請台下一起捏
-
-  </v-clicks>
-</div>
-<img src="/img/qr.png" class="w-64 rounded-2xl shadow-xl" v-motion :initial="{ scale: .3, rotate: 20, opacity: 0 }" :enter="{ scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 200, damping: 10, delay: 200 } }" />
+<div class="flex flex-col items-center text-center">
+  <div class="big" v-motion :initial="{ y: -40, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">脆皮捏捏工坊 🫧</div>
+  <img src="/img/qr.png" class="w-72 rounded-2xl shadow-xl mt-8" v-motion :initial="{ scale: .3, rotate: 20, opacity: 0 }" :enter="{ scale: 1, rotate: 0, opacity: 1, transition: { type: 'spring', stiffness: 200, damping: 10, delay: 200 } }" />
+  <div class="mt-6 text-3xl font-bold" style="color:#d2457a">squishy-online.onrender.com</div>
 </div>
 
 <!--
