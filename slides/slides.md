@@ -22,9 +22,9 @@ fonts:
 </div>
 
 <div class="abs-br m-10 flex gap-3">
-  <Squish src="/img/p_bubble.png" w="150px" v-motion :initial="{ y: 120, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 500 } }" />
-  <Squish src="/img/p_melon.png" w="150px" v-motion :initial="{ y: 120, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 650 } }" />
-  <Squish src="/img/p_daifuku_juice.png" w="150px" v-motion :initial="{ y: 120, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 800 } }" />
+  <Squish src="img/p_bubble.png" w="150px" v-motion :initial="{ y: 120, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 500 } }" />
+  <Squish src="img/p_melon.png" w="150px" v-motion :initial="{ y: 120, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 650 } }" />
+  <Squish src="img/p_daifuku_juice.png" w="150px" v-motion :initial="{ y: 120, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { delay: 800 } }" />
 </div>
 
 <!--
@@ -156,7 +156,7 @@ layout: center
 
 <div class="flex justify-center gap-3 mt-10 flex-wrap">
   <Squish v-for="(k, i) in ['butter','melon','apple','lemon','mango','choco','ice','eggs','pudding','macaron','bubble','daifuku_juice']" :key="k"
-          :src="`/img/p_${k}.png`" w="120px"
+          :src="`img/p_${k}.png`" w="120px"
           v-motion :initial="{ y: 80, opacity: 0, rotate: -10 }" :enter="{ y: 0, opacity: 1, rotate: 0, transition: { delay: 80 * i } }" />
 </div>
 
@@ -530,9 +530,9 @@ layout: center
   <div class="big" v-motion :initial="{ scale: .5, opacity: 0 }" :enter="{ scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 250, damping: 8 } }">謝謝大家 🫧</div>
   <div class="mt-6 text-xl muted">Q & A</div>
   <div class="flex justify-center gap-4 mt-10">
-    <Squish src="/img/p_ice.png" w="130px" />
-    <Squish src="/img/p_pudding.png" w="130px" />
-    <Squish src="/img/p_macaron.png" w="130px" />
-    <Squish src="/img/p_eggs.png" w="130px" />
+    <Squish src="img/p_ice.png" w="130px" />
+    <Squish src="img/p_pudding.png" w="130px" />
+    <Squish src="img/p_macaron.png" w="130px" />
+    <Squish src="img/p_eggs.png" w="130px" />
   </div>
 </div>
