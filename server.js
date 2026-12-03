@@ -122,7 +122,7 @@ io.on('connection', socket => {
     if (!room) return cb && cb({ error: '找不到這個房間，確認一下房號？' });
     if (room.timer) { clearTimeout(room.timer); room.timer = null; }
     if (socket.data.room !== code) leaveOld(); socket.join(code); socket.data.room = code;
-    cb && cb({ recipe: room.recipe, events: room.events });
+    cb && cb({ recipe: room.recipe, events: room.events, rot: room.rot || null });
     broadcastPeers(code);
     console.log(`[${code}] 有人加入`);
   });
@@ -130,12 +130,18 @@ io.on('connection', socket => {
   // 換一顆新的捏捏：更新配方、清空事件，通知其他人
   socket.on('recipe', recipe => {
     const room = rooms.get(socket.data.room); if (!room) return;
-    room.recipe = recipe; room.events = [];
+    room.recipe = recipe; room.events = []; room.rot = null;
     socket.to(socket.data.room).emit('recipe', recipe);
   });
 
   // 按壓：高頻、只轉送不保存
   socket.on('press', d => { if (socket.data.room) socket.to(socket.data.room).volatile.emit('press', { ...d, id: socket.id }); });
+  // 轉動視角：一方把捏捏轉到背面，另一方跟著轉（高頻、只留最後一個角度給晚加入的人）
+  socket.on('rot', d => {
+    const room = rooms.get(socket.data.room); if (!room || !d || !isFinite(d.x) || !isFinite(d.y)) return;
+    room.rot = { x: +d.x, y: +d.y };
+    socket.to(socket.data.room).volatile.emit('rot', room.rot);
+  });
   socket.on('release', () => { if (socket.data.room) socket.to(socket.data.room).emit('release', { id: socket.id }); });
 
   // 碎裂事件：轉送 + 保存（讓晚加入的人也看到一樣的裂痕）

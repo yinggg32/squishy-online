@@ -2093,6 +2093,7 @@ cv.addEventListener('pointermove', e => {
   if (rotating) {
     pet.rotation.y += dx * .01;
     pet.rotation.x = Math.max(-1.2, Math.min(1.2, pet.rotation.x + dy * .01));
+    rotTgt = null; sendRot();
   } else if (sculpting) {
     // 拉扯：抓住的那一點，沿著螢幕上「往外」的方向拖就拉出來，往內就壓進去
     const rad = $('#bsize').value / 100;
@@ -2116,6 +2117,7 @@ cv.addEventListener('pointermove', e => {
 const release = () => {
   if (pressing && active) netSend('release', {});
   if (pressing && onCore && step === SQ) unstick();
+  if (rotating) sendRot(true);
   rotating = sculpting = painting = false; pressing = false; active = null; fingers.clear();
 };
 const up = e => {
@@ -2411,7 +2413,9 @@ function update(dt) {
     if (d.wax && (bowl.visible ? d.m.position.y < bowl.position.y - .12 : d.m.position.y < GROUND)) { scene.remove(d.m); drops.splice(i, 1); continue; }
     if (d.m.position.y < GROUND + .01) { d.m.position.y = GROUND + .01; d.m.scale.set(d.s * 1.6, d.s * .22, d.s * 1.6); d.flat = true; }
   }
-  if ((step === 4 || (mode === 'preset' && !pressing)) && !rotating && !waxDraw && dipT < 0) pet.rotation.y += dt * (step === 4 ? .3 : .06);
+  if (rotTgt && !rotating) { const k = 1 - Math.exp(-dt * 12); pet.rotation.x += (rotTgt.x - pet.rotation.x) * k; pet.rotation.y += (rotTgt.y - pet.rotation.y) * k;
+    if (Math.abs(rotTgt.x - pet.rotation.x) + Math.abs(rotTgt.y - pet.rotation.y) < 1e-3) rotTgt = null; }
+  else if ((step === 4 || (mode === 'preset' && !pressing && !roomCode)) && !rotating && !waxDraw && dipT < 0) pet.rotation.y += dt * (step === 4 ? .3 : .06); // 在房間裡不自己慢慢轉，兩邊角度才會一樣
   let cracked = 0, chipped = 0; for (let i = 0; i < NC; i++) { if (cellState[i] >= 1) cracked++; if (cellState[i] === 2) chipped++; }
   $('#pf').style.width = (pressure * 100).toFixed(0) + '%';
   $('#cf').style.width = (shell.visible ? cracked / NC * 100 : 0).toFixed(0) + '%';
@@ -2438,6 +2442,10 @@ $('[data-preset=butter]').classList.add('sel');
    - 裂開／剝落／珍珠碎掉：誰先捏到就由誰送出，其他人照做 → 大家看到的殼是一致的 */
 let sock = null, roomCode = null, lastSend = 0, ping = 0, peerN = 1, applyingNet = false;
 const PEER_C = [0x9be15d, 0xff6fa8, 0x6fc8ff, 0xffc24d];
+// 視角同步：轉的人送角度（最多每 50ms 一次），對方平滑轉過去
+let rotTgt = null, rotSentT = 0;
+function sendRot(force) { if (!sock || !roomCode || step !== SQ) return; const t = performance.now(); if (!force && t - rotSentT < 50) return; rotSentT = t;
+  const d = { x: +pet.rotation.x.toFixed(3), y: +pet.rotation.y.toFixed(3) }; force ? sock.emit('rot', d) : sock.volatile.emit('rot', d); }
 function netSend(ev, data) { if (sock && roomCode && !applyingNet) sock.emit(ev, data); }
 function netTick() {
   if (!sock || !roomCode || !pressing || !fingers.size || step !== SQ) return;
@@ -2508,9 +2516,10 @@ async function connect() {
   sock.on('release', d => { const r = remotes.get(d.id); if (r) { r.press.on = false; r.wasOn = false; } });
   ['crack', 'chip', 'pearl'].forEach(ev => sock.on(ev, d => applyEvent(ev, d)));
   sock.on('recipe', r => applyRecipe(r));
+  sock.on('rot', d => { if (!rotating) rotTgt = d; });
   sock.on('peers', d => { peerN = d.n; for (const id of [...remotes.keys()]) if (!d.ids.includes(id)) { const r = remotes.get(id); pet.remove(r.marker); remotes.delete(id); } netStatus(); });
   sock.on('disconnect', () => { $('#netMsg').textContent = '連線中斷，重新連線中…'; });
-  sock.on('connect', () => { if (roomCode) sock.emit('join', roomCode, res => { if (!res.error) { applyRecipe(res.recipe); res.events.forEach(([ev, d]) => applyEvent(ev, d)); } }); });
+  sock.on('connect', () => { if (roomCode) sock.emit('join', roomCode, res => { if (!res.error) { applyRecipe(res.recipe); res.events.forEach(([ev, d]) => applyEvent(ev, d)); if (res.rot) rotTgt = res.rot; } }); });
   setInterval(() => { if (!sock.connected) return; const t = performance.now(); sock.emit('ping2', () => { ping = Math.round(performance.now() - t); netStatus(); }); }, 2000);
   // 手指訊號 1 秒沒更新就當作放開（避免對方斷線時卡住）
   setInterval(() => { const now = performance.now(); for (const r of remotes.values()) if (r.press.on && now - (r.seen || 0) > 1000) r.press.on = false; }, 500);
@@ -2546,7 +2555,7 @@ async function joinCode(code) {
   if (!await connect()) return;
   sock.emit('join', code, res => {
     if (res.error) { $('#netMsg').textContent = res.error; return; }
-    showRoom(code); applyRecipe(res.recipe); res.events.forEach(([ev, d]) => applyEvent(ev, d));
+    showRoom(code); applyRecipe(res.recipe); res.events.forEach(([ev, d]) => applyEvent(ev, d)); if (res.rot) rotTgt = res.rot;
   });
 }
 $('#joinRoom').onclick = () => joinCode($('#roomIn').value.trim());
