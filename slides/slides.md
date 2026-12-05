@@ -32,22 +32,42 @@ fonts:
 -->
 
 ---
-layout: default
----
 
 # 大綱
 
-<div class="grid grid-cols-5 gap-4 mt-10">
-  <div v-for="(t, i) in ['動機：脆皮捏捏是什麼', '原網站與參考 App', '改良了什麼', '功能展示', '系統架構', '網路傳輸設計', '環保優點', '開發困難與解法', 'Claude 給我的啟發', '使用技術與工具']" :key="i"
-       class="card" v-click="i + 1">
+<div class="grid grid-cols-4 gap-4 mt-8">
+  <div v-for="(t, i) in [['主題','脆皮捏捏工坊是什麼'],['動機與目的','生活經驗、文獻、其他應用缺點、特色'],['分析','使用者與網路需求、AI 模型比較、架構'],['材料與方法','電腦、測試裝置、AI 模型與工具'],['成品與產出流程','與 AI 的討論、Prompt、修正過程、完成度、展示'],['從 AI 學到的技巧','API、開源方案、Skill、資安建議'],['總結','與 AI 合作的好處與壞處']]" :key="i" class="card" v-click="i + 1">
     <div class="text-3xl font-black" style="color: var(--pink)">{{ String(i + 1).padStart(2, '0') }}</div>
-    <div class="mt-1 font-bold text-lg">{{ t }}</div>
+    <div class="mt-1 font-black text-lg">{{ t[0] }}</div>
+    <div class="text-base mt-1">{{ t[1] }}</div>
   </div>
 </div>
 
 ---
 
-# 動機：脆皮捏捏是什麼？
+# 主題：脆皮捏捏工坊
+
+<div class="grid grid-cols-12 gap-8 mt-6 items-center">
+<div class="col-span-7">
+
+<div class="text-2xl font-bold leading-relaxed" v-click>改良網頁遊戲 Paki Paki Squeeze，做出一個<br/><span style="color:#d2457a">能完整自己做、還能跟朋友即時一起捏</span>的脆皮捏捏網站</div>
+
+<div class="flex flex-wrap gap-2 mt-8" v-click>
+  <span class="tag">🫧 3D 軟體物理</span><span class="tag">🔊 即時合成聲音</span><span class="tag">🎨 完整自己做</span><span class="tag">📸 照片變捏捏</span><span class="tag">🤝 多人即時同步</span><span class="tag">🖼️ 展示牆</span>
+</div>
+
+<div class="card mt-8 text-lg" v-click>🌐 squishy-online.onrender.com</div>
+
+</div>
+<div class="col-span-5 flex gap-3 justify-center">
+  <Squish src="img/p_ice.png" w="150px" />
+  <Squish src="img/p_bubble.png" w="150px" />
+</div>
+</div>
+
+---
+
+# 動機與目的（1）：生活經驗
 
 <div class="grid grid-cols-12 gap-6 mt-4">
 <div class="col-span-5">
@@ -77,7 +97,20 @@ layout: default
 
 ---
 
-# 原網站：Paki Paki Squeeze
+# 動機與目的（2）：文獻與報導
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+  <div class="card diff" v-click><div class="dt">📰 脆皮捏捏爆紅，也引發浪費爭議</div><div class="dd">網路溫度計 DailyView（2026）：近 3 個月網路聲量破 2 萬筆；但「幾秒鐘就玩完」的一次性玩法，引發環保、消費浪費與健康安全疑慮。</div></div>
+  <div class="card diff" v-click><div class="dt">🧪 丹麥環保署：12 款捏捏全部超標</div><div class="dd">Danish EPA（2018）因捏捏玩具「味道很重」而檢測，12 款都釋放高濃度有害物質（二甲基甲醯胺、苯乙烯、甲苯），全部下架。</div></div>
+  <div class="card diff" v-click><div class="dt">🇪🇺 歐盟科學委員會跟進評估</div><div class="dd">EU SCHEER（2021）針對捏捏玩具釋放的有機化學物質提出毒理參考值，作為訂定限值的依據。</div></div>
+  <div class="card diff" v-click><div class="dt">🧠 捏東西真的能紓壓嗎？</div><div class="dd">研究結果不一：有研究讓 51 位成人戴一週紓壓戒指，焦慮下降；但紓壓球對生理指標的效果並不一致 → 「好玩、療癒」本身就是價值。</div></div>
+</div>
+
+<div class="text-sm muted mt-3">來源：HK01／網路溫度計 DailyView（2026）· Danish EPA Survey No.165（2018）· EU SCHEER Opinion（2021）· UNC Persia（2023）</div>
+
+---
+
+# 動機與目的（3）：其他應用的缺點 — Paki Paki
 
 <div class="grid grid-cols-12 gap-6 mt-4 items-center">
   <div class="col-span-3 flex flex-col items-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
@@ -104,7 +137,7 @@ layout: default
 
 ---
 
-# 參考 App：Wax Cracking Squishy
+# 動機與目的（4）：其他應用的缺點 — 捏捏 App
 
 <div class="grid grid-cols-12 gap-6 mt-4 items-center">
   <div class="col-span-3 flex justify-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
@@ -117,7 +150,7 @@ layout: default
 
 <v-clicks>
 
-- 分成蠟球、Squishy、鍵帽等很多種虛擬捏捏
+- **Wax Cracking Squishy**：分成蠟球、Squishy、鍵帽等很多種
 - 雙指拉開、點一下就能敲裂，**裂紋很真實**
 - 自己做：**只能上傳照片**，而且是**付費功能**
 - 只能自己一個人玩，沒有跟朋友一起捏
@@ -134,7 +167,7 @@ layout: default
 
 ---
 
-# 改良了什麼
+# 動機與目的（5）：此應用之特色
 
 | | Paki Paki Squeeze | Wax Cracking Squishy | **脆皮捏捏工坊** |
 |---|---|---|---|
@@ -146,95 +179,8 @@ layout: default
 | 保存分享 | 加入我的物品 | 存在自己的收藏（My Wax Balls） | <span v-mark.highlight.yellow="6">展示牆：上傳、按讚、大家都看得到</span> |
 
 ---
-layout: center
----
 
-<div class="text-center">
-  <div class="big" v-motion :initial="{ scale: 0 }" :enter="{ scale: 1, transition: { type: 'spring', stiffness: 300, damping: 9 } }">功能展示</div>
-  <div class="mt-4 muted">十幾種範例，每一種的手感、聲音都不一樣</div>
-</div>
-
-<div class="flex justify-center gap-3 mt-10 flex-wrap">
-  <Squish v-for="(k, i) in ['butter','melon','apple','lemon','mango','choco','ice','eggs','pudding','macaron','bubble','daifuku_juice']" :key="k"
-          :src="`img/p_${k}.png`" w="120px"
-          v-motion :initial="{ y: 80, opacity: 0, rotate: -10 }" :enter="{ y: 0, opacity: 1, rotate: 0, transition: { delay: 80 * i } }" />
-</div>
-
----
-
-# 自己做：五個步驟
-
-<div class="grid grid-cols-12 gap-6 mt-4 items-center">
-<div class="col-span-8 grid grid-cols-2 gap-3">
-  <div v-for="(s, i) in [['✏️','畫形狀','直接畫輪廓，或選圓形、愛心、貓咪…'],['🫳','拉一拉','手指拉表面，捏出凹凸'],['🎨','彩繪','選內餡、加料、在表面畫圖'],['🕯️','沾蠟','每沾一次疊一層顏色，還能在蠟上畫'],['🤏','捏','裂開、剝落、爆汁，可回收或捏爆']]" :key="i"
-       class="card flex items-center gap-3 py-2" v-click="i + 1">
-    <div class="text-3xl">{{ s[0] }}</div>
-    <div><div class="font-black text-lg">STEP {{ i + 1 }}　{{ s[1] }}</div><div class="text-base">{{ s[2] }}</div></div>
-  </div>
-</div>
-<div class="col-span-4 flex flex-col items-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
-  <video src="/media/diy.mp4" poster="/media/diy_poster.jpg" class="phone" autoplay muted loop playsinline controls />
-  <div class="text-sm muted mt-1">示範：自己畫一隻百變怪（2.5 倍速）</div>
-</div>
-</div>
-
----
-
-# 捏的手感：怎麼讓它「像真的」
-
-<div class="grid grid-cols-2 gap-8 mt-6">
-<div>
-
-<v-clicks>
-
-- **軟體物理（PBD）**：整顆是一堆點用彈簧連起來，每一幀算形變
-- 每種內餡一組參數：彈性、阻尼、體積保持、回彈速度
-  - 慢回彈：慢慢膨回來 · 麻糬：往下垂 · 黏土：捏了就不回去
-- **蠟殼**：Voronoi 裂紋，壓力夠就裂開、剝落成碎片
-- **聲音全部即時合成**（Web Audio），沒有用錄好的音檔
-  - 脆度跟著蠟的層數變，果凍會把聲音悶住
-
-</v-clicks>
-
-</div>
-<div class="flex flex-col items-center">
-  <video src="/media/presets.mp4" poster="/media/presets_poster.jpg" class="phone" autoplay muted loop playsinline controls />
-  <div class="text-sm muted mt-1">範例捏捏（按 🔊 開聲音）</div>
-</div>
-</div>
-
----
-
-# 照片變捏捏 ＆ 展示牆
-
-<div class="grid grid-cols-2 gap-6 mt-4">
-<div class="card flex gap-4 items-center" v-click>
-  <video src="/media/photo.mp4" poster="/media/photo_poster.jpg" class="phone sm" autoplay muted loop playsinline controls />
-<div>
-
-### 📸 照片變捏捏
-- 上傳照片 → 自動找出主體去背
-- 可以選要不要去背、用魔術棒／筆刷修邊
-- 照片直接貼成捏捏的表面
-
-</div>
-</div>
-<div class="card flex gap-4 items-center" v-click>
-  <video src="/media/wall.mp4" poster="/media/wall_poster.jpg" class="phone sm" autoplay muted loop playsinline controls />
-<div>
-
-### 🖼️ 展示牆
-- 做好的捏捏一鍵上傳，大家都看得到
-- 可以按讚、**點開來捏別人做的**
-- 有新作品會**即時**跳出來
-
-</div>
-</div>
-</div>
-
----
-
-# 🌱 優點：環保又安心
+# 動機與目的（6）：特色 — 環保又安心 🌱
 
 <div class="grid grid-cols-2 gap-8 mt-6">
 <div>
@@ -271,7 +217,62 @@ layout: center
 
 ---
 
-# 系統架構
+# 分析（1）：使用者與網路需求
+
+<div class="grid grid-cols-12 gap-5 mt-3">
+<div class="col-span-5">
+
+<v-clicks>
+
+- **預計使用者**：課堂示範約 30～50 人同時打開網站；一個房間 2～5 人一起捏
+- **伺服器**：Render 免費方案（美國），實測台灣來回延遲約 **136～156 ms**
+- **穩定度策略**
+  - 手指位置用 volatile，塞車就丟舊的
+  - 裂紋用一般事件，**保證送達**、晚到的人重播
+  - 斷線自動重連、重新加入房間
+
+</v-clicks>
+
+</div>
+<div class="col-span-7" v-click>
+
+| 傳的資料 | 頻率 | 方式 | 掉了會怎樣 |
+|---|---|---|---|
+| 手指位置、力道 | 每 33 ms（約 30 次／秒） | volatile | 沒關係，下一筆就來 |
+| 視角角度 | 每 50 ms | volatile | 沒關係，放開時補送最後一筆 |
+| 裂開、剝落 | 發生時 | 一般事件＋存在伺服器 | 不能掉，晚加入要重播 |
+| 配方 | 開房、換捏捏時 | 一般事件 | 不能掉 |
+| 展示牆作品 | 上傳時 | REST（HTTPS） | 存進資料庫 |
+
+</div>
+</div>
+
+---
+
+# 分析（2）：不同 AI 模型的比較
+
+<div class="grid grid-cols-3 gap-4 mt-6">
+  <div class="card" v-click>
+    <h3>🤖 Claude（Anthropic）</h3>
+    <div class="text-base mt-2">✅ 可以直接執行程式、開瀏覽器自動截圖測試、推上 GitHub<br/>✅ 長篇程式（單檔 2000 多行）也能持續修改<br/>⚠️ 看影片／圖片偶爾判斷錯，需要我指正</div>
+  </div>
+  <div class="card" v-click>
+    <h3>🤖 ＿＿＿＿（待補）</h3>
+    <div class="text-base mt-2">✅ ＿＿＿＿<br/>⚠️ ＿＿＿＿</div>
+  </div>
+  <div class="card" v-click>
+    <h3>🤖 ＿＿＿＿（待補）</h3>
+    <div class="text-base mt-2">✅ ＿＿＿＿<br/>⚠️ ＿＿＿＿</div>
+  </div>
+</div>
+
+<div v-click class="card mt-6 text-lg text-center" style="background:#eafaf3;border-color:#bfeedd;color:#2f7d62">
+  這個專題需要「寫程式 → 實際跑起來 → 截圖檢查 → 部署」一路做到底 → 選 <b>Claude</b> 當主力
+</div>
+
+---
+
+# 分析（3）：系統架構
 
 <div class="flex items-center gap-3 mt-6 arch">
   <div class="card col" v-click="1">
@@ -305,7 +306,7 @@ layout: center
 
 ---
 
-# 網路傳輸設計（1）：一起捏
+# 分析（4）：網路傳輸設計 — 一起捏
 
 <div class="mt-6 text-xl">
 
@@ -327,17 +328,7 @@ layout: center
 
 ---
 
-# 一起捏：電腦 ＋ 手機同時捏同一顆
-
-<div class="flex justify-center mt-2" v-motion :initial="{ scale: .9, opacity: 0 }" :enter="{ scale: 1, opacity: 1 }">
-  <video src="/media/together.mp4" poster="/media/together_poster.jpg" class="wide" autoplay muted loop playsinline controls />
-</div>
-
-<div class="text-center text-base muted mt-2">左邊電腦捏、轉，右邊手機同步看到裂開、剝落、轉到背面（1.3 倍速）</div>
-
----
-
-# 一起捏：資料怎麼傳
+# 分析（5）：一起捏的資料怎麼傳
 
 <div class="flex justify-center seq">
 
@@ -362,7 +353,7 @@ sequenceDiagram
 
 ---
 
-# 網路傳輸設計（2）：展示牆 REST API
+# 分析（6）：展示牆 REST API
 
 <div class="grid grid-cols-5 gap-6 mt-4">
 <div class="col-span-3">
@@ -392,72 +383,20 @@ sequenceDiagram
 
 ---
 
-# 開發困難（1）：手感與聲音
+# 材料與方法
 
 <div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">😵 捏起來不像真的</div><div class="dd">一格一格對照實體影片調參數：果凍要先延伸再破、破了要「漏氣」、太水潤就加阻尼</div></div>
-  <div class="card diff" v-click><div class="dt">🔍 看錯影片裡的內容</div><div class="dd">以為果凍裡是冰晶，重看影片才發現是白色脆球包在透明果凍裡，整個重做</div></div>
-  <div class="card diff" v-click><div class="dt">🔊 聲音太脆、水泡聲太多</div><div class="dd">改成悶悶的、壓著突然「喀」碎掉；黏黏的水泡聲降低頻率</div></div>
-  <div class="card diff" v-click><div class="dt">🧱 黏土捏完會彈回去</div><div class="dd">捏爆型應該捏到怎樣就怎樣 → 黏土每一幀都把現在的形狀當成新的原形</div></div>
-  <div class="card diff" v-click><div class="dt">🫧 奶油球捏不爆</div><div class="dd">扁的形狀從正面按，方向判斷不到 → 改用手指尖到球的距離</div></div>
-  <div class="card diff" v-click><div class="dt">🧋 珍珠一捏就爆</div><div class="dd">黑糖珍珠應該 QQ → 改成彈簧＋阻尼，被擠開、壓扁再彈回來，加小音效</div></div>
+  <div class="card diff" v-click><div class="dt">💻 使用之電腦配備</div><div class="dd">＿＿＿＿（電腦型號、作業系統，待補）</div></div>
+  <div class="card diff" v-click><div class="dt">📱 測試用之終端裝置</div><div class="dd">＿＿＿＿（手機型號，待補）＋ 電腦瀏覽器；兩台裝置同時連線測一起捏</div></div>
+  <div class="card diff" v-click><div class="dt">🤖 使用之 AI 模型</div><div class="dd">Claude（Anthropic），以 AI agent 方式使用：能寫程式、執行、測試、部署</div></div>
+  <div class="card diff" v-click><div class="dt">🧪 自動測試</div><div class="dd">Playwright 無頭瀏覽器：每次修改後自動跑過所有範例、截圖比對</div></div>
+  <div class="card diff" v-click><div class="dt">☁️ 開發與部署</div><div class="dd">GitHub 版本控制 → Render 自動部署；PostgreSQL 資料庫</div></div>
+  <div class="card diff" v-click><div class="dt">🎬 素材處理</div><div class="dd">ffmpeg 剪輯、加速、同步電腦與手機的錄影</div></div>
 </div>
 
 ---
 
-# 開發困難（2）：外觀與繪圖
-
-<div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">🧵 表面有一條鋸齒接縫</div><div class="dd">貼圖靠 UV 在接縫被擠成一條 → 改用「方向」逐像素算座標</div></div>
-  <div class="card diff" v-click><div class="dt">🕯️ 畫在蠟上的圖看不到又畫歪</div><div class="dd">透明蠟把顏色洗掉 → 改 shader 疊上去；畫的時候捏捏還在自轉 → 暫停自轉</div></div>
-  <div class="card diff" v-click><div class="dt">🎨 第二層蠟把第一層蓋掉</div><div class="dd">每沾一次記一層顏色，像真的一樣一層層疊上去</div></div>
-  <div class="card diff" v-click><div class="dt">🧈 BUTTER 字樣不見</div><div class="dd">蠟殼沒有 UV 座標 → 補上；後來改成字印在黃色本體上、外面包白色薄脆</div></div>
-  <div class="card diff" v-click><div class="dt">🌫️ 混合花紋變太白</div><div class="dd">新版顏色混太多 → 退回上一版的大理石紋</div></div>
-  <div class="card diff" v-click><div class="dt">🍮 布丁、馬卡龍醜，大福的紅色像血</div><div class="dd">布丁改上窄下寬＋焦糖往下流、馬卡龍加腰身裙邊、紅色改成粉紅草莓牛奶醬</div></div>
-</div>
-
----
-
-# 開發困難（3）：照片、爆汁、規則、改壞
-
-<div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">📸 照片去背效果很差</div><div class="dd">改用顏色分群找背景＋分水嶺切割，再加魔術棒、筆刷讓人自己修；也可以選不去背</div></div>
-  <div class="card diff" v-click><div class="dt">💦 爆汁不夠真</div><div class="dd">原本像蓋印章 → 改成在球面上算一攤果汁、噴出水珠、沿著表面往下流、濕亮亮</div></div>
-  <div class="card diff" v-click><div class="dt">🔀 類型規則一直改</div><div class="dd">捏爆型＝黏土；自己做的類型由內餡決定，範例才能自己選可回收／捏爆</div></div>
-  <div class="card diff" v-click><div class="dt">✨ 亮片放在看不到的地方</div><div class="dd">雪花、愛心亮片、奶油球只在透明果凍裡才出現；爆汁只給非果凍</div></div>
-  <div class="card diff" v-click><div class="dt">💥 改一個地方整頁壞掉</div><div class="dd">變數重複宣告、註解吃掉括號 → 每次改完都用 Playwright 自動跑過所有範例</div></div>
-  <div class="card diff" v-click><div class="dt">🧭 參數太多不知道怎麼調</div><div class="dd">每次只改一個地方，截圖前後對照再決定</div></div>
-</div>
-
----
-
-# 開發困難（4）：網路與部署
-
-<div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">🔑 推不上 GitHub</div><div class="dd">Claude 的 GitHub App 沒有新 repo 的權限 → 到設定裡授權</div></div>
-  <div class="card diff" v-click><div class="dt">💾 展示牆作品會消失</div><div class="dd">Render 免費版重新部署、睡著重開檔案就不見 → 改存 PostgreSQL</div></div>
-  <div class="card diff" v-click><div class="dt">🐢 朋友手機一起捏會卡</div><div class="dd">伺服器在美國約 200ms → 用 volatile 只送最新位置，對方做平滑＋預測</div></div>
-  <div class="card diff" v-click><div class="dt">⏳ 免費資料庫 30 天到期</div><div class="dd">Render 的免費 PostgreSQL 會過期 → 報告後搬到永久免費的 Neon</div></div>
-  <div class="card diff" v-click><div class="dt">📱 手機畫面太擠</div><div class="dd">另外做一套手機排版，按鈕列可以橫向滑</div></div>
-  <div class="card diff" v-click><div class="dt">🚪 進了房間出不來</div><div class="dd">加「離開房間」按鈕，伺服器清掉房間裡的人</div></div>
-</div>
-
----
-
-# Claude 給我的啟發
-
-<div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">🧪 用物理做，不要做假動畫</div><div class="dd">軟體物理（PBD）讓每一次捏的形狀都不一樣，換內餡只要換參數</div></div>
-  <div class="card diff" v-click><div class="dt">🎵 聲音用合成的</div><div class="dd">不用錄音檔，聲音才能跟力道、蠟的層數、有沒有果凍連動</div></div>
-  <div class="card diff" v-click><div class="dt">🔌 REST 和 WebSocket 分工</div><div class="dd">要存下來的（作品）用 REST，一直在變的（手指）用 Socket.IO</div></div>
-  <div class="card diff" v-click><div class="dt">📦 網路塞住就丟掉舊的</div><div class="dd">volatile：手指位置只要最新的；晚進房間的人重播發生過的裂紋</div></div>
-  <div class="card diff" v-click><div class="dt">🗄️ 免費主機的坑</div><div class="dd">檔案會消失要用資料庫；免費資料庫會過期，要先想好搬家</div></div>
-  <div class="card diff" v-click><div class="dt">🤖 讓程式幫忙檢查</div><div class="dd">用 Playwright 自動截圖、跑過每一種範例，改壞馬上知道</div></div>
-</div>
-
----
-
-# 使用技術與工具
+# 材料與方法：使用技術
 
 <div class="grid grid-cols-3 gap-3 mt-3">
   <div class="card" v-click>
@@ -487,6 +426,233 @@ sequenceDiagram
 </div>
 
 ---
+
+# 成品與產出流程（1）：怎麼跟 AI 合作
+
+<div class="flex items-center gap-2 mt-10 text-center">
+  <div v-for="(s, i) in [['💬','我提需求','用口語描述想要的感覺'],['🛠️','AI 實作','寫程式、跑起來'],['🧪','自動檢查','截圖、跑過所有範例'],['👀','我實測','手機捏、對照實體影片'],['🔁','指出問題','哪裡不像、哪裡醜'],['🚀','部署','推 GitHub、自動上線']]" :key="i" class="flex items-center gap-2" v-click="i + 1">
+    <div class="card" style="width:112px;padding:10px 6px">
+      <div class="text-3xl">{{ s[0] }}</div>
+      <div class="font-black text-lg mt-1">{{ s[1] }}</div>
+      <div class="text-sm mt-1">{{ s[2] }}</div>
+    </div>
+    <div v-if="i < 5" class="text-2xl" style="color:#ff7aa8">→</div>
+  </div>
+</div>
+
+<div v-click="7" class="card mt-10 text-lg text-center">🔁 「實測 → 指出問題 → 修正」這個循環跑了<b>好幾十次</b>；每一次修改我都會先存一個版本（v17～v64），不滿意可以退回</div>
+
+---
+
+# 成品與產出流程（2）：Prompt 與修正紀錄
+
+| 我的 Prompt（原話） | AI 第一次的產出 | 我要求修正 → 結果 |
+|---|---|---|
+| 「裡面並不是冰晶你有沒有好好分析」 | 把果凍脆球做成冰晶 | 要它重新逐格看影片 → 改成白色脆球包在透明果凍裡 |
+| 「感覺這個球聲音有點太脆了？」「他應該是壓著突然碎掉」 | 聲音清脆、一碰就碎 | 改成悶悶的、壓到一個程度才突然碎 |
+| 「捏爆型捏到怎樣就怎樣不要復原」 | 黏土捏完會慢慢彈回去 | 黏土每一幀把現在形狀當新原形，捏了就不回去 |
+| 「混合的樣子上次版比較美」 | 新版混色太白 | 退回上一版的大理石紋 |
+| 「我覺得果凍還是有一咪咪有點太水潤」 | 果凍晃動太多 | 加阻尼，回彈慢一點但深度不變 |
+
+<div class="text-sm muted mt-2">原話照我打給 AI 的內容，沒有修飾</div>
+
+---
+
+# 成品與產出流程（3）：Prompt 與修正紀錄
+
+| 我的 Prompt（原話） | AI 第一次的產出 | 我要求修正 → 結果 |
+|---|---|---|
+| 「你不覺得焦糖布丁和馬卡龍有點醜嗎」 | 布丁像圓柱、馬卡龍像扁球 | 布丁改上窄下寬＋焦糖流下，馬卡龍加腰身和裙邊 |
+| 「草莓大福紅色好像有點可怕」 | 爆汁是深紅色，像血 | 改成粉紅色草莓牛奶醬 |
+| 「我覺得你報汁做得不夠好」 | 果汁像蓋印章、會被切直線 | 改成在球面上計算、噴水珠、沿表面往下流 |
+| 「一起捏的時候一方轉背面，朋友還是不會一起轉」 | 只同步手指，沒同步視角 | 加視角同步；第一次修完手機沒更新 → 再加版本號＋禁止快取 |
+| 「手機畫面會很擠」 | 只有電腦版排版 | 另做手機版排版，按鈕可橫向滑 |
+
+<div class="text-sm muted mt-2">AI 說「修好了」不代表真的好了 → 每次都要自己在手機上實測</div>
+
+---
+
+# 修正過程：開發困難（1）：手感與聲音
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">😵 捏起來不像真的</div><div class="dd">一格一格對照實體影片調參數：果凍要先延伸再破、破了要「漏氣」、太水潤就加阻尼</div></div>
+  <div class="card diff" v-click><div class="dt">🔍 看錯影片裡的內容</div><div class="dd">以為果凍裡是冰晶，重看影片才發現是白色脆球包在透明果凍裡，整個重做</div></div>
+  <div class="card diff" v-click><div class="dt">🔊 聲音太脆、水泡聲太多</div><div class="dd">改成悶悶的、壓著突然「喀」碎掉；黏黏的水泡聲降低頻率</div></div>
+  <div class="card diff" v-click><div class="dt">🧱 黏土捏完會彈回去</div><div class="dd">捏爆型應該捏到怎樣就怎樣 → 黏土每一幀都把現在的形狀當成新的原形</div></div>
+  <div class="card diff" v-click><div class="dt">🫧 奶油球捏不爆</div><div class="dd">扁的形狀從正面按，方向判斷不到 → 改用手指尖到球的距離</div></div>
+  <div class="card diff" v-click><div class="dt">🧋 珍珠一捏就爆</div><div class="dd">黑糖珍珠應該 QQ → 改成彈簧＋阻尼，被擠開、壓扁再彈回來，加小音效</div></div>
+</div>
+
+---
+
+# 修正過程：開發困難（2）：外觀與繪圖
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">🧵 表面有一條鋸齒接縫</div><div class="dd">貼圖靠 UV 在接縫被擠成一條 → 改用「方向」逐像素算座標</div></div>
+  <div class="card diff" v-click><div class="dt">🕯️ 畫在蠟上的圖看不到又畫歪</div><div class="dd">透明蠟把顏色洗掉 → 改 shader 疊上去；畫的時候捏捏還在自轉 → 暫停自轉</div></div>
+  <div class="card diff" v-click><div class="dt">🎨 第二層蠟把第一層蓋掉</div><div class="dd">每沾一次記一層顏色，像真的一樣一層層疊上去</div></div>
+  <div class="card diff" v-click><div class="dt">🧈 BUTTER 字樣不見</div><div class="dd">蠟殼沒有 UV 座標 → 補上；後來改成字印在黃色本體上、外面包白色薄脆</div></div>
+  <div class="card diff" v-click><div class="dt">🌫️ 混合花紋變太白</div><div class="dd">新版顏色混太多 → 退回上一版的大理石紋</div></div>
+  <div class="card diff" v-click><div class="dt">🍮 布丁、馬卡龍醜，大福的紅色像血</div><div class="dd">布丁改上窄下寬＋焦糖往下流、馬卡龍加腰身裙邊、紅色改成粉紅草莓牛奶醬</div></div>
+</div>
+
+---
+
+# 修正過程：開發困難（3）：照片、爆汁、規則、改壞
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">📸 照片去背效果很差</div><div class="dd">改用顏色分群找背景＋分水嶺切割，再加魔術棒、筆刷讓人自己修；也可以選不去背</div></div>
+  <div class="card diff" v-click><div class="dt">💦 爆汁不夠真</div><div class="dd">原本像蓋印章 → 改成在球面上算一攤果汁、噴出水珠、沿著表面往下流、濕亮亮</div></div>
+  <div class="card diff" v-click><div class="dt">🔀 類型規則一直改</div><div class="dd">捏爆型＝黏土；自己做的類型由內餡決定，範例才能自己選可回收／捏爆</div></div>
+  <div class="card diff" v-click><div class="dt">✨ 亮片放在看不到的地方</div><div class="dd">雪花、愛心亮片、奶油球只在透明果凍裡才出現；爆汁只給非果凍</div></div>
+  <div class="card diff" v-click><div class="dt">💥 改一個地方整頁壞掉</div><div class="dd">變數重複宣告、註解吃掉括號 → 每次改完都用 Playwright 自動跑過所有範例</div></div>
+  <div class="card diff" v-click><div class="dt">🧭 參數太多不知道怎麼調</div><div class="dd">每次只改一個地方，截圖前後對照再決定</div></div>
+</div>
+
+---
+
+# 修正過程：開發困難（4）：網路與部署
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">🔑 推不上 GitHub</div><div class="dd">Claude 的 GitHub App 沒有新 repo 的權限 → 到設定裡授權</div></div>
+  <div class="card diff" v-click><div class="dt">💾 展示牆作品會消失</div><div class="dd">Render 免費版重新部署、睡著重開檔案就不見 → 改存 PostgreSQL</div></div>
+  <div class="card diff" v-click><div class="dt">🐢 朋友手機一起捏會卡</div><div class="dd">伺服器在美國約 200ms → 用 volatile 只送最新位置，對方做平滑＋預測</div></div>
+  <div class="card diff" v-click><div class="dt">⏳ 免費資料庫 30 天到期</div><div class="dd">Render 的免費 PostgreSQL 會過期 → 報告後搬到永久免費的 Neon</div></div>
+  <div class="card diff" v-click><div class="dt">📱 手機畫面太擠</div><div class="dd">另外做一套手機排版，按鈕列可以橫向滑</div></div>
+  <div class="card diff" v-click><div class="dt">🚪 進了房間出不來</div><div class="dd">加「離開房間」按鈕，伺服器清掉房間裡的人</div></div>
+</div>
+
+---
+
+# 成品與產出流程（4）：成品完成度
+
+<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="card" v-click>
+
+### ✅ 已完成
+- 12 種範例捏捏，各有不同手感與聲音
+- 自己做五步驟：畫形狀 → 拉一拉 → 彩繪 → 沾蠟 → 捏
+- 5 種內餡、可回收／捏爆型、加料、爆汁
+- 照片變捏捏（自動去背＋手動修邊）
+- 一起捏：手指、裂紋、視角、聲音同步
+- 展示牆：上傳、按讚、刪除、即時更新
+- 手機版排版、雲端部署
+
+</div>
+<div class="card" v-click>
+
+### 🔧 還可以更好
+- 伺服器在美國，台灣有延遲
+- 免費主機閒置會睡著
+- 沒有帳號系統
+- 免費資料庫 30 天到期，要搬家
+
+<div class="mt-6 text-center">
+  <div class="text-sm muted">原本規劃的功能</div>
+  <div class="big" style="color:#d2457a">全部完成</div>
+</div>
+
+</div>
+</div>
+
+---
+layout: center
+---
+
+<div class="text-center">
+  <div class="big" v-motion :initial="{ scale: 0 }" :enter="{ scale: 1, transition: { type: 'spring', stiffness: 300, damping: 9 } }">功能展示</div>
+  <div class="mt-4 muted">十幾種範例，每一種的手感、聲音都不一樣</div>
+</div>
+
+<div class="flex justify-center gap-3 mt-10 flex-wrap">
+  <Squish v-for="(k, i) in ['butter','melon','apple','lemon','mango','choco','ice','eggs','pudding','macaron','bubble','daifuku_juice']" :key="k"
+          :src="`img/p_${k}.png`" w="120px"
+          v-motion :initial="{ y: 80, opacity: 0, rotate: -10 }" :enter="{ y: 0, opacity: 1, rotate: 0, transition: { delay: 80 * i } }" />
+</div>
+
+---
+
+# 成品特色展示：自己做五個步驟
+
+<div class="grid grid-cols-12 gap-6 mt-4 items-center">
+<div class="col-span-8 grid grid-cols-2 gap-3">
+  <div v-for="(s, i) in [['✏️','畫形狀','直接畫輪廓，或選圓形、愛心、貓咪…'],['🫳','拉一拉','手指拉表面，捏出凹凸'],['🎨','彩繪','選內餡、加料、在表面畫圖'],['🕯️','沾蠟','每沾一次疊一層顏色，還能在蠟上畫'],['🤏','捏','裂開、剝落、爆汁，可回收或捏爆']]" :key="i"
+       class="card flex items-center gap-3 py-2" v-click="i + 1">
+    <div class="text-3xl">{{ s[0] }}</div>
+    <div><div class="font-black text-lg">STEP {{ i + 1 }}　{{ s[1] }}</div><div class="text-base">{{ s[2] }}</div></div>
+  </div>
+</div>
+<div class="col-span-4 flex flex-col items-center" v-motion :initial="{ y: 60, opacity: 0 }" :enter="{ y: 0, opacity: 1 }">
+  <video src="/media/diy.mp4" poster="/media/diy_poster.jpg" class="phone" autoplay muted loop playsinline controls />
+  <div class="text-sm muted mt-1">示範：自己畫一隻百變怪（2.5 倍速）</div>
+</div>
+</div>
+
+---
+
+# 成品特色展示：捏的手感
+
+<div class="grid grid-cols-2 gap-8 mt-6">
+<div>
+
+<v-clicks>
+
+- **軟體物理（PBD）**：整顆是一堆點用彈簧連起來，每一幀算形變
+- 每種內餡一組參數：彈性、阻尼、體積保持、回彈速度
+  - 慢回彈：慢慢膨回來 · 麻糬：往下垂 · 黏土：捏了就不回去
+- **蠟殼**：Voronoi 裂紋，壓力夠就裂開、剝落成碎片
+- **聲音全部即時合成**（Web Audio），沒有用錄好的音檔
+  - 脆度跟著蠟的層數變，果凍會把聲音悶住
+
+</v-clicks>
+
+</div>
+<div class="flex flex-col items-center">
+  <video src="/media/presets.mp4" poster="/media/presets_poster.jpg" class="phone" autoplay muted loop playsinline controls />
+  <div class="text-sm muted mt-1">範例捏捏（按 🔊 開聲音）</div>
+</div>
+</div>
+
+---
+
+# 成品特色展示：照片變捏捏 ＆ 展示牆
+
+<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="card flex gap-4 items-center" v-click>
+  <video src="/media/photo.mp4" poster="/media/photo_poster.jpg" class="phone sm" autoplay muted loop playsinline controls />
+<div>
+
+### 📸 照片變捏捏
+- 上傳照片 → 自動找出主體去背
+- 可以選要不要去背、用魔術棒／筆刷修邊
+- 照片直接貼成捏捏的表面
+
+</div>
+</div>
+<div class="card flex gap-4 items-center" v-click>
+  <video src="/media/wall.mp4" poster="/media/wall_poster.jpg" class="phone sm" autoplay muted loop playsinline controls />
+<div>
+
+### 🖼️ 展示牆
+- 做好的捏捏一鍵上傳，大家都看得到
+- 可以按讚、**點開來捏別人做的**
+- 有新作品會**即時**跳出來
+
+</div>
+</div>
+</div>
+
+---
+
+# 成品特色展示：電腦 ＋ 手機一起捏
+
+<div class="flex justify-center mt-2" v-motion :initial="{ scale: .9, opacity: 0 }" :enter="{ scale: 1, opacity: 1 }">
+  <video src="/media/together.mp4" poster="/media/together_poster.jpg" class="wide" autoplay muted loop playsinline controls />
+</div>
+
+<div class="text-center text-base muted mt-2">左邊電腦捏、轉，右邊手機同步看到裂開、剝落、轉到背面（1.3 倍速）</div>
+
+---
 layout: center
 ---
 
@@ -499,6 +665,46 @@ layout: center
 <!--
 提醒：免費主機 15 分鐘沒人用會睡著，報告前 5 分鐘先打開網址叫醒它。
 -->
+
+---
+
+# 從 AI 學到的技巧
+
+<div class="grid grid-cols-2 gap-4 mt-5">
+  <div class="card diff" v-click><div class="dt">🔌 我原本不會的 API</div><div class="dd">Web Audio API（即時合成聲音）、Vibration API（手機震動）、WebGL Shader 改寫（onBeforeCompile）、Socket.IO 的 volatile 傳送</div></div>
+  <div class="card diff" v-click><div class="dt">📦 開源方案</div><div class="dd">Three.js、Socket.IO、Express、node-postgres、Playwright（自動測試）、ffmpeg（剪影片）、Slidev（這份簡報）、Mermaid</div></div>
+  <div class="card diff" v-click><div class="dt">🧮 演算法</div><div class="dd">PBD 軟體物理、Voronoi 裂紋、分水嶺演算法去背、k-means 顏色分群、交叉相關對齊兩支影片</div></div>
+  <div class="card diff" v-click><div class="dt">🔒 資安建議</div><div class="dd">上傳頻率限制（同 IP 10 秒一次）、刪除要 key、檢查收到的數值（isFinite）、限制請求大小、資料庫密碼放環境變數不寫進程式</div></div>
+  <div class="card diff" v-click><div class="dt">☁️ 部署知識</div><div class="dd">免費主機檔案會消失 → 用資料庫；Render Blueprint 一鍵部署；GitHub Pages 放簡報</div></div>
+  <div class="card diff" v-click><div class="dt">🧪 工作方法</div><div class="dd">每次修改先存版本、自動回歸測試、把問題講具體（「太水潤」「像血」）AI 才改得準</div></div>
+</div>
+
+---
+
+# 總結：與 AI 合作的心得
+
+<div class="grid grid-cols-2 gap-6 mt-4">
+<div class="card" v-click style="background:#eafaf3;border-color:#bfeedd">
+
+### 👍 好處
+- **速度快**：一個人兩週做出原本要一個團隊做的功能
+- **學到很多**：AI 會提出我不知道的 API 和做法
+- **做到一半能隨時改方向**：想法變了，馬上試新版本
+- **自動測試**：AI 幫我截圖檢查，改壞馬上知道
+
+</div>
+<div class="card" v-click style="background:#fff1f5">
+
+### 👎 壞處
+- **判斷「像不像、好不好看」不準**：把脆球看成冰晶、紅色做得像血
+- **說修好了不一定真的好**：視角同步、簡報破圖都要我發現
+- **要講很具體**：「不好看」不夠，要說哪裡、怎麼不好
+- **容易依賴**：程式很長，要花時間才看得懂 AI 寫的部分
+
+</div>
+</div>
+
+<div v-click class="card mt-4 text-center text-lg font-bold">AI 負責「做得出來」，我負責「做得對、做得好」</div>
 
 ---
 
