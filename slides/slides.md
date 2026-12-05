@@ -36,7 +36,7 @@ fonts:
 # 大綱
 
 <div class="grid grid-cols-4 gap-4 mt-8">
-  <div v-for="(t, i) in [['主題','脆皮捏捏工坊是什麼'],['動機與目的','生活經驗、文獻、其他應用缺點、特色'],['分析','使用者與網路需求、AI 模型比較、架構'],['材料與方法','電腦、測試裝置、AI 模型與工具'],['成品與產出流程','與 AI 的討論、Prompt、修正過程、完成度、展示'],['從 AI 學到的技巧','API、開源方案、Skill、資安建議'],['總結','與 AI 合作的好處與壞處']]" :key="i" class="card" v-click="i + 1">
+  <div v-for="(t, i) in [['主題','脆皮捏捏工坊是什麼'],['動機與目的','生活經驗、文獻、其他應用缺點、特色'],['分析','網路需求與封包穩定度、AI 模型比較、架構'],['材料與方法','電腦、測試裝置、AI 模型與工具'],['成品與產出流程','與 AI 的討論、修正過程、完成度、展示'],['從 AI 學到的技巧','API、開源方案、Skill、資安建議'],['總結','與 AI 合作的好處與壞處']]" :key="i" class="card" v-click="i + 1">
     <div class="text-3xl font-black" style="color: var(--pink)">{{ String(i + 1).padStart(2, '0') }}</div>
     <div class="mt-1 font-black text-lg">{{ t[0] }}</div>
     <div class="text-base mt-1">{{ t[1] }}</div>
@@ -217,14 +217,13 @@ fonts:
 
 ---
 
-# 分析（1）：使用者與網路需求
+# 分析（1）：網路需求與封包穩定度
 
 <div class="grid grid-cols-12 gap-5 mt-3">
 <div class="col-span-5">
 
 <v-clicks>
 
-- **預計使用者**：課堂示範約 30～50 人同時打開網站；一個房間 2～5 人一起捏
 - **伺服器**：Render 免費方案（美國），實測台灣來回延遲約 **136～156 ms**
 - **穩定度策略**
   - 手指位置用 volatile，塞車就丟舊的
@@ -251,18 +250,14 @@ fonts:
 
 # 分析（2）：不同 AI 模型的比較
 
-<div class="grid grid-cols-3 gap-4 mt-6">
+<div class="grid grid-cols-2 gap-6 mt-6">
   <div class="card" v-click>
     <h3>🤖 Claude（Anthropic）</h3>
     <div class="text-base mt-2">✅ 可以直接執行程式、開瀏覽器自動截圖測試、推上 GitHub<br/>✅ 長篇程式（單檔 2000 多行）也能持續修改<br/>⚠️ 看影片／圖片偶爾判斷錯，需要我指正</div>
   </div>
   <div class="card" v-click>
-    <h3>🤖 ＿＿＿＿（待補）</h3>
-    <div class="text-base mt-2">✅ ＿＿＿＿<br/>⚠️ ＿＿＿＿</div>
-  </div>
-  <div class="card" v-click>
-    <h3>🤖 ＿＿＿＿（待補）</h3>
-    <div class="text-base mt-2">✅ ＿＿＿＿<br/>⚠️ ＿＿＿＿</div>
+    <h3>🤖 ChatGPT（OpenAI，免費版）</h3>
+    <div class="text-base mt-2">✅ 不用付費就能先試、問問題很方便<br/>⚠️ 沒有訂閱，免費額度<b>一下就用完</b>，長程式改到一半就被中斷<br/>⚠️ 不適合這種要一直反覆修改、測試、部署的大專案</div>
   </div>
 </div>
 
@@ -386,8 +381,8 @@ sequenceDiagram
 # 材料與方法
 
 <div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">💻 使用之電腦配備</div><div class="dd">＿＿＿＿（電腦型號、作業系統，待補）</div></div>
-  <div class="card diff" v-click><div class="dt">📱 測試用之終端裝置</div><div class="dd">＿＿＿＿（手機型號，待補）＋ 電腦瀏覽器；兩台裝置同時連線測一起捏</div></div>
+  <div class="card diff" v-click><div class="dt">💻 使用之電腦配備</div><div class="dd">MacBook Pro（Apple Silicon M 系列晶片、macOS）</div></div>
+  <div class="card diff" v-click><div class="dt">📱 測試用之終端裝置</div><div class="dd">iPhone 15 Pro ＋ MacBook 瀏覽器；兩台裝置同時連線測一起捏</div></div>
   <div class="card diff" v-click><div class="dt">🤖 使用之 AI 模型</div><div class="dd">Claude（Anthropic），以 AI agent 方式使用：能寫程式、執行、測試、部署</div></div>
   <div class="card diff" v-click><div class="dt">🧪 自動測試</div><div class="dd">Playwright 無頭瀏覽器：每次修改後自動跑過所有範例、截圖比對</div></div>
   <div class="card diff" v-click><div class="dt">☁️ 開發與部署</div><div class="dd">GitHub 版本控制 → Render 自動部署；PostgreSQL 資料庫</div></div>
@@ -444,29 +439,29 @@ sequenceDiagram
 
 ---
 
-# 成品與產出流程（2）：Prompt 與修正紀錄
+# 成品與產出流程（2）：要求修正紀錄
 
-| 我的 Prompt（原話） | AI 第一次的產出 | 我要求修正 → 結果 |
+| 我發現的問題 | AI 第一次的產出 | 我要求修正 → 結果 |
 |---|---|---|
-| 「裡面並不是冰晶你有沒有好好分析」 | 把果凍脆球做成冰晶 | 要它重新逐格看影片 → 改成白色脆球包在透明果凍裡 |
-| 「感覺這個球聲音有點太脆了？」「他應該是壓著突然碎掉」 | 聲音清脆、一碰就碎 | 改成悶悶的、壓到一個程度才突然碎 |
-| 「捏爆型捏到怎樣就怎樣不要復原」 | 黏土捏完會慢慢彈回去 | 黏土每一幀把現在形狀當新原形，捏了就不回去 |
-| 「混合的樣子上次版比較美」 | 新版混色太白 | 退回上一版的大理石紋 |
-| 「我覺得果凍還是有一咪咪有點太水潤」 | 果凍晃動太多 | 加阻尼，回彈慢一點但深度不變 |
+| 內餡不是冰晶，分析錯了 | 把果凍脆球做成冰晶 | 要它重新逐格看影片 → 改成白色脆球包在透明果凍裡 |
+| 聲音太脆，應該壓著突然碎 | 聲音清脆、一碰就碎 | 改成悶悶的、壓到一個程度才突然碎 |
+| 捏爆型不該自己復原 | 黏土捏完會慢慢彈回去 | 黏土每一幀把現在形狀當新原形，捏了就不回去 |
+| 混色比上一版醜 | 新版混色太白 | 退回上一版的大理石紋 |
+| 果凍晃得太水 | 果凍晃動太多 | 加阻尼，回彈慢一點但深度不變 |
 
-<div class="text-sm muted mt-2">原話照我打給 AI 的內容，沒有修飾</div>
+<div class="text-sm muted mt-2">每次都用口語描述「哪裡不像、哪裡醜」，AI 再依描述修改</div>
 
 ---
 
-# 成品與產出流程（3）：Prompt 與修正紀錄
+# 成品與產出流程（3）：要求修正紀錄
 
-| 我的 Prompt（原話） | AI 第一次的產出 | 我要求修正 → 結果 |
+| 我發現的問題 | AI 第一次的產出 | 我要求修正 → 結果 |
 |---|---|---|
-| 「你不覺得焦糖布丁和馬卡龍有點醜嗎」 | 布丁像圓柱、馬卡龍像扁球 | 布丁改上窄下寬＋焦糖流下，馬卡龍加腰身和裙邊 |
-| 「草莓大福紅色好像有點可怕」 | 爆汁是深紅色，像血 | 改成粉紅色草莓牛奶醬 |
-| 「我覺得你報汁做得不夠好」 | 果汁像蓋印章、會被切直線 | 改成在球面上計算、噴水珠、沿表面往下流 |
-| 「一起捏的時候一方轉背面，朋友還是不會一起轉」 | 只同步手指，沒同步視角 | 加視角同步；第一次修完手機沒更新 → 再加版本號＋禁止快取 |
-| 「手機畫面會很擠」 | 只有電腦版排版 | 另做手機版排版，按鈕可橫向滑 |
+| 布丁、馬卡龍造型不好看 | 布丁像圓柱、馬卡龍像扁球 | 布丁改上窄下寬＋焦糖流下，馬卡龍加腰身和裙邊 |
+| 草莓大福的紅色像血 | 爆汁是深紅色，像血 | 改成粉紅色草莓牛奶醬 |
+| 爆汁效果不自然 | 果汁像蓋印章、會被切直線 | 改成在球面上計算、噴水珠、沿表面往下流 |
+| 一起捏時轉背面，對方不會跟著轉 | 只同步手指，沒同步視角 | 加視角同步；第一次修完手機沒更新 → 再加版本號＋禁止快取 |
+| 手機畫面太擠 | 只有電腦版排版 | 另做手機版排版，按鈕可橫向滑 |
 
 <div class="text-sm muted mt-2">AI 說「修好了」不代表真的好了 → 每次都要自己在手機上實測</div>
 
@@ -704,7 +699,7 @@ layout: center
 </div>
 </div>
 
-<div v-click class="card mt-4 text-center text-lg font-bold">AI 負責「做得出來」，我負責「做得對、做得好」</div>
+<div v-click class="card mt-4 text-lg" style="background:#fff8e6;border-color:#ffe0a3">💬 <b>我的心得：AI 真的太強大了！</b>實體捏捏手感很療癒，但常常因為<b>很臭</b>不想捏，最後只能看網路上的人捏。現在不但能自己做，還可以<b>把仇人做成捏捏</b>，抒發壓力超讚 😆</div>
 
 ---
 
