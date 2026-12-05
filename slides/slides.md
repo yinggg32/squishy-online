@@ -381,7 +381,7 @@ sequenceDiagram
 # 材料與方法
 
 <div class="grid grid-cols-2 gap-4 mt-5">
-  <div class="card diff" v-click><div class="dt">💻 使用之電腦配備</div><div class="dd">MacBook Pro（Apple Silicon M 系列晶片、macOS）</div></div>
+  <div class="card diff" v-click><div class="dt">💻 使用之電腦配備</div><div class="dd">MacBook Pro</div></div>
   <div class="card diff" v-click><div class="dt">📱 測試用之終端裝置</div><div class="dd">iPhone 15 Pro ＋ MacBook 瀏覽器；兩台裝置同時連線測一起捏</div></div>
   <div class="card diff" v-click><div class="dt">🤖 使用之 AI 模型</div><div class="dd">Claude（Anthropic），以 AI agent 方式使用：能寫程式、執行、測試、部署</div></div>
   <div class="card diff" v-click><div class="dt">🧪 自動測試</div><div class="dd">Playwright 無頭瀏覽器：每次修改後自動跑過所有範例、截圖比對</div></div>
