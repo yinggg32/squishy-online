@@ -31,6 +31,20 @@ async function loadWall() {
     await db.query(`CREATE TABLE IF NOT EXISTS wall (
       id TEXT PRIMARY KEY, key TEXT NOT NULL, name TEXT, by_name TEXT,
       t BIGINT, likes INT DEFAULT 0, thumb TEXT, recipe JSONB)`);
+    // 搬家用：有 OLD_DATABASE_URL 就把舊資料庫的作品複製過來（重複的跳過，跑幾次都安全）
+    if (process.env.OLD_DATABASE_URL) {
+      try {
+        const { Pool } = require('pg'), ou = process.env.OLD_DATABASE_URL;
+        const old = new Pool({ connectionString: ou, ssl: /render\.com|sslmode=require/.test(ou) ? { rejectUnauthorized: false } : false });
+        const rows = (await old.query('SELECT * FROM wall')).rows; let n = 0;
+        for (const x of rows) {
+          const q = await db.query('INSERT INTO wall (id,key,name,by_name,t,likes,thumb,recipe) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING',
+            [x.id, x.key, x.name, x.by_name, x.t, x.likes, x.thumb, JSON.stringify(x.recipe)]);
+          n += q.rowCount;
+        }
+        await old.end(); console.log(`搬家：舊資料庫 ${rows.length} 個作品，新搬入 ${n} 個`);
+      } catch (e) { console.error('搬家失敗', e.message); }
+    }
     const r = await db.query('SELECT * FROM wall ORDER BY t DESC LIMIT 300');
     wall = r.rows.map(x => ({ id: x.id, key: x.key, name: x.name, by: x.by_name, t: Number(x.t), likes: x.likes, thumb: x.thumb, recipe: x.recipe }));
     console.log(`展示牆：從資料庫載入 ${wall.length} 個作品`);
