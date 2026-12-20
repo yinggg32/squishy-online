@@ -20,7 +20,7 @@ const crypto = require('crypto');
 // 儲存：有 DATABASE_URL（Render 上的 PostgreSQL）就存資料庫，伺服器睡著、重啟、重新部署都不會掉；
 //       沒有的話（自己電腦 npm start）就存 data/wall.json
 const WALL_FILE = path.join(__dirname, 'data', 'wall.json');
-let wall = [], db = null;
+let wall = [], db = null, migrateInfo = null;
 if (process.env.DATABASE_URL) {
   const { Pool } = require('pg');
   const url = process.env.DATABASE_URL;
@@ -45,6 +45,24 @@ async function loadWall() {
         await old.end(); console.log(`搬家：舊資料庫 ${rows.length} 個作品，新搬入 ${n} 個`);
       } catch (e) { console.error('搬家失敗', e.message); }
     }
+    // 搬家用（舊伺服器上設定）：有 MIGRATE_TO_URL 就把目前資料庫的作品複製到新資料庫（重複跳過）
+    if (process.env.MIGRATE_TO_URL) {
+      try {
+        const { Pool } = require('pg'), nu = process.env.MIGRATE_TO_URL;
+        const to = new Pool({ connectionString: nu, ssl: /render\.com|sslmode=require/.test(nu) ? { rejectUnauthorized: false } : false });
+        await to.query(`CREATE TABLE IF NOT EXISTS wall (
+          id TEXT PRIMARY KEY, key TEXT NOT NULL, name TEXT, by_name TEXT,
+          t BIGINT, likes INT DEFAULT 0, thumb TEXT, recipe JSONB)`);
+        const rows = (await db.query('SELECT * FROM wall')).rows; let n = 0;
+        for (const x of rows) {
+          const q = await to.query('INSERT INTO wall (id,key,name,by_name,t,likes,thumb,recipe) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING',
+            [x.id, x.key, x.name, x.by_name, x.t, x.likes, x.thumb, JSON.stringify(x.recipe)]);
+          n += q.rowCount;
+        }
+        const total = (await to.query('SELECT count(*)::int AS c FROM wall')).rows[0].c;
+        await to.end(); migrateInfo = { from: rows.length, copied: n, total }; console.log('搬家完成', migrateInfo);
+      } catch (e) { migrateInfo = { error: e.message }; console.error('搬家失敗', e.message); }
+    }
     const r = await db.query('SELECT * FROM wall ORDER BY t DESC LIMIT 300');
     wall = r.rows.map(x => ({ id: x.id, key: x.key, name: x.name, by: x.by_name, t: Number(x.t), likes: x.likes, thumb: x.thumb, recipe: x.recipe }));
     console.log(`展示牆：從資料庫載入 ${wall.length} 個作品`);
@@ -66,6 +84,7 @@ const store = {
 const meta = ({ id, name, by, t, likes, thumb }) => ({ id, name, by, t, likes, thumb });
 const lastPost = new Map(); // 同一個 IP 10 秒內只能放一次，避免洗版
 app.use('/api', express.json({ limit: '6mb' }));
+app.get('/api/migrate-status', (req, res) => res.json(migrateInfo || { status: 'none' }));
 app.get('/api/wall', (req, res) => res.json(wall.map(meta)));
 app.get('/api/wall/:id', (req, res) => {
   const it = wall.find(x => x.id === req.params.id);
